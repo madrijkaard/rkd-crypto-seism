@@ -17,6 +17,11 @@ export interface CandleSource {
   fetchDailyCandle?(symbol: string, timeZone: string, signal?: AbortSignal): Promise<Candle>;
   /** Opcional. Conjunto de paridades em negociação no mercado à vista. */
   listTradableSymbols?(signal?: AbortSignal): Promise<Set<string>>;
+  /**
+   * Opcional. Preço atual de várias paridades numa única requisição (símbolo → preço).
+   * Usado na variação do dia contra o BTC dos pares reais (ex.: ETHBTC).
+   */
+  fetchPrices?(symbols: readonly string[], signal?: AbortSignal): Promise<Map<string, number>>;
 }
 
 export type CandleSourceErrorKind = 'network' | 'http' | 'rate_limit' | 'banned' | 'invalid_response' | 'invalid_symbol' | 'aborted';

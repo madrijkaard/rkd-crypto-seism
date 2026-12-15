@@ -105,6 +105,25 @@ export class BinanceCandleSource implements CandleSource {
     return out;
   }
 
+  /**
+   * Preço atual de várias paridades numa só requisição: GET /api/v3/ticker/price?symbols=[...]
+   * (peso 4, independente da quantidade). Paridades sem preço válido ficam fora do resultado.
+   */
+  async fetchPrices(symbols: readonly string[], signal?: AbortSignal): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    if (symbols.length === 0) return out;
+    const params = new URLSearchParams({ symbols: JSON.stringify([...symbols]) });
+    const payload = await this.getJson(this.baseUrl + '/api/v3/ticker/price?' + params.toString(), signal);
+    if (!Array.isArray(payload)) {
+      throw new CandleSourceError('invalid_response', 'Binance: resposta de ticker/price não é uma lista.');
+    }
+    for (const item of payload as { symbol?: unknown; price?: unknown }[]) {
+      const price = Number(item?.price);
+      if (typeof item?.symbol === 'string' && Number.isFinite(price) && price > 0) out.set(item.symbol, price);
+    }
+    return out;
+  }
+
   /** GET com tempo limite, cancelamento e tradução de erros HTTP para CandleSourceError. */
   private async getJson(url: string, signal?: AbortSignal, timeoutMs = this.timeoutMs): Promise<unknown> {
     const timeout = AbortSignal.timeout(timeoutMs);
