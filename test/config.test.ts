@@ -13,14 +13,19 @@ function issuesOf(raw: unknown) {
 }
 
 describe('validação da configuração', () => {
-  it('aceita a configuração inicial da spec', () => {
-    expect(v(valid)).toEqual(valid);
+  it('aceita a configuração da spec 0001 (symbol único) por compatibilidade', () => {
+    expect(v(valid)).toEqual({ ...valid, symbols: ['BTCUSDT'], timeframes: ['15m'], dailyChangeTimeZone: '0', maxConcurrentRequests: 10 });
   });
 
   it('o arquivo config/app.config.json do projeto é válido e tem os valores iniciais', () => {
     const cfg = loadConfig(DEFAULT_CONFIG_PATH, capabilitiesLookup, listExchanges);
-    expect(cfg).toEqual(valid);
-    expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'config', 'app.config.json'), 'utf8'))).toEqual(valid);
+    expect(cfg).toMatchObject({ exchange: 'binance', timeframe: '15m', timeframes: ['15m', '30m', '1h', '4h'], candleCount: 200, pollIntervalSeconds: 10, dailyChangeTimeZone: '0', maxConcurrentRequests: 10, symbol: 'BTCUSDT' });
+    expect(cfg.symbols).toHaveLength(140);
+    expect(cfg.symbols.slice(0, 3)).toEqual(['BTCUSDT', 'ETHUSDT', 'BNBUSDT']);
+    expect(cfg.symbols.slice(-3)).toEqual(['GASUSDT', 'BANANAS31USDT', 'ZRXUSDT']);
+    expect(cfg.symbols).toContain('币安人生USDT');
+    expect(cfg.symbols.indexOf('币安人生USDT')).toBe(48);
+    expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'config', 'app.config.json'), 'utf8')).symbols).toEqual(cfg.symbols);
   });
 
   it('normaliza exchange para minúsculas e symbol para maiúsculas', () => {
@@ -63,7 +68,7 @@ describe('validação da configuração', () => {
 
   it('lista todos os campos ausentes de uma vez', () => {
     const issues = issuesOf({});
-    expect(issues.map((i) => i.field).sort()).toEqual(['candleCount', 'exchange', 'pollIntervalSeconds', 'symbol', 'timeframe']);
+    expect(issues.map((i) => i.field).sort()).toEqual(['candleCount', 'exchange', 'pollIntervalSeconds', 'symbols', 'timeframe']);
   });
 
   it('a mensagem de erro diz qual campo e por quê', () => {

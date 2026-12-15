@@ -7,7 +7,7 @@ import type { Logger } from '../app/logging/logger';
 import { candle, series } from './helpers';
 
 const silent: Logger = { info: () => {}, warn: () => {}, error: () => {} };
-const config = { exchange: 'fake', timeframe: '15m', candleCount: 5, symbol: 'BTCUSDT', pollIntervalSeconds: 10 };
+const config = { exchange: 'fake', timeframe: '15m', timeframes: ['15m'], candleCount: 5, symbols: ['BTCUSDT'], symbol: 'BTCUSDT', pollIntervalSeconds: 10, dailyChangeTimeZone: '0', maxConcurrentRequests: 8 };
 
 class FakeSource implements CandleSource {
   readonly exchange = 'fake';

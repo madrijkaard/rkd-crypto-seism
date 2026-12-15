@@ -62,7 +62,7 @@ describe('BinanceCandleSource', () => {
   it.each([
     [429, 'rate_limit'],
     [418, 'banned'],
-    [400, 'http'],
+    [400, 'invalid_symbol'],
     [500, 'http'],
   ])('trata HTTP %s como erro %s', async (status, kind) => {
     const { fn } = fakeFetch(status as number, { code: -1121, msg: 'Invalid symbol.' }, { 'retry-after': '30' });
