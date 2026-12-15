@@ -4,10 +4,20 @@ import * as path from 'node:path';
 /** Configuração validada e tipada da aplicação. */
 export interface AppConfig {
   exchange: string;
+  /** Tempo gráfico padrão (selecionado ao abrir o app). */
   timeframe: string;
+  /** Tempos gráficos selecionáveis na tela (sempre contém timeframe). */
+  timeframes: string[];
   candleCount: number;
+  /** Paridades monitoradas, normalizadas e sem repetição. */
+  symbols: string[];
+  /** Primeira paridade de symbols; usada pela extração de paridade única (CLI headless). */
   symbol: string;
   pollIntervalSeconds: number;
+  /** Fuso que define o "dia atual" da variação diária (formato da Binance: "0", "-3", "+05:30"). Padrão "0" (UTC). */
+  dailyChangeTimeZone: string;
+  /** Máximo de requisições simultâneas à exchange. Padrão 10. */
+  maxConcurrentRequests: number;
   /** Opcional. URL base da API da exchange (padrão do adaptador quando ausente). */
   baseUrl?: string;
 }
@@ -36,6 +46,24 @@ export class ConfigError extends Error {
 }
 
 export const DEFAULT_CONFIG_PATH = path.resolve(__dirname, '..', '..', 'config', 'app.config.json');
+export const DEFAULT_DAILY_CHANGE_TIME_ZONE = '0';
+export const DEFAULT_MAX_CONCURRENT_REQUESTS = 10;
+export const MAX_CONCURRENT_REQUESTS_LIMIT = 20;
+
+/** Valida o fuso no formato aceito pela Binance: horas ou horas:minutos, de -12:00 a +14:00. */
+export function isValidTimeZone(tz: string): boolean {
+  const m = /^([+-]?)(\d{1,2})(?::(\d{2}))?$/.exec(tz);
+  if (!m) return false;
+  const minutes = Number(m[3] ?? '0');
+  if (minutes >= 60) return false;
+  const total = (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + minutes);
+  return total >= -12 * 60 && total <= 14 * 60;
+}
+
+/** Normaliza uma paridade: remove espaços das pontas e passa para maiúsculas (caracteres não ASCII ficam como estão). */
+export function normalizeSymbol(s: string): string {
+  return s.trim().toUpperCase();
+}
 
 /** Valida um objeto bruto e devolve o AppConfig normalizado, ou lança ConfigError com todos os problemas. */
 export function validateConfig(
@@ -82,6 +110,28 @@ export function validateConfig(
         field: 'timeframe',
         reason: `"${timeframe}" não é aceito pela exchange ${exchange} (aceitos: ${caps.supportedTimeframes().join(', ')})`,
       });
+      timeframe = undefined;
+    }
+  }
+
+  // timeframes (opcional; padrão = [timeframe])
+  let timeframes: string[] | undefined;
+  if (obj.timeframes === undefined) {
+    if (timeframe) timeframes = [timeframe];
+  } else if (!Array.isArray(obj.timeframes) || obj.timeframes.length === 0 || obj.timeframes.some((t) => typeof t !== 'string' || t.trim() === '')) {
+    issues.push({ field: 'timeframes', reason: 'precisa ser uma lista não vazia de textos (ex.: ["15m", "30m", "1h", "4h"])' });
+  } else {
+    const list = (obj.timeframes as string[]).map((t) => t.trim());
+    const bad = caps ? list.filter((t) => !caps!.supportedTimeframes().includes(t)) : [];
+    const dup = list.filter((t, i) => list.indexOf(t) !== i);
+    if (bad.length > 0) {
+      issues.push({ field: 'timeframes', reason: `não aceitos pela exchange ${exchange}: ${bad.join(', ')}` });
+    } else if (dup.length > 0) {
+      issues.push({ field: 'timeframes', reason: `itens repetidos: ${[...new Set(dup)].join(', ')}` });
+    } else if (timeframe && !list.includes(timeframe)) {
+      issues.push({ field: 'timeframes', reason: `precisa conter o timeframe padrão "${timeframe}"` });
+    } else {
+      timeframes = list;
     }
   }
 
@@ -100,14 +150,33 @@ export function validateConfig(
     candleCount = obj.candleCount;
   }
 
-  // symbol
-  let symbol: string | undefined;
-  if (obj.symbol === undefined) {
-    issues.push({ field: 'symbol', reason: 'campo obrigatório ausente' });
-  } else if (typeof obj.symbol !== 'string' || obj.symbol.trim() === '') {
-    issues.push({ field: 'symbol', reason: 'precisa ser um texto não vazio (ex.: "BTCUSDT")' });
+  // symbols (ou symbol, por compatibilidade)
+  let symbols: string[] | undefined;
+  if (obj.symbols !== undefined) {
+    if (!Array.isArray(obj.symbols) || obj.symbols.length === 0) {
+      issues.push({ field: 'symbols', reason: 'precisa ser uma lista não vazia de paridades (ex.: ["BTCUSDT", "ETHUSDT"])' });
+    } else {
+      const invalid = obj.symbols.filter((s) => typeof s !== 'string' || s.trim() === '' || /\s/.test(s.trim()));
+      if (invalid.length > 0) {
+        issues.push({ field: 'symbols', reason: `itens inválidos (precisam ser textos não vazios e sem espaços): ${invalid.map((s) => JSON.stringify(s)).join(', ')}` });
+      } else {
+        const list = (obj.symbols as string[]).map(normalizeSymbol);
+        const dup = [...new Set(list.filter((s, i) => list.indexOf(s) !== i))];
+        if (dup.length > 0) {
+          issues.push({ field: 'symbols', reason: `paridades repetidas: ${dup.join(', ')}` });
+        } else {
+          symbols = list;
+        }
+      }
+    }
+  } else if (obj.symbol !== undefined) {
+    if (typeof obj.symbol !== 'string' || obj.symbol.trim() === '') {
+      issues.push({ field: 'symbol', reason: 'precisa ser um texto não vazio (ex.: "BTCUSDT")' });
+    } else {
+      symbols = [normalizeSymbol(obj.symbol)];
+    }
   } else {
-    symbol = obj.symbol.trim().toUpperCase();
+    issues.push({ field: 'symbols', reason: 'campo obrigatório ausente (lista de paridades; "symbol" com uma paridade também é aceito)' });
   }
 
   // pollIntervalSeconds
@@ -125,6 +194,27 @@ export function validateConfig(
     });
   } else {
     pollIntervalSeconds = obj.pollIntervalSeconds;
+  }
+
+  // dailyChangeTimeZone (opcional)
+  let dailyChangeTimeZone = DEFAULT_DAILY_CHANGE_TIME_ZONE;
+  if (obj.dailyChangeTimeZone !== undefined) {
+    if (typeof obj.dailyChangeTimeZone !== 'string' || !isValidTimeZone(obj.dailyChangeTimeZone.trim())) {
+      issues.push({ field: 'dailyChangeTimeZone', reason: 'precisa ser horas ou horas:minutos entre -12:00 e +14:00 (ex.: "0", "-3", "+05:30")' });
+    } else {
+      dailyChangeTimeZone = obj.dailyChangeTimeZone.trim();
+    }
+  }
+
+  // maxConcurrentRequests (opcional)
+  let maxConcurrentRequests = DEFAULT_MAX_CONCURRENT_REQUESTS;
+  if (obj.maxConcurrentRequests !== undefined) {
+    const n = obj.maxConcurrentRequests;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > MAX_CONCURRENT_REQUESTS_LIMIT) {
+      issues.push({ field: 'maxConcurrentRequests', reason: `precisa ser um inteiro entre 1 e ${MAX_CONCURRENT_REQUESTS_LIMIT}` });
+    } else {
+      maxConcurrentRequests = n;
+    }
   }
 
   // baseUrl (opcional)
@@ -145,9 +235,13 @@ export function validateConfig(
   const config: AppConfig = {
     exchange: exchange!,
     timeframe: timeframe!,
+    timeframes: timeframes!,
     candleCount: candleCount!,
-    symbol: symbol!,
+    symbols: symbols!,
+    symbol: symbols![0],
     pollIntervalSeconds: pollIntervalSeconds!,
+    dailyChangeTimeZone,
+    maxConcurrentRequests,
   };
   if (baseUrl) config.baseUrl = baseUrl;
   return config;
