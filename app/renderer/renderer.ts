@@ -100,7 +100,7 @@ function updateView(v: RowView, row: MonitorRow): void {
     for (const td of [v.zone, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
     v.change.classList.remove('pos', 'neg');
     setText(v.btc, row.status === 'loading' ? '…' : '—');
-    v.btc.classList.remove('pos', 'neg', 'synthetic');
+    v.btc.classList.remove('pos', 'neg');
     v.btc.title = '';
     v.zone.dataset.zone = '';
     v.extreme.dataset.extreme = '';
@@ -149,12 +149,12 @@ function updateView(v: RowView, row: MonitorRow): void {
   }
 }
 
-/** Coluna "Variação vs BTC": par real (ex.: ETHBTC) ou valor sintético marcado com asterisco e esmaecido. */
+/** Coluna "Variação vs BTC": par real (ex.: ETHBTC) ou valor sintético marcado com asterisco. */
 function updateBtcCell(td: HTMLTableCellElement, row: MonitorRow): void {
   const pct = row.btcChangePct;
   if (row.btcChangeSource === 'reference' || pct === undefined) {
     setText(td, '—');
-    td.classList.remove('pos', 'neg', 'synthetic');
+    td.classList.remove('pos', 'neg');
     td.title = row.btcChangeSource === 'reference' ? 'BTC é a referência desta coluna' : '';
     return;
   }
@@ -162,7 +162,6 @@ function updateBtcCell(td: HTMLTableCellElement, row: MonitorRow): void {
   setText(td, fmtPct(pct, 2, true) + (synthetic ? '*' : ''));
   td.classList.toggle('pos', pct > 0);
   td.classList.toggle('neg', pct < 0);
-  td.classList.toggle('synthetic', synthetic);
   if (synthetic) {
     const parts = splitUsdSymbol(row.symbol);
     const quote = parts?.quote ?? 'USDT';
