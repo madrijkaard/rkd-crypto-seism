@@ -72,7 +72,7 @@ Edit `config/app.config.json` before starting, if you want to change the default
 | `timeframe` | `"15m"` | Default timeframe, selected when the app opens. |
 | `timeframes` | `["15m", "30m", "1h", "4h"]` | Timeframes offered in the combobox; must include `timeframe`. |
 | `candleCount` | `200` | Number of most recent candles kept per pair; also the 100% used in the "candles since the extreme" percentage. Maximum 1000 for Binance. |
-| `symbols` | 140 pairs (e.g. `"BTCUSDT"`, `"ETHUSDT"`) | Pairs monitored on the screen. Pairs not traded on the Binance spot market are shown as unavailable. |
+| `symbols` | 136 pairs (e.g. `"BTCUSDT"`, `"ETHUSDT"`) | Pairs monitored on the screen. Pairs not traded on the Binance spot market are shown as unavailable. |
 | `pollIntervalSeconds` | `10` | How often, in seconds, the most recent candle is fetched. |
 | `dailyChangeTimeZone` | `"0"` | Time zone that defines the start of the day for the daily change (`"0"` = UTC). Use `"-3"` for Brasília time. |
 | `maxConcurrentRequests` | `10` | Maximum simultaneous requests to the exchange (1 to 20). |
