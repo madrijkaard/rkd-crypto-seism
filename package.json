@@ -1,0 +1,26 @@
+{
+  "name": "rkd-crypto-seism",
+  "version": "0.1.0",
+  "description": "The Crypto Market Seismograph",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/main/electron-main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "start:headless": "npm run build && node dist/cli/extract.js",
+    "verify:binance": "npm run build && node dist/cli/verify-binance.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^45.7.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

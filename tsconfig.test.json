@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": [
+    "app/**/*.ts",
+    "test/**/*.ts",
+    "vitest.config.mts"
+  ]
+}
