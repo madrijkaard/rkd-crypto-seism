@@ -23,7 +23,10 @@ select:focus { outline: 1px solid var(--accent); }
 .bar.complete .fill { background: var(--green); }
 .progress .label { color: var(--muted); min-width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
 .status { padding: 6px 16px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); }
-.filter { padding: 6px 16px 8px; border-bottom: 1px solid var(--border); }
+.filter { display: flex; align-items: center; gap: 14px; padding: 6px 16px 8px; border-bottom: 1px solid var(--border); }
+.filter .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
+.filter .check:hover { color: var(--text); }
+.filter .check input { margin: 0; accent-color: var(--accent); cursor: pointer; }
 #symbol-filter { width: 240px; max-width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 8px; font: inherit; }
 #symbol-filter::placeholder { color: var(--muted); }
 #symbol-filter:focus { outline: 1px solid var(--accent); border-color: var(--accent); }

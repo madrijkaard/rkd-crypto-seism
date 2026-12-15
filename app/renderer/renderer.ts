@@ -1,6 +1,7 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
+import { filterRepeatedZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -32,6 +33,7 @@ const progressLabel = $<HTMLSpanElement>('#progress-label');
 const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
+const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
 const tooltip = $<HTMLDivElement>('#tooltip');
 
 let snapshot: MonitorSnapshot | undefined;
@@ -42,6 +44,7 @@ let hoveredAnchor: HTMLElement | undefined;
 const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
 let filterQuery = '';
+let repeatedZonesOnly = false;
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -281,8 +284,11 @@ function renderUnsafe(): void {
   }
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : snap.rows;
-  const visible = filterRows(ordered, filterQuery);
-  const noResults = visible.length === 0 && normalizeFilter(filterQuery) !== '';
+  const textFiltered = filterRows(ordered, filterQuery);
+  // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
+  const visible = filterRepeatedZones(textFiltered, repeatedZonesOnly);
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly;
+  const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
     const frag = document.createDocumentFragment();
@@ -336,6 +342,12 @@ window.addEventListener('scroll', positionTooltip, true);
 // Filtro por paridade: aplica a cada digitação, sem debounce.
 symbolFilter.addEventListener('input', () => {
   filterQuery = symbolFilter.value;
+  render();
+});
+
+// Filtro "Zonas Repetidas 4x": aplica ao marcar ou desmarcar.
+repeatedZonesFilter.addEventListener('change', () => {
+  repeatedZonesOnly = repeatedZonesFilter.checked;
   render();
 });
 
