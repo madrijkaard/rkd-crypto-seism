@@ -1,5 +1,6 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
+import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -28,6 +29,7 @@ const progressFill = $<HTMLDivElement>('#progress-fill');
 const progressLabel = $<HTMLSpanElement>('#progress-label');
 const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
+const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const tooltip = $<HTMLDivElement>('#tooltip');
 
 let snapshot: MonitorSnapshot | undefined;
@@ -37,6 +39,17 @@ let hoveredSymbol: string | undefined;
 let hoveredAnchor: HTMLElement | undefined;
 const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
+let filterQuery = '';
+
+const noResultsRow = (() => {
+  const tr = document.createElement('tr');
+  tr.className = 'no-results';
+  const td = document.createElement('td');
+  td.colSpan = 6;
+  td.textContent = 'Nenhuma paridade encontrada';
+  tr.appendChild(td);
+  return tr;
+})();
 
 const EYE_SVG =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
@@ -236,13 +249,23 @@ function renderUnsafe(): void {
     }
     updateView(v, row);
   }
+  // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : snap.rows;
-  const order = ordered.map((r) => r.symbol);
+  const visible = filterRows(ordered, filterQuery);
+  const noResults = visible.length === 0 && normalizeFilter(filterQuery) !== '';
+  const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
     const frag = document.createDocumentFragment();
-    for (const s of order) frag.appendChild(views.get(s)!.tr);
-    tbody.appendChild(frag);
+    if (noResults) frag.appendChild(noResultsRow);
+    else for (const s of order) frag.appendChild(views.get(s)!.tr);
+    // Substitui o conteúdo para remover as linhas ocultadas pelo filtro.
+    tbody.replaceChildren(frag);
     currentOrder = order;
+  }
+  if (hoveredSymbol && !order.includes(hoveredSymbol)) {
+    hoveredSymbol = undefined;
+    hoveredAnchor = undefined;
+    tooltip.hidden = true;
   }
   renderHeader();
   renderTooltip();
@@ -279,6 +302,12 @@ tbody.addEventListener('mouseout', (e) => {
   tooltip.hidden = true;
 });
 window.addEventListener('scroll', positionTooltip, true);
+
+// Filtro por paridade: aplica a cada digitação, sem debounce.
+symbolFilter.addEventListener('input', () => {
+  filterQuery = symbolFilter.value;
+  render();
+});
 
 // Troca de tempo gráfico.
 tfSelect.addEventListener('change', () => {
