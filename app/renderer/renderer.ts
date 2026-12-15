@@ -1,0 +1,297 @@
+// Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
+import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
+import { zoneColor } from '../shared/zone-colors.js';
+import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
+import type { SeismApi } from '../shared/bridge-types.js';
+
+declare global {
+  interface Window {
+    seism: SeismApi;
+  }
+}
+
+interface RowView {
+  tr: HTMLTableRowElement;
+  symbol: HTMLTableCellElement;
+  change: HTMLTableCellElement;
+  zone: HTMLTableCellElement;
+  extreme: HTMLTableCellElement;
+  since: HTMLTableCellElement;
+  eye: HTMLTableCellElement;
+}
+
+const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
+
+const tfSelect = $<HTMLSelectElement>('#timeframe');
+const progressBar = $<HTMLDivElement>('#progress-bar');
+const progressFill = $<HTMLDivElement>('#progress-fill');
+const progressLabel = $<HTMLSpanElement>('#progress-label');
+const statusLabel = $<HTMLSpanElement>('#status-label');
+const tbody = $<HTMLTableSectionElement>('#rows');
+const tooltip = $<HTMLDivElement>('#tooltip');
+
+let snapshot: MonitorSnapshot | undefined;
+let sortKey: SortKey | undefined;
+let sortDir: SortDir = 'asc';
+let hoveredSymbol: string | undefined;
+let hoveredAnchor: HTMLElement | undefined;
+const views = new Map<string, RowView>();
+let currentOrder: string[] = [];
+
+const EYE_SVG =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7 1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+
+function fmtPct(v: number, digits = 2, sign = false): string {
+  const s = v.toFixed(digits);
+  return sign && v > 0 ? '+' + s + '%' : s + '%';
+}
+
+function zoneBadge(zone: number): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = 'zone-badge';
+  span.textContent = 'Z' + zone;
+  span.style.backgroundColor = zoneColor(zone);
+  return span;
+}
+
+function createView(symbol: string): RowView {
+  const tr = document.createElement('tr');
+  tr.dataset.symbol = symbol;
+  const cells = Array.from({ length: 6 }, () => document.createElement('td'));
+  cells.forEach((td) => tr.appendChild(td));
+  const [sym, change, zone, extreme, since, eye] = cells;
+  sym.className = 'col-symbol';
+  sym.textContent = symbol;
+  change.className = 'num';
+  zone.className = 'center';
+  extreme.className = 'center';
+  since.className = 'num';
+  eye.className = 'center';
+  return { tr, symbol: sym, change, zone, extreme, since, eye };
+}
+
+function setText(td: HTMLElement, text: string, cls = ''): void {
+  if (td.textContent !== text) td.textContent = text;
+  td.dataset.state = cls;
+}
+
+function updateView(v: RowView, row: MonitorRow): void {
+  v.tr.className = 'row-' + row.status;
+  v.tr.title = row.status === 'unavailable' || row.status === 'error' ? row.message ?? '' : '';
+  if (row.status !== 'ok') {
+    const label = row.status === 'unavailable' ? 'indisponível' : row.status === 'error' ? 'erro' : '…';
+    setText(v.change, row.status === 'unavailable' || row.status === 'error' ? label : '…');
+    for (const td of [v.zone, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
+    v.change.classList.remove('pos', 'neg');
+    v.zone.dataset.zone = '';
+    v.extreme.dataset.extreme = '';
+    v.eye.replaceChildren();
+    return;
+  }
+  // Variação do dia
+  if (row.dailyChangePct === undefined) {
+    setText(v.change, '—');
+    v.change.classList.remove('pos', 'neg');
+  } else {
+    setText(v.change, fmtPct(row.dailyChangePct, 2, true));
+    v.change.classList.toggle('pos', row.dailyChangePct > 0);
+    v.change.classList.toggle('neg', row.dailyChangePct < 0);
+  }
+  // Zona atual
+  const z = row.zone ?? -1;
+  if (v.zone.dataset.zone !== String(z)) {
+    v.zone.replaceChildren(z > 0 ? zoneBadge(z) : document.createTextNode('—'));
+    v.zone.dataset.zone = String(z);
+  }
+  // Último extremo
+  const ex = row.lastExtreme ?? '';
+  if (v.extreme.dataset.extreme !== ex) {
+    v.extreme.dataset.extreme = ex;
+    v.extreme.replaceChildren();
+    if (ex) {
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow ' + (ex === 'top' ? 'up' : 'down');
+      arrow.textContent = ex === 'top' ? '▲' : '▼';
+      arrow.title = ex === 'top' ? 'último extremo: topo' : 'último extremo: fundo';
+      v.extreme.appendChild(arrow);
+    }
+  }
+  // Percentual desde o extremo
+  setText(v.since, row.sinceExtremePct === undefined ? '—' : fmtPct(row.sinceExtremePct, 1));
+  // Ícone de visualizar
+  if (!v.eye.firstChild) {
+    const btn = document.createElement('span');
+    btn.className = 'eye';
+    btn.dataset.symbol = row.symbol;
+    btn.innerHTML = EYE_SVG;
+    v.eye.appendChild(btn);
+  }
+}
+
+function renderTooltip(): void {
+  if (!hoveredSymbol || !snapshot) {
+    tooltip.hidden = true;
+    return;
+  }
+  const row = snapshot.rows.find((r) => r.symbol === hoveredSymbol);
+  if (!row || row.status !== 'ok' || !row.path) {
+    tooltip.hidden = true;
+    return;
+  }
+  const title = document.createElement('div');
+  title.className = 'tt-title';
+  const isTop = row.lastExtreme === 'top';
+  const count = (row.candlesSinceExtreme ?? 0) + 1;
+  title.innerHTML = '';
+  const strong = document.createElement('strong');
+  strong.textContent = row.symbol + ' · ' + snapshot.timeframe;
+  const meta = document.createElement('span');
+  meta.className = isTop ? 'up' : 'down';
+  meta.textContent = (isTop ? ' ▲ desde o topo' : ' ▼ desde o fundo') + ' · ' + count + ' candle' + (count > 1 ? 's' : '');
+  title.append(strong, meta);
+
+  const path = document.createElement('div');
+  path.className = 'tt-path';
+  for (const z of row.path) path.appendChild(zoneBadge(z));
+  tooltip.replaceChildren(title, path);
+  tooltip.hidden = false;
+  positionTooltip();
+}
+
+function positionTooltip(): void {
+  if (!hoveredAnchor || tooltip.hidden) return;
+  const r = hoveredAnchor.getBoundingClientRect();
+  const area = document.querySelector('.table-wrap')!.getBoundingClientRect();
+  // Âncora saiu da área visível (reordenação ou rolagem): fecha o balão.
+  if (!hoveredAnchor.isConnected || r.height === 0 || r.bottom < area.top + 30 || r.top > area.bottom) {
+    tooltip.hidden = true;
+    return;
+  }
+  const tw = tooltip.offsetWidth;
+  const th = tooltip.offsetHeight;
+  let left = r.left - tw - 10;
+  if (left < 8) left = Math.min(window.innerWidth - tw - 8, r.right + 10);
+  let top = r.top + r.height / 2 - th / 2;
+  top = Math.max(8, Math.min(window.innerHeight - th - 8, top));
+  tooltip.style.left = left + 'px';
+  tooltip.style.top = top + 'px';
+}
+
+function renderHeader(): void {
+  document.querySelectorAll<HTMLTableCellElement>('th[data-key]').forEach((th) => {
+    const ind = th.querySelector('.sort-ind');
+    const active = th.dataset.key === sortKey;
+    th.classList.toggle('sorted', active);
+    if (ind) ind.textContent = active ? (sortDir === 'asc' ? '▲' : '▼') : '';
+  });
+}
+
+function render(): void {
+  try {
+    renderUnsafe();
+  } catch (err) {
+    console.error('Falha ao desenhar a tabela:', err);
+    statusLabel.textContent = 'Erro na tela: ' + String(err);
+  }
+}
+
+function renderUnsafe(): void {
+  if (!snapshot) return;
+  const snap = snapshot;
+  // Combobox
+  if (tfSelect.options.length !== snap.timeframes.length) {
+    tfSelect.replaceChildren(
+      ...snap.timeframes.map((tf) => {
+        const o = document.createElement('option');
+        o.value = tf;
+        o.textContent = tf;
+        return o;
+      }),
+    );
+  }
+  if (tfSelect.value !== snap.timeframe) tfSelect.value = snap.timeframe;
+
+  // Barra de progresso
+  const { done, total } = snap.progress;
+  const pct = total ? (done / total) * 100 : 0;
+  progressFill.style.width = pct.toFixed(1) + '%';
+  progressBar.classList.toggle('complete', !snap.loading);
+  progressLabel.textContent = snap.loading ? 'Carregando ' + done + '/' + total : done + '/' + total + ' carregadas';
+  const ok = snap.rows.filter((r) => r.status === 'ok').length;
+  const unav = snap.rows.filter((r) => r.status === 'unavailable').length;
+  const err = snap.rows.filter((r) => r.status === 'error').length;
+  const parts = [ok + ' ok', unav + ' indisponíveis'];
+  if (err) parts.push(err + ' com erro');
+  parts.push(snap.candleCount + ' candles · atualização a cada ' + snap.pollIntervalSeconds + ' s');
+  if (snap.lastCycleAt) parts.push('último ciclo ' + new Date(snap.lastCycleAt).toLocaleTimeString());
+  if (snap.pausedUntil) parts.push('⏸ pausa por limite da exchange até ' + new Date(snap.pausedUntil).toLocaleTimeString());
+  statusLabel.textContent = parts.join(' · ');
+
+  // Linhas
+  for (const row of snap.rows) {
+    let v = views.get(row.symbol);
+    if (!v) {
+      v = createView(row.symbol);
+      views.set(row.symbol, v);
+    }
+    updateView(v, row);
+  }
+  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : snap.rows;
+  const order = ordered.map((r) => r.symbol);
+  if (order.join('|') !== currentOrder.join('|')) {
+    const frag = document.createDocumentFragment();
+    for (const s of order) frag.appendChild(views.get(s)!.tr);
+    tbody.appendChild(frag);
+    currentOrder = order;
+  }
+  renderHeader();
+  renderTooltip();
+}
+
+// Ordenação: clique no cabeçalho alterna crescente/decrescente.
+document.querySelectorAll<HTMLTableCellElement>('th[data-key]').forEach((th) => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key as SortKey;
+    if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else {
+      sortKey = key;
+      sortDir = key === 'symbol' ? 'asc' : 'desc';
+    }
+    render();
+  });
+});
+
+// Tooltip do caminho das zonas.
+tbody.addEventListener('mouseover', (e) => {
+  const eye = (e.target as HTMLElement).closest<HTMLElement>('.eye');
+  if (!eye) return;
+  hoveredSymbol = eye.dataset.symbol;
+  hoveredAnchor = eye;
+  renderTooltip();
+});
+tbody.addEventListener('mouseout', (e) => {
+  const eye = (e.target as HTMLElement).closest<HTMLElement>('.eye');
+  if (!eye) return;
+  const to = e.relatedTarget as Node | null;
+  if (to && eye.contains(to)) return;
+  hoveredSymbol = undefined;
+  hoveredAnchor = undefined;
+  tooltip.hidden = true;
+});
+window.addEventListener('scroll', positionTooltip, true);
+
+// Troca de tempo gráfico.
+tfSelect.addEventListener('change', () => {
+  void window.seism.setTimeframe(tfSelect.value);
+});
+
+window.seism.onSnapshot((snap) => {
+  snapshot = snap;
+  render();
+});
+void window.seism.getSnapshot().then((snap) => {
+  if (!snapshot) {
+    snapshot = snap;
+    render();
+  }
+});

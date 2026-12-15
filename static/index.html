@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:" />
+  <title>rkd-crypto-seism — Zonas</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">Crypto Seismograph <span class="sub">zonas logarítmicas</span></div>
+    <label class="tf">Tempo gráfico
+      <select id="timeframe" aria-label="Tempo gráfico"></select>
+    </label>
+    <div class="progress">
+      <div id="progress-bar" class="bar"><div id="progress-fill" class="fill"></div></div>
+      <span id="progress-label" class="label">Carregando…</span>
+    </div>
+  </header>
+  <div class="status"><span id="status-label"></span></div>
+  <main class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-key="symbol" class="sortable">Paridade <span class="sort-ind"></span></th>
+          <th data-key="dailyChange" class="sortable num">Variação do dia <span class="sort-ind"></span></th>
+          <th data-key="zone" class="sortable center">Zona atual <span class="sort-ind"></span></th>
+          <th data-key="lastExtreme" class="sortable center">Último extremo <span class="sort-ind"></span></th>
+          <th data-key="sinceExtreme" class="sortable num">Candles desde o extremo <span class="sort-ind"></span></th>
+          <th class="center">Caminho</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script type="module" src="../dist/web/renderer/renderer.js"></script>
+</body>
+</html>

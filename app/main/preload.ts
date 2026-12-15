@@ -1,0 +1,19 @@
+// Ponte segura entre a tela e o processo principal (contextIsolation + sandbox).
+import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
+import type { MonitorSnapshot } from '../shared/monitor-types';
+import type { SeismApi } from '../shared/bridge-types';
+
+// Valores repetidos de IPC (a preload em sandbox só pode importar 'electron').
+const IPC = { getSnapshot: 'monitor:get-snapshot', setTimeframe: 'monitor:set-timeframe', snapshot: 'monitor:snapshot' };
+
+const api: SeismApi = {
+  getSnapshot: () => ipcRenderer.invoke(IPC.getSnapshot),
+  setTimeframe: (timeframe: string) => ipcRenderer.invoke(IPC.setTimeframe, timeframe),
+  onSnapshot: (listener) => {
+    const handler = (_e: IpcRendererEvent, snap: MonitorSnapshot) => listener(snap);
+    ipcRenderer.on(IPC.snapshot, handler);
+    return () => ipcRenderer.removeListener(IPC.snapshot, handler);
+  },
+};
+
+contextBridge.exposeInMainWorld('seism', api);
