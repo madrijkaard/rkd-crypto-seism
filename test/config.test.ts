@@ -20,11 +20,11 @@ describe('validação da configuração', () => {
   it('o arquivo config/app.config.json do projeto é válido e tem os valores iniciais', () => {
     const cfg = loadConfig(DEFAULT_CONFIG_PATH, capabilitiesLookup, listExchanges);
     expect(cfg).toMatchObject({ exchange: 'binance', timeframe: '15m', timeframes: ['15m', '30m', '1h', '4h'], candleCount: 200, pollIntervalSeconds: 10, dailyChangeTimeZone: '0', maxConcurrentRequests: 10, symbol: 'BTCUSDT' });
-    expect(cfg.symbols).toHaveLength(140);
+    expect(cfg.symbols).toHaveLength(136);
     expect(cfg.symbols.slice(0, 3)).toEqual(['BTCUSDT', 'ETHUSDT', 'BNBUSDT']);
     expect(cfg.symbols.slice(-3)).toEqual(['GASUSDT', 'BANANAS31USDT', 'ZRXUSDT']);
     expect(cfg.symbols).toContain('币安人生USDT');
-    expect(cfg.symbols.indexOf('币安人生USDT')).toBe(48);
+    expect(cfg.symbols.indexOf('币安人生USDT')).toBe(46);
     expect(JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'config', 'app.config.json'), 'utf8')).symbols).toEqual(cfg.symbols);
   });
 
