@@ -10,9 +10,16 @@ export interface CandleSource {
   supportedTimeframes(): readonly string[];
   /** Máximo de candles que a exchange devolve numa única requisição. */
   maxCandlesPerRequest(): number;
+  /**
+   * Opcional. Candle diário atual (o dia corrente, ainda aberto) no fuso indicado
+   * (formato "0", "-3", "+05:30"). Usado na variação do dia.
+   */
+  fetchDailyCandle?(symbol: string, timeZone: string, signal?: AbortSignal): Promise<Candle>;
+  /** Opcional. Conjunto de paridades em negociação no mercado à vista. */
+  listTradableSymbols?(signal?: AbortSignal): Promise<Set<string>>;
 }
 
-export type CandleSourceErrorKind = 'network' | 'http' | 'rate_limit' | 'banned' | 'invalid_response' | 'aborted';
+export type CandleSourceErrorKind = 'network' | 'http' | 'rate_limit' | 'banned' | 'invalid_response' | 'invalid_symbol' | 'aborted';
 
 /** Erro claro devolvido por um adaptador; nunca derruba a aplicação sozinho. */
 export class CandleSourceError extends Error {

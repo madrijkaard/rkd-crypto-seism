@@ -69,8 +69,8 @@ export class BinanceCandleSource implements CandleSource {
     return BINANCE_MAX_KLINES;
   }
 
-  buildUrl(symbol: string, timeframe: string, limit: number): string {
-    const params = new URLSearchParams({ symbol, interval: timeframe, limit: String(limit) });
+  buildUrl(symbol: string, timeframe: string, limit: number, extra: Record<string, string> = {}): string {
+    const params = new URLSearchParams({ symbol, interval: timeframe, limit: String(limit), ...extra });
     return `${this.baseUrl}/api/v3/klines?${params.toString()}`;
   }
 
@@ -78,8 +78,36 @@ export class BinanceCandleSource implements CandleSource {
     if (!this.supportedTimeframes().includes(timeframe)) {
       throw new CandleSourceError('invalid_response', `Binance: período gráfico "${timeframe}" não suportado.`);
     }
-    const url = this.buildUrl(symbol, timeframe, limit);
-    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const payload = await this.getJson(this.buildUrl(symbol, timeframe, limit), signal);
+    return mapBinanceKlines(payload, this.now());
+  }
+
+  /** Candle diário atual. A Binance aceita timeZone em klines (padrão 0 = UTC): o dia começa às 00:00 do fuso. Peso 2. */
+  async fetchDailyCandle(symbol: string, timeZone: string, signal?: AbortSignal): Promise<Candle> {
+    const extra: Record<string, string> = timeZone === '0' ? {} : { timeZone };
+    const payload = await this.getJson(this.buildUrl(symbol, '1d', 1, extra), signal);
+    const list = mapBinanceKlines(payload, this.now());
+    if (list.length === 0) throw new CandleSourceError('invalid_response', `Binance: nenhum candle diário para ${symbol}.`);
+    return list[list.length - 1];
+  }
+
+  /** Paridades em negociação no mercado à vista (GET /api/v3/exchangeInfo, peso 20). */
+  async listTradableSymbols(signal?: AbortSignal): Promise<Set<string>> {
+    const url = `${this.baseUrl}/api/v3/exchangeInfo?permissions=SPOT&symbolStatus=TRADING&showPermissionSets=false`;
+    const payload = (await this.getJson(url, signal, 60_000)) as { symbols?: { symbol?: unknown; status?: unknown }[] };
+    if (!payload || !Array.isArray(payload.symbols)) {
+      throw new CandleSourceError('invalid_response', 'Binance: exchangeInfo sem a lista de paridades.');
+    }
+    const out = new Set<string>();
+    for (const s of payload.symbols) {
+      if (typeof s.symbol === 'string' && (s.status === undefined || s.status === 'TRADING')) out.add(s.symbol);
+    }
+    return out;
+  }
+
+  /** GET com tempo limite, cancelamento e tradução de erros HTTP para CandleSourceError. */
+  private async getJson(url: string, signal?: AbortSignal, timeoutMs = this.timeoutMs): Promise<unknown> {
+    const timeout = AbortSignal.timeout(timeoutMs);
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
 
     let response: Awaited<ReturnType<FetchLike>>;
@@ -90,7 +118,7 @@ export class BinanceCandleSource implements CandleSource {
         throw new CandleSourceError('aborted', 'Binance: requisição cancelada (encerramento da aplicação).', { cause: err });
       }
       if (timeout.aborted) {
-        throw new CandleSourceError('network', `Binance: tempo esgotado após ${this.timeoutMs} ms ao chamar ${url}.`, { cause: err });
+        throw new CandleSourceError('network', `Binance: tempo esgotado após ${timeoutMs} ms ao chamar ${url}.`, { cause: err });
       }
       const cause = (err as { cause?: { message?: string; code?: string } })?.cause;
       const detail = cause?.code ?? cause?.message ?? (err as Error)?.message ?? String(err);
@@ -109,15 +137,25 @@ export class BinanceCandleSource implements CandleSource {
       if (response.status === 418) {
         throw new CandleSourceError('banned', `Binance: IP bloqueado por excesso de requisições (HTTP 418).${suffix}`, { status: 418, retryAfterSeconds });
       }
+      if (response.status === 400 && isInvalidSymbolBody(body)) {
+        throw new CandleSourceError('invalid_symbol', `Binance: paridade inexistente (HTTP 400, código -1121).${apiMsg}`, { status: 400 });
+      }
       throw new CandleSourceError('http', `Binance: resposta HTTP ${response.status}.${apiMsg}`, { status: response.status });
     }
 
-    let payload: unknown;
     try {
-      payload = JSON.parse(body);
+      return JSON.parse(body);
     } catch (err) {
       throw new CandleSourceError('invalid_response', 'Binance: resposta não é JSON válido.', { cause: err });
     }
-    return mapBinanceKlines(payload, this.now());
+  }
+}
+
+/** Corpo de erro da Binance para paridade inexistente: {"code":-1121,"msg":"Invalid symbol."}. */
+function isInvalidSymbolBody(body: string): boolean {
+  try {
+    return (JSON.parse(body) as { code?: unknown })?.code === -1121;
+  } catch {
+    return false;
   }
 }
