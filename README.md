@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.png" alt="crypto-seism logo" width="360"></p>
+
 # 📈 rkd-crypto-seism
 
 <p align="center">
