@@ -16,6 +16,8 @@ let monitor: ZoneMonitor | undefined;
  */
 const APP_SCHEME = 'seism';
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+/** Ícone da janela: assets/icon.png na raiz do projeto (compilado em dist/main). */
+const WINDOW_ICON = path.join(PROJECT_ROOT, 'assets', 'icon.png');
 const SERVED_DIRS = [path.join(PROJECT_ROOT, 'static'), path.join(PROJECT_ROOT, 'dist', 'web')];
 protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 
@@ -40,6 +42,7 @@ function createWindow(): BrowserWindow {
     minHeight: 500,
     backgroundColor: '#131722',
     title: 'rkd-crypto-seism — Zonas',
+    ...(fs.existsSync(WINDOW_ICON) ? { icon: WINDOW_ICON } : {}),
     show: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
