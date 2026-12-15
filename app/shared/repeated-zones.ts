@@ -45,3 +45,38 @@ export function matchesRepeatedZones(row: MonitorRow): boolean {
 export function filterRepeatedZones(rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] {
   return enabled ? rows.filter(matchesRepeatedZones) : [...rows];
 }
+
+/** Quantidade de zonas seguidas exigida no filtro "4 Zonas Sequênciais". */
+export const SEQUENTIAL_ZONES = 4;
+
+/**
+ * true quando o histórico contém, em qualquer ponto, uma janela contígua de `length` zonas
+ * estritamente subindo de 1 em 1 (ex.: Z3, Z4, Z5, Z6) ou estritamente descendo de 1 em 1 (ex.: Z4, Z3, Z2, Z1).
+ */
+export function hasSequentialZones(path: readonly number[] | undefined | null, length = SEQUENTIAL_ZONES): boolean {
+  if (length < 2) return false;
+  const seq = collapseConsecutive(path);
+  for (let i = 0; i + length <= seq.length; i++) {
+    const dir = seq[i + 1] - seq[i];
+    if (dir !== 1 && dir !== -1) continue;
+    let ok = true;
+    for (let k = 2; k < length; k++) {
+      if (seq[i + k] - seq[i + k - 1] !== dir) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+/** true somente para linhas ok cujo histórico de zonas (o mesmo do balão de detalhe) tem 4 zonas sequenciais. */
+export function matchesSequentialZones(row: MonitorRow): boolean {
+  return row.status === 'ok' && hasSequentialZones(row.path);
+}
+
+/** Com enabled = false devolve cópia de todas as linhas; com true, só as que têm 4 zonas sequenciais. Preserva a ordem. */
+export function filterSequentialZones(rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] {
+  return enabled ? rows.filter(matchesSequentialZones) : [...rows];
+}

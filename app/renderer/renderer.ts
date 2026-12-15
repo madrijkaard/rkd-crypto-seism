@@ -1,7 +1,7 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
-import { filterRepeatedZones } from '../shared/repeated-zones.js';
+import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -34,6 +34,7 @@ const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
+const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
 const tooltip = $<HTMLDivElement>('#tooltip');
 
 let snapshot: MonitorSnapshot | undefined;
@@ -45,6 +46,7 @@ const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
 let filterQuery = '';
 let repeatedZonesOnly = false;
+let sequentialZonesOnly = false;
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -286,8 +288,10 @@ function renderUnsafe(): void {
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : snap.rows;
   const textFiltered = filterRows(ordered, filterQuery);
   // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
-  const visible = filterRepeatedZones(textFiltered, repeatedZonesOnly);
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly;
+  const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
+  // Interseção com "4 Zonas Sequênciais" (lógica E; a ordem de marcação não importa).
+  const visible = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || sequentialZonesOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -348,6 +352,12 @@ symbolFilter.addEventListener('input', () => {
 // Filtro "Zonas Repetidas 4x": aplica ao marcar ou desmarcar.
 repeatedZonesFilter.addEventListener('change', () => {
   repeatedZonesOnly = repeatedZonesFilter.checked;
+  render();
+});
+
+// Filtro "4 Zonas Sequênciais": aplica ao marcar ou desmarcar.
+sequentialZonesFilter.addEventListener('change', () => {
+  sequentialZonesOnly = sequentialZonesFilter.checked;
   render();
 });
 
