@@ -1,0 +1,7 @@
+{
+  "exchange": "binance",
+  "timeframe": "15m",
+  "candleCount": 200,
+  "symbol": "BTCUSDT",
+  "pollIntervalSeconds": 10
+}
