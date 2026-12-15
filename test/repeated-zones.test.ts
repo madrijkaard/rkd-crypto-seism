@@ -74,3 +74,86 @@ describe('filtro de linhas por zonas repetidas 4x', () => {
     expect(rows).toEqual(copy);
   });
 });
+
+// ---- 4 Zonas Sequênciais ----
+import { filterSequentialZones, hasSequentialZones, matchesSequentialZones } from '../app/shared/repeated-zones';
+
+describe('detecção de 4 zonas sequenciais', () => {
+  it('os três exemplos do usuário atendem', () => {
+    expect(hasSequentialZones([3, 4, 5, 6])).toBe(true);
+    expect(hasSequentialZones([5, 6, 7, 8])).toBe(true);
+    expect(hasSequentialZones([4, 3, 2, 1])).toBe(true);
+  });
+  it('5 seguidas atende', () => {
+    expect(hasSequentialZones([2, 3, 4, 5, 6])).toBe(true);
+    expect(hasSequentialZones([8, 7, 6, 5, 4])).toBe(true);
+  });
+  it('só 3 seguidas não atende', () => {
+    expect(hasSequentialZones([3, 4, 5])).toBe(false);
+    expect(hasSequentialZones([6, 5, 4])).toBe(false);
+  });
+  it('salto como Z3, Z4, Z6, Z7 não atende', () => {
+    expect(hasSequentialZones([3, 4, 6, 7])).toBe(false);
+    expect(hasSequentialZones([1, 3, 5, 7])).toBe(false);
+  });
+  it('ida e volta como Z3, Z4, Z5, Z4 não atende', () => {
+    expect(hasSequentialZones([3, 4, 5, 4])).toBe(false);
+    expect(hasSequentialZones([5, 4, 3, 4])).toBe(false);
+  });
+  it('junta entradas consecutivas iguais antes de comparar', () => {
+    expect(hasSequentialZones([3, 3, 4, 5, 5, 5, 6])).toBe(true);
+    expect(hasSequentialZones([4, 4, 3, 3, 2, 1, 1])).toBe(true);
+    expect(hasSequentialZones([3, 3, 3, 3])).toBe(false);
+  });
+  it('histórico vazio ou ausente não atende', () => {
+    expect(hasSequentialZones([])).toBe(false);
+    expect(hasSequentialZones(undefined)).toBe(false);
+  });
+  it('padrão no meio do histórico atende', () => {
+    expect(hasSequentialZones([8, 2, 3, 4, 5, 6, 2, 1])).toBe(true);
+    expect(hasSequentialZones([1, 6, 5, 4, 3, 7])).toBe(true);
+    expect(hasSequentialZones([8, 2, 3, 4, 2, 1])).toBe(false);
+  });
+  it('não altera o histórico recebido', () => {
+    const p = [3, 3, 4, 5, 6];
+    const copy = [...p];
+    hasSequentialZones(p);
+    expect(p).toEqual(copy);
+  });
+});
+
+describe('filtro de linhas por 4 zonas sequenciais e interseção', () => {
+  const rows: MonitorRow[] = [
+    ok('SEQUSDT', [3, 4, 5, 6]),
+    ok('REPUSDT', [2, 3, 2, 3, 2, 3, 2, 3]),
+    ok('BOTHUSDT', [1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 5]),
+    ok('NONEUSDT', [1, 2, 1]),
+    { symbol: 'ERRUSDT', status: 'error', path: [3, 4, 5, 6] },
+    { symbol: 'AAAUSDT', status: 'loading' },
+  ];
+  it('desativado devolve todas as linhas', () => {
+    expect(syms(filterSequentialZones(rows, false))).toEqual(syms(rows));
+  });
+  it('ativado mantém só as linhas ok com a sequência, na ordem recebida', () => {
+    expect(syms(filterSequentialZones(rows, true))).toEqual(['SEQUSDT', 'BOTHUSDT']);
+    expect(matchesSequentialZones({ symbol: 'X', status: 'unavailable', path: [3, 4, 5, 6] })).toBe(false);
+  });
+  it('interseção com zonas repetidas dá o mesmo resultado em qualquer ordem', () => {
+    const a = filterSequentialZones(filterRepeatedZones(rows, true), true);
+    const b = filterRepeatedZones(filterSequentialZones(rows, true), true);
+    expect(syms(a)).toEqual(['BOTHUSDT']);
+    expect(syms(b)).toEqual(['BOTHUSDT']);
+    expect(hasRepeatedZones(rows[2].path)).toBe(true);
+    expect(hasSequentialZones(rows[2].path)).toBe(true);
+  });
+  it('com um dos filtros desativado vale só o outro', () => {
+    expect(syms(filterSequentialZones(filterRepeatedZones(rows, true), false))).toEqual(['REPUSDT', 'BOTHUSDT']);
+    expect(syms(filterRepeatedZones(filterSequentialZones(rows, true), false))).toEqual(['SEQUSDT', 'BOTHUSDT']);
+  });
+  it('não altera a lista original', () => {
+    const copy = rows.map((r) => ({ ...r }));
+    filterSequentialZones(rows, true);
+    filterSequentialZones(rows, false);
+    expect(rows).toEqual(copy);
+  });
+});
