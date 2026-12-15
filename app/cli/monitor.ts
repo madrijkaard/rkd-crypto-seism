@@ -32,17 +32,21 @@ async function main(): Promise<void> {
   const snap = monitor.getSnapshot();
   monitor.stop();
   const pad = (s: string, n: number) => s.padEnd(n);
-  console.log(`\n${pad('PARIDADE', 16)}${pad('VAR. DIA', 10)}${pad('ZONA', 6)}${pad('EXTREMO', 9)}${pad('DESDE', 8)}CAMINHO`);
+  console.log(`\n${pad('PARIDADE', 16)}${pad('VAR. DIA', 10)}${pad('VS BTC', 11)}${pad('ZONA', 6)}${pad('EXTREMO', 9)}${pad('DESDE', 8)}CAMINHO`);
   for (const r of snap.rows) {
     if (r.status !== 'ok') {
       console.log(`${pad(r.symbol, 16)}${r.status}${r.message ? ` (${r.message})` : ''}`);
       continue;
     }
     const chg = r.dailyChangePct === undefined ? '—' : `${r.dailyChangePct > 0 ? '+' : ''}${r.dailyChangePct.toFixed(2)}%`;
+    const vsBtc = r.btcChangePct === undefined
+      ? '—'
+      : `${r.btcChangePct > 0 ? '+' : ''}${r.btcChangePct.toFixed(2)}%${r.btcChangeSource === 'synthetic' ? '*' : ''}`;
     console.log(
-      `${pad(r.symbol, 16)}${pad(chg, 10)}${pad('Z' + r.zone, 6)}${pad(r.lastExtreme === 'top' ? '▲ topo' : '▼ fundo', 9)}${pad(r.sinceExtremePct!.toFixed(1) + '%', 8)}${r.path!.map((z) => 'Z' + z).join(' ')}`,
+      `${pad(r.symbol, 16)}${pad(chg, 10)}${pad(vsBtc, 11)}${pad('Z' + r.zone, 6)}${pad(r.lastExtreme === 'top' ? '▲ topo' : '▼ fundo', 9)}${pad(r.sinceExtremePct!.toFixed(1) + '%', 8)}${r.path!.map((z) => 'Z' + z).join(' ')}`,
     );
   }
+  console.log('\n* variação vs BTC calculada a partir de XXXUSDT/BTCUSDT (sem par XXXBTC em negociação na exchange).');
   if (jsonPath) fs.writeFileSync(jsonPath, JSON.stringify(snap, null, 2));
   process.exit(0);
 }

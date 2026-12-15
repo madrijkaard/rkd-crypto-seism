@@ -2,6 +2,7 @@
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { zoneColor } from '../shared/zone-colors.js';
+import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -15,6 +16,7 @@ interface RowView {
   tr: HTMLTableRowElement;
   symbol: HTMLTableCellElement;
   change: HTMLTableCellElement;
+  btc: HTMLTableCellElement;
   zone: HTMLTableCellElement;
   extreme: HTMLTableCellElement;
   since: HTMLTableCellElement;
@@ -45,7 +47,7 @@ const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 6;
+  td.colSpan = 7;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -70,17 +72,18 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  const cells = Array.from({ length: 6 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 7 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [sym, change, zone, extreme, since, eye] = cells;
+  const [sym, change, btc, zone, extreme, since, eye] = cells;
   sym.className = 'col-symbol';
   sym.textContent = symbol;
   change.className = 'num';
+  btc.className = 'num';
   zone.className = 'center';
   extreme.className = 'center';
   since.className = 'num';
   eye.className = 'center';
-  return { tr, symbol: sym, change, zone, extreme, since, eye };
+  return { tr, symbol: sym, change, btc, zone, extreme, since, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -96,6 +99,9 @@ function updateView(v: RowView, row: MonitorRow): void {
     setText(v.change, row.status === 'unavailable' || row.status === 'error' ? label : '…');
     for (const td of [v.zone, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
     v.change.classList.remove('pos', 'neg');
+    setText(v.btc, row.status === 'loading' ? '…' : '—');
+    v.btc.classList.remove('pos', 'neg', 'synthetic');
+    v.btc.title = '';
     v.zone.dataset.zone = '';
     v.extreme.dataset.extreme = '';
     v.eye.replaceChildren();
@@ -110,6 +116,8 @@ function updateView(v: RowView, row: MonitorRow): void {
     v.change.classList.toggle('pos', row.dailyChangePct > 0);
     v.change.classList.toggle('neg', row.dailyChangePct < 0);
   }
+  // Variação vs BTC
+  updateBtcCell(v.btc, row);
   // Zona atual
   const z = row.zone ?? -1;
   if (v.zone.dataset.zone !== String(z)) {
@@ -138,6 +146,29 @@ function updateView(v: RowView, row: MonitorRow): void {
     btn.dataset.symbol = row.symbol;
     btn.innerHTML = EYE_SVG;
     v.eye.appendChild(btn);
+  }
+}
+
+/** Coluna "Variação vs BTC": par real (ex.: ETHBTC) ou valor sintético marcado com asterisco e esmaecido. */
+function updateBtcCell(td: HTMLTableCellElement, row: MonitorRow): void {
+  const pct = row.btcChangePct;
+  if (row.btcChangeSource === 'reference' || pct === undefined) {
+    setText(td, '—');
+    td.classList.remove('pos', 'neg', 'synthetic');
+    td.title = row.btcChangeSource === 'reference' ? 'BTC é a referência desta coluna' : '';
+    return;
+  }
+  const synthetic = row.btcChangeSource === 'synthetic';
+  setText(td, fmtPct(pct, 2, true) + (synthetic ? '*' : ''));
+  td.classList.toggle('pos', pct > 0);
+  td.classList.toggle('neg', pct < 0);
+  td.classList.toggle('synthetic', synthetic);
+  if (synthetic) {
+    const parts = splitUsdSymbol(row.symbol);
+    const quote = parts?.quote ?? 'USDT';
+    td.title = 'calculado a partir de ' + row.symbol + '/' + BTC_ASSET + quote + ' (sem par ' + (parts?.base ?? '') + BTC_ASSET + ' na exchange)';
+  } else {
+    td.title = 'variação do dia do par ' + (row.btcPair ?? '');
   }
 }
 

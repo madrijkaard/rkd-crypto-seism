@@ -43,6 +43,7 @@ tbody tr:hover { background: #2a2e3966; }
 .col-symbol { font-weight: 600; }
 td.pos { color: var(--green); }
 td.neg { color: var(--red); }
+td.synthetic { opacity: .6; }
 .zone-badge { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 3px; color: #fff; font-weight: 600; font-size: 12px; text-align: center; }
 .arrow { font-size: 14px; }
 .arrow.up, .up { color: var(--green); }

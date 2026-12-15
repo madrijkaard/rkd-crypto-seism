@@ -6,6 +6,7 @@ import { CandleWindow } from '../candles/candle-window';
 import type { Logger } from '../logging/logger';
 import { analyzeZones, sinceExtremePercent, ZoneAnalysis } from '../zones/zones';
 import type { MonitorRow, MonitorSnapshot, RowStatus } from '../shared/monitor-types';
+import { BTC_REFERENCE_SYMBOL, btcPairFor, changePct, isBtcReference, resolveBtcChange, splitUsdSymbol } from '../shared/btc-relative';
 import { runPool } from './pool';
 import { defaultSleep, RateGate, Sleep } from './rate-gate';
 
@@ -56,6 +57,10 @@ export class ZoneMonitor {
   private readonly daily = new Map<string, Candle>();
   /** undefined = ainda não consultado; null = consulta falhou (segue sem a lista). */
   private tradable: Set<string> | null | undefined;
+  /** Paridade monitorada → par real contra o BTC (ex.: ETHUSDT → ETHBTC), quando existe e há como obter o preço. */
+  private btcPairs = new Map<string, string>();
+  /** Último preço conhecido dos pares contra o BTC (e do BTCUSDT quando ele não está na lista). */
+  private readonly btcPrices = new Map<string, number>();
   private generation = 0;
   private controller: AbortController | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -117,6 +122,7 @@ export class ZoneMonitor {
 
   getSnapshot(): MonitorSnapshot {
     const rows = this.config.symbols.map((s) => this.toRow(this.states.get(s)!));
+    this.applyBtcChange(rows);
     const pausedUntil = this.gate.pausedUntil();
     const snap: MonitorSnapshot = {
       timeframe: this.timeframe,
@@ -174,6 +180,7 @@ export class ZoneMonitor {
           }
           rotations += result.events.filter((e) => e.type === 'removed').length;
           await this.ensureDaily(symbol, signal);
+          await this.ensurePairDaily(symbol, signal);
           if (gen !== this.generation) return;
           this.recompute(st);
         } catch (err) {
@@ -182,6 +189,8 @@ export class ZoneMonitor {
           this.logger.warn(`${symbol}: falha na atualização (${describeError(err)}); dados anteriores mantidos.`);
         }
       }, () => gen !== this.generation);
+      if (gen !== this.generation) return;
+      await this.refreshBtcPrices(gen, signal);
       if (gen !== this.generation) return;
       this.lastCycleAt = this.now();
       this.logger.info(
@@ -244,6 +253,7 @@ export class ZoneMonitor {
       }
     }
     if (gen !== this.generation) return;
+    this.computeBtcPairs();
 
     await runPool(
       this.config.symbols,
@@ -257,6 +267,8 @@ export class ZoneMonitor {
       },
       () => gen !== this.generation,
     );
+    if (gen !== this.generation) return;
+    await this.refreshBtcPrices(gen, controller.signal);
     if (gen !== this.generation) return;
 
     this.loading = false;
@@ -293,6 +305,7 @@ export class ZoneMonitor {
       window.loadInitial(candles);
       st.window = window;
       await this.ensureDaily(symbol, signal);
+      await this.ensurePairDaily(symbol, signal);
       if (gen !== this.generation) return;
       st.status = 'ok';
       st.message = undefined;
@@ -325,6 +338,74 @@ export class ZoneMonitor {
     } catch (err) {
       if (isAbort(err)) throw err;
       this.logger.warn(`${symbol}: não foi possível obter o candle diário (${describeError(err)}).`);
+    }
+  }
+
+  /** Descobre, pela lista de paridades negociáveis já obtida, quais paridades têm par real contra o BTC. */
+  private computeBtcPairs(): void {
+    this.btcPairs = new Map();
+    if (!this.source.fetchPrices) return;
+    for (const symbol of this.config.symbols) {
+      const pair = btcPairFor(symbol, this.tradable);
+      if (pair) this.btcPairs.set(symbol, pair);
+    }
+    const synthetic = this.config.symbols.filter((s) => splitUsdSymbol(s) && !isBtcReference(s) && !this.btcPairs.has(s)).length;
+    this.logger.info(`Variação vs BTC: ${this.btcPairs.size} paridades com par real contra o BTC, ${synthetic} calculadas a partir de XXXUSDT/BTCUSDT.`);
+  }
+
+  /** true quando o BTCUSDT não está na lista mas é necessário como referência do cálculo sintético. */
+  private needsExternalBtcReference(): boolean {
+    if (this.config.symbols.includes(BTC_REFERENCE_SYMBOL)) return false;
+    return this.config.symbols.some((s) => splitUsdSymbol(s) && !isBtcReference(s));
+  }
+
+  /** Candle diário do par real contra o BTC (mesma regra de cache/fuso da variação do dia). */
+  private async ensurePairDaily(symbol: string, signal: AbortSignal | undefined): Promise<void> {
+    const pair = this.btcPairs.get(symbol);
+    if (pair) await this.ensureDaily(pair, signal);
+  }
+
+  /**
+   * Uma única requisição por ciclo com o preço atual de todos os pares reais contra o BTC (e do BTCUSDT,
+   * quando ele não é monitorado). Falha não interrompe o ciclo: ficam os últimos preços conhecidos.
+   */
+  private async refreshBtcPrices(gen: number, signal: AbortSignal | undefined): Promise<void> {
+    if (!this.source.fetchPrices) return;
+    const wanted = new Set<string>();
+    for (const symbol of this.config.symbols) {
+      const pair = this.btcPairs.get(symbol);
+      if (pair && this.states.get(symbol)?.status === 'ok') wanted.add(pair);
+    }
+    try {
+      if (this.needsExternalBtcReference()) {
+        await this.ensureDaily(BTC_REFERENCE_SYMBOL, signal);
+        if (gen !== this.generation) return;
+        wanted.add(BTC_REFERENCE_SYMBOL);
+      }
+      if (wanted.size === 0) return;
+      const prices = await this.request((sig) => this.source.fetchPrices!([...wanted], sig), signal);
+      if (gen !== this.generation) return;
+      for (const [s, p] of prices) this.btcPrices.set(s, p);
+    } catch (err) {
+      if (isAbort(err) || gen !== this.generation) return;
+      this.logger.warn(`Não foi possível atualizar os preços dos pares contra o BTC (${describeError(err)}); mantidos os últimos conhecidos.`);
+    }
+  }
+
+  /** Preenche a coluna "Variação vs BTC" de cada linha (par real quando há dados, senão sintético). */
+  private applyBtcChange(rows: MonitorRow[]): void {
+    const btcRow = rows.find((r) => r.symbol === BTC_REFERENCE_SYMBOL);
+    const btcChangePct = btcRow
+      ? btcRow.status === 'ok' ? btcRow.dailyChangePct : undefined
+      : changePct(this.daily.get(BTC_REFERENCE_SYMBOL)?.open, this.btcPrices.get(BTC_REFERENCE_SYMBOL));
+    for (const row of rows) {
+      if (row.status !== 'ok') continue;
+      const pair = this.btcPairs.get(row.symbol);
+      const pairChangePct = pair ? changePct(this.daily.get(pair)?.open, this.btcPrices.get(pair)) : undefined;
+      const r = resolveBtcChange({ symbol: row.symbol, assetChangePct: row.dailyChangePct, btcChangePct, pair, pairChangePct });
+      if (r.pct !== undefined) row.btcChangePct = r.pct;
+      if (r.source) row.btcChangeSource = r.source;
+      if (r.pair) row.btcPair = r.pair;
     }
   }
 

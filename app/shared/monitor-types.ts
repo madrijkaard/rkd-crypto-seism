@@ -1,5 +1,7 @@
 /** Tipos trocados entre o processo principal e a tela (somente tipos, sem código). */
 
+import type { BtcChangeSource } from './btc-relative';
+
 export type RowStatus = 'loading' | 'ok' | 'unavailable' | 'error';
 export type ExtremeKind = 'top' | 'bottom';
 
@@ -12,6 +14,15 @@ export interface MonitorRow {
   price?: number;
   /** Variação do dia em %, desde a abertura do candle diário. */
   dailyChangePct?: number;
+  /**
+   * Variação do dia contra o BTC em %. > 0 = valorizou mais que o BTC no dia.
+   * Vem do par real (ex.: ETHBTC) ou é calculada a partir de XXXUSDT/BTCUSDT.
+   */
+  btcChangePct?: number;
+  /** Origem de btcChangePct: par real, cálculo sintético ou a própria referência (BTC, sem valor). */
+  btcChangeSource?: BtcChangeSource;
+  /** Par real contra o BTC usado no valor (ex.: "ETHBTC"), quando btcChangeSource = 'pair'. */
+  btcPair?: string;
   /** Zona atual (1..8). */
   zone?: number;
   lastExtreme?: ExtremeKind;

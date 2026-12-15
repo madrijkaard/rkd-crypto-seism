@@ -1,9 +1,9 @@
 import type { MonitorRow } from './monitor-types';
 
-export type SortKey = 'symbol' | 'dailyChange' | 'zone' | 'lastExtreme' | 'sinceExtreme';
+export type SortKey = 'symbol' | 'dailyChange' | 'btcChange' | 'zone' | 'lastExtreme' | 'sinceExtreme';
 export type SortDir = 'asc' | 'desc';
 
-export const SORT_KEYS: readonly SortKey[] = ['symbol', 'dailyChange', 'zone', 'lastExtreme', 'sinceExtreme'];
+export const SORT_KEYS: readonly SortKey[] = ['symbol', 'dailyChange', 'btcChange', 'zone', 'lastExtreme', 'sinceExtreme'];
 
 /** Valor ordenável de uma linha para a coluna; undefined = sem valor (vai sempre para o fim). */
 export function sortValue(row: MonitorRow, key: SortKey): number | string | undefined {
@@ -12,6 +12,8 @@ export function sortValue(row: MonitorRow, key: SortKey): number | string | unde
   switch (key) {
     case 'dailyChange':
       return row.dailyChangePct;
+    case 'btcChange':
+      return row.btcChangePct;
     case 'zone':
       return row.zone;
     case 'lastExtreme':
