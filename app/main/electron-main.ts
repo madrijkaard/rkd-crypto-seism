@@ -7,6 +7,7 @@ import { capabilitiesLookup, createSource, listExchanges } from '../sources/regi
 import { ZoneMonitor } from '../monitor/zone-monitor';
 import { IPC } from '../shared/bridge-types';
 import { consoleLogger as log } from '../logging/logger';
+import { loadMarketCaps } from '../marketcap/coinmarketcap';
 
 let monitor: ZoneMonitor | undefined;
 
@@ -147,7 +148,11 @@ app.whenReady().then(async () => {
   const m = new ZoneMonitor({ config, source, logger: log });
   monitor = m;
 
+  // Marketcap: uma única busca no início do app (nunca rejeita; em falha vale {} e a tabela segue na ordem atual).
+  const marketCapsPromise = loadMarketCaps(config.symbols, config.marketCap?.cmcIds, fetch, log);
+
   ipcMain.handle(IPC.getSnapshot, () => m.getSnapshot());
+  ipcMain.handle(IPC.getMarketCaps, () => marketCapsPromise);
   ipcMain.handle(IPC.setTimeframe, (_e, timeframe: unknown) => {
     if (typeof timeframe !== 'string' || !config.timeframes.includes(timeframe)) return false;
     if (timeframe !== m.getTimeframe()) void m.setTimeframe(timeframe);

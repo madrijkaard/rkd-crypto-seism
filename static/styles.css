@@ -30,6 +30,10 @@ select:focus { outline: 1px solid var(--accent); }
 #symbol-filter { width: 240px; max-width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 8px; font: inherit; }
 #symbol-filter::placeholder { color: var(--muted); }
 #symbol-filter:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+#marketcap-sort { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; font: inherit; cursor: pointer; white-space: nowrap; }
+#marketcap-sort:hover:not(:disabled) { color: var(--text); }
+#marketcap-sort.active { color: var(--text); border-color: var(--accent); }
+#marketcap-sort:disabled { cursor: default; }
 tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; font-style: italic; }
 tr.no-results:hover { background: transparent; }
 .table-wrap { flex: 1; overflow: auto; }

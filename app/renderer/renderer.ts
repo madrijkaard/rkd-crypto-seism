@@ -1,5 +1,6 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
+import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
@@ -35,10 +36,14 @@ const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
 const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
+const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
 const tooltip = $<HTMLDivElement>('#tooltip');
 
 let snapshot: MonitorSnapshot | undefined;
+/** Coluna escolhida; undefined = ordem padrão por marketcap decrescente. */
 let sortKey: SortKey | undefined;
+/** Marketcap por paridade (buscado uma vez pelo processo main); {} até chegar ou se a busca falhou. */
+let marketCaps: MarketCaps = {};
 let sortDir: SortDir = 'asc';
 let hoveredSymbol: string | undefined;
 let hoveredAnchor: HTMLElement | undefined;
@@ -232,6 +237,13 @@ function renderHeader(): void {
     th.classList.toggle('sorted', active);
     if (ind) ind.textContent = active ? (sortDir === 'asc' ? '▲' : '▼') : '';
   });
+  const available = hasMarketCaps(marketCaps);
+  marketCapSortBtn.disabled = !available;
+  marketCapSortBtn.classList.toggle('active', sortKey === undefined && available);
+  marketCapSortBtn.setAttribute('aria-pressed', String(sortKey === undefined && available));
+  marketCapSortBtn.title = available
+    ? 'Ordena da maior para a menor capitalização de mercado (padrão ao abrir o app)'
+    : 'Marketcap indisponível (a busca na CoinMarketCap não retornou dados)';
 }
 
 function render(): void {
@@ -285,7 +297,8 @@ function renderUnsafe(): void {
     updateView(v, row);
   }
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
-  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : snap.rows;
+  // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
+  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
   // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
@@ -322,6 +335,12 @@ document.querySelectorAll<HTMLTableCellElement>('th[data-key]').forEach((th) => 
     }
     render();
   });
+});
+
+// Botão "Ordem por marketcap": limpa a coluna escolhida e volta à ordem padrão.
+marketCapSortBtn.addEventListener('click', () => {
+  sortKey = undefined;
+  render();
 });
 
 // Tooltip do caminho das zonas.
@@ -370,6 +389,14 @@ window.seism.onSnapshot((snap) => {
   snapshot = snap;
   render();
 });
+// Marketcap: pedido uma única vez; ao chegar, a tabela é redesenhada na ordem por marketcap.
+void window.seism
+  .getMarketCaps()
+  .then((caps) => {
+    marketCaps = caps ?? {};
+    render();
+  })
+  .catch((err) => console.error('Falha ao obter o marketcap:', err));
 void window.seism.getSnapshot().then((snap) => {
   if (!snapshot) {
     snapshot = snap;
