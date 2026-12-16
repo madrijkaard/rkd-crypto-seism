@@ -107,3 +107,42 @@ describe('coluna "Sinal" na tela', () => {
     expect(renderer).toContain('setSignal(v.signal, marketSignal(row))');
   });
 });
+
+describe('ícones geométricos/facetados da coluna "Sinal" (spec 0022)', () => {
+  const icons = [SIGNAL_ICONS.bear, SIGNAL_ICONS.bull];
+  it('mantêm viewBox 32x32, tamanho 22x22 e marcação acessível', () => {
+    for (const icon of icons) {
+      expect(icon.startsWith('<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"')).toBe(true);
+      expect(icon.endsWith('</svg>')).toBe(true);
+    }
+  });
+  it('mantêm as cores do Urso (#ef5350) e do Touro (#26a69a)', () => {
+    expect(SIGNAL_ICONS.bear).toContain('fill="#ef5350"');
+    expect(SIGNAL_ICONS.bull).toContain('fill="#26a69a"');
+    expect(SIGNAL_ICONS.bear).not.toContain('#26a69a');
+    expect(SIGNAL_ICONS.bull).not.toContain('#ef5350');
+  });
+  it('são silhuetas sólidas com recortes (fill-rule evenodd), sem cor de fundo fixa', () => {
+    for (const icon of icons) {
+      expect(icon).toContain('<path fill-rule="evenodd"');
+      expect((icon.match(/<path /g) ?? []).length).toBe(1);
+      expect(icon).not.toContain('#131722');
+      expect(icon).not.toContain('#1b1f2a');
+    }
+  });
+  it('não têm mais os traços fofos antigos: olhos redondos, focinho claro e orelhas redondas', () => {
+    for (const icon of icons) {
+      expect(icon).not.toContain('<circle');
+      expect(icon).not.toContain('<ellipse');
+      expect(icon).not.toContain('#f3d6d4');
+      expect(icon).not.toContain('#d4efe9');
+    }
+  });
+  it('são exatamente os SVGs da Opção 1 aprovada', () => {
+    const bearPath = 'M5.2 9.4 A3.2 3.2 0 0 1 10.8 6.6 L12.4 7 L19.6 7 L21.2 6.6 A3.2 3.2 0 0 1 26.8 9.4';
+    const bullPath = 'M1 3 L7.6 5.6 L11 8.4 L21 8.4 L24.4 5.6 L31 3 L28.8 7.8 L24.6 11.2';
+    expect(SIGNAL_ICONS.bear).toContain(bearPath);
+    expect(SIGNAL_ICONS.bull).toContain(bullPath);
+    expect(SIGNAL_ICONS.bear).not.toBe(SIGNAL_ICONS.bull);
+  });
+});
