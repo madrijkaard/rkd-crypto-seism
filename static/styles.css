@@ -71,3 +71,5 @@ tr.row-loading td { color: var(--muted); }
 .tt-title span { margin-left: 4px; font-size: 12px; }
 .tt-path { display: flex; flex-wrap: wrap; gap: 3px; }
 .tt-path .zone-badge { min-width: 32px; }
+/* Aura branca ao redor das zonas que fazem parte de "Zonas Repetidas 4x" e/ou "5 Zonas Sequenciais" no balão do "Detalhe". */
+.tt-path .zone-badge.zone-aura { box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45); }

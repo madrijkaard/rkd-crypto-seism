@@ -5,6 +5,7 @@ import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
+import { zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
@@ -261,7 +262,22 @@ function renderTooltip(): void {
 
   const path = document.createElement('div');
   path.className = 'tt-path';
-  for (const z of row.path) path.appendChild(zoneBadge(z));
+  // Aura branca nas zonas que fazem parte de "Zonas Repetidas 4x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
+  const highlights = zoneHighlights(row.path);
+  const repeated = new Set(highlights.repeated);
+  const sequential = new Set(highlights.sequential);
+  row.path.forEach((z, i) => {
+    const badge = zoneBadge(z);
+    const isRepeated = repeated.has(i);
+    const isSequential = sequential.has(i);
+    if (isRepeated || isSequential) {
+      badge.classList.add('zone-aura');
+      const patterns = [isRepeated ? 'Zonas Repetidas 4x' : '', isSequential ? '5 Zonas Sequenciais' : ''].filter(Boolean);
+      badge.title = patterns.join(' · ');
+      badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');
+    }
+    path.appendChild(badge);
+  });
   tooltip.replaceChildren(title, path);
   tooltip.hidden = false;
   positionTooltip();
