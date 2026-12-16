@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { collapseConsecutive, filterRepeatedZones, hasRepeatedZones, matchesRepeatedZones } from '../app/shared/repeated-zones';
 import type { MonitorRow } from '../app/shared/monitor-types';
@@ -75,50 +76,81 @@ describe('filtro de linhas por zonas repetidas 4x', () => {
   });
 });
 
-// ---- 4 Zonas Sequênciais ----
+// ---- 4 Zonas Sequenciais ----
 import { filterSequentialZones, hasSequentialZones, matchesSequentialZones } from '../app/shared/repeated-zones';
 
-describe('detecção de 4 zonas sequenciais', () => {
-  it('os três exemplos do usuário atendem', () => {
+describe('detecção de 4 zonas sequenciais (contando zonas implícitas)', () => {
+  it('Z1, Z2, Z3, Z4 atende', () => {
+    expect(hasSequentialZones([1, 2, 3, 4])).toBe(true);
     expect(hasSequentialZones([3, 4, 5, 6])).toBe(true);
     expect(hasSequentialZones([5, 6, 7, 8])).toBe(true);
+  });
+  it('Z1, Z3, Z4 atende (Z2 implícito)', () => {
+    expect(hasSequentialZones([1, 3, 4])).toBe(true);
+  });
+  it('Z8, Z5 atende (queda de 8 até 5 percorre 4 zonas)', () => {
+    expect(hasSequentialZones([8, 5])).toBe(true);
+  });
+  it('Z5, Z7, Z8 atende', () => {
+    expect(hasSequentialZones([5, 7, 8])).toBe(true);
+  });
+  it('Z4, Z3, Z2, Z1 atende', () => {
     expect(hasSequentialZones([4, 3, 2, 1])).toBe(true);
+  });
+  it('salto único Z1, Z4 atende', () => {
+    expect(hasSequentialZones([1, 4])).toBe(true);
+    expect(hasSequentialZones([1, 8])).toBe(true);
+  });
+  it('saltos como Z3, Z4, Z6, Z7 agora atendem', () => {
+    expect(hasSequentialZones([3, 4, 6, 7])).toBe(true);
+    expect(hasSequentialZones([1, 3, 5, 7])).toBe(true);
   });
   it('5 seguidas atende', () => {
     expect(hasSequentialZones([2, 3, 4, 5, 6])).toBe(true);
     expect(hasSequentialZones([8, 7, 6, 5, 4])).toBe(true);
   });
-  it('só 3 seguidas não atende', () => {
+  it('padrão no meio do histórico atende', () => {
+    expect(hasSequentialZones([8, 2, 3, 4, 5, 6, 2, 1])).toBe(true);
+    expect(hasSequentialZones([1, 6, 5, 4, 3, 7])).toBe(true);
+    expect(hasSequentialZones([1, 8, 5, 6, 5])).toBe(true);
+  });
+  it('Z1, Z3 não atende (só 3 zonas)', () => {
+    expect(hasSequentialZones([1, 3])).toBe(false);
     expect(hasSequentialZones([3, 4, 5])).toBe(false);
     expect(hasSequentialZones([6, 5, 4])).toBe(false);
   });
-  it('salto como Z3, Z4, Z6, Z7 não atende', () => {
-    expect(hasSequentialZones([3, 4, 6, 7])).toBe(false);
-    expect(hasSequentialZones([1, 3, 5, 7])).toBe(false);
-  });
-  it('ida e volta como Z3, Z4, Z5, Z4 não atende', () => {
+  it('ida e volta Z3, Z4, Z5, Z4 não atende', () => {
     expect(hasSequentialZones([3, 4, 5, 4])).toBe(false);
     expect(hasSequentialZones([5, 4, 3, 4])).toBe(false);
+  });
+  it('Z2, Z4, Z3, Z5 não atende (inversões quebram os trechos)', () => {
+    expect(hasSequentialZones([2, 4, 3, 5])).toBe(false);
+    expect(hasSequentialZones([1, 3, 2, 4])).toBe(false);
   });
   it('junta entradas consecutivas iguais antes de comparar', () => {
     expect(hasSequentialZones([3, 3, 4, 5, 5, 5, 6])).toBe(true);
     expect(hasSequentialZones([4, 4, 3, 3, 2, 1, 1])).toBe(true);
+    expect(hasSequentialZones([8, 8, 5])).toBe(true);
     expect(hasSequentialZones([3, 3, 3, 3])).toBe(false);
   });
   it('histórico vazio ou ausente não atende', () => {
     expect(hasSequentialZones([])).toBe(false);
     expect(hasSequentialZones(undefined)).toBe(false);
-  });
-  it('padrão no meio do histórico atende', () => {
-    expect(hasSequentialZones([8, 2, 3, 4, 5, 6, 2, 1])).toBe(true);
-    expect(hasSequentialZones([1, 6, 5, 4, 3, 7])).toBe(true);
-    expect(hasSequentialZones([8, 2, 3, 4, 2, 1])).toBe(false);
+    expect(hasSequentialZones([4])).toBe(false);
   });
   it('não altera o histórico recebido', () => {
-    const p = [3, 3, 4, 5, 6];
+    const p = [1, 1, 3, 4];
     const copy = [...p];
     hasSequentialZones(p);
     expect(p).toEqual(copy);
+  });
+});
+
+describe('rótulo do checkbox de 4 zonas sequenciais', () => {
+  it('usa "4 Zonas Sequenciais", sem acento', () => {
+    const html = readFileSync('static/index.html', 'utf8');
+    expect(html).toContain('/> 4 Zonas Sequenciais</label>');
+    expect(html).not.toContain('Sequ\u00eanciais');
   });
 });
 
