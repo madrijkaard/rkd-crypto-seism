@@ -6,6 +6,7 @@ import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.j
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
+import { formatZoneList, zoneListTooltip } from '../shared/zone-activity.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -22,6 +23,8 @@ interface RowView {
   change: HTMLTableCellElement;
   btc: HTMLTableCellElement;
   zone: HTMLTableCellElement;
+  most: HTMLTableCellElement;
+  least: HTMLTableCellElement;
   extreme: HTMLTableCellElement;
   since: HTMLTableCellElement;
   eye: HTMLTableCellElement;
@@ -63,7 +66,7 @@ const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 7;
+  td.colSpan = 9;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -88,18 +91,20 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  const cells = Array.from({ length: 7 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 9 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [sym, change, btc, zone, extreme, since, eye] = cells;
+  const [sym, change, btc, zone, most, least, extreme, since, eye] = cells;
   sym.className = 'col-symbol';
   sym.textContent = symbol;
   change.className = 'num';
   btc.className = 'num';
   zone.className = 'center';
+  most.className = 'center zone-list';
+  least.className = 'center zone-list';
   extreme.className = 'center';
   since.className = 'num';
   eye.className = 'center';
-  return { tr, symbol: sym, change, btc, zone, extreme, since, eye };
+  return { tr, symbol: sym, change, btc, zone, most, least, extreme, since, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -113,7 +118,9 @@ function updateView(v: RowView, row: MonitorRow): void {
   if (row.status !== 'ok') {
     const label = row.status === 'unavailable' ? 'indisponível' : row.status === 'error' ? 'erro' : '…';
     setText(v.change, row.status === 'unavailable' || row.status === 'error' ? label : '…');
-    for (const td of [v.zone, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
+    for (const td of [v.zone, v.most, v.least, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
+    v.most.title = '';
+    v.least.title = '';
     v.change.classList.remove('pos', 'neg');
     setText(v.btc, row.status === 'loading' ? '…' : '—');
     v.btc.classList.remove('pos', 'neg');
@@ -140,6 +147,11 @@ function updateView(v: RowView, row: MonitorRow): void {
     v.zone.replaceChildren(z > 0 ? zoneBadge(z) : document.createTextNode('—'));
     v.zone.dataset.zone = String(z);
   }
+  // 3 Mais Ativas / 2 Menos Ativas
+  setText(v.most, formatZoneList(row.mostActiveZones));
+  v.most.title = zoneListTooltip(row.mostActiveZones, row.zoneActivity);
+  setText(v.least, formatZoneList(row.leastActiveZones));
+  v.least.title = zoneListTooltip(row.leastActiveZones, row.zoneActivity);
   // Último extremo
   const ex = row.lastExtreme ?? '';
   if (v.extreme.dataset.extreme !== ex) {

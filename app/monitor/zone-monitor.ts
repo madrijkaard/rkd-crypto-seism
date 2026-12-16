@@ -6,6 +6,7 @@ import { CandleWindow } from '../candles/candle-window';
 import type { Logger } from '../logging/logger';
 import { analyzeZones, sinceExtremePercent, ZoneAnalysis } from '../zones/zones';
 import type { MonitorRow, MonitorSnapshot, RowStatus } from '../shared/monitor-types';
+import { zoneBodyActivity } from '../shared/zone-activity';
 import { BTC_REFERENCE_SYMBOL, btcPairFor, changePct, isBtcReference, resolveBtcChange, splitUsdSymbol } from '../shared/btc-relative';
 import { runPool } from './pool';
 import { defaultSleep, RateGate, Sleep } from './rate-gate';
@@ -450,6 +451,12 @@ export class ZoneMonitor {
     row.sinceExtremePct = sinceExtremePercent(a.candlesSinceLastLimit, this.config.candleCount);
     row.path = a.path;
     row.limits = a.limits;
+    if (st.window) {
+      const act = zoneBodyActivity(st.window.list(), a.limits, this.config.candleCount);
+      row.zoneActivity = act.sums;
+      row.mostActiveZones = act.mostActive;
+      row.leastActiveZones = act.leastActive;
+    }
     row.windowSize = st.window?.size;
     const d = this.daily.get(st.symbol);
     if (d && d.open > 0) row.dailyChangePct = ((a.currentClose - d.open) / d.open) * 100;

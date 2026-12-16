@@ -52,6 +52,7 @@ tbody tr:hover { background: #2a2e3966; }
 .num { text-align: right; }
 .center { text-align: center; }
 .col-symbol { font-weight: 600; }
+td.zone-list { font-variant-numeric: tabular-nums; }
 td.pos { color: var(--green); }
 td.neg { color: var(--red); }
 .zone-badge { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 3px; color: #fff; font-weight: 600; font-size: 12px; text-align: center; }

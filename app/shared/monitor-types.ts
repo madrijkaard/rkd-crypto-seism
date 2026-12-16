@@ -36,6 +36,12 @@ export interface MonitorRow {
   limits?: number[];
   /** Quantos candles a janela tem. */
   windowSize?: number;
+  /** Soma, em pontos de preço, do corpo dos candles que caiu em cada zona (Z1..Z8). */
+  zoneActivity?: number[];
+  /** 3 zonas mais ativas (1..8), da maior para a menor atividade. */
+  mostActiveZones?: number[];
+  /** 2 zonas menos ativas (1..8), da menor para a maior atividade. */
+  leastActiveZones?: number[];
 }
 
 export interface MonitorProgress {
