@@ -152,11 +152,11 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
 describe('checkbox "Apenas Vizinhos" na tela', () => {
   const html = readFileSync('static/index.html', 'utf8');
   const renderer = readFileSync('app/renderer/renderer.ts', 'utf8');
-  it('fica depois de "5 Zonas Sequenciais" e antes do ícone do tempo do mercado', () => {
+  it('fica depois de "5 Zonas Sequenciais" e antes da barra de carregamento', () => {
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(filter).toContain('<input id="adjacent-zones-filter" type="checkbox" /> Apenas Vizinhos</label>');
     expect(filter.indexOf('id="adjacent-zones-filter"')).toBeGreaterThan(filter.indexOf('sequential-zones-filter'));
-    expect(filter.indexOf('id="market-weather"')).toBeGreaterThan(filter.indexOf('adjacent-zones-filter'));
+    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('adjacent-zones-filter'));
     expect(filter).toMatch(/<label class="check"[^>]*><input id="adjacent-zones-filter"/);
   });
   it('o renderer aplica o filtro e escuta o checkbox', () => {

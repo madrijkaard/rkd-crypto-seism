@@ -103,10 +103,19 @@ describe('dica e ícones', () => {
 
 describe('tela (HTML)', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'static', 'index.html'), 'utf8');
-  it('o contêiner do ícone existe no fim da linha dos filtros', () => {
+  it('o contêiner do ícone existe no fim da barra de cima', () => {
     expect(html).toContain('id="market-weather"');
     expect(html).toContain('id="market-weather-icon"');
+    const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
+    expect(toolbar).toContain('id="market-weather"');
+    expect(toolbar.indexOf('id="market-weather"')).toBeGreaterThan(toolbar.indexOf('id="timeframe"'));
+    expect(toolbar).not.toContain('<div class="progress">');
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
-    expect(filter.indexOf('id="market-weather"')).toBeGreaterThan(filter.indexOf('sequential-zones-filter'));
+    expect(filter).not.toContain('id="market-weather"');
+  });
+  it('a barra de carregamento existe no fim da linha dos filtros', () => {
+    const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
+    expect(filter).toContain('<div class="progress">');
+    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('adjacent-zones-filter'));
   });
 });
