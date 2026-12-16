@@ -12,10 +12,7 @@
     <label class="tf">Tempo gráfico
       <select id="timeframe" aria-label="Tempo gráfico"></select>
     </label>
-    <div class="progress">
-      <div id="progress-bar" class="bar"><div id="progress-fill" class="fill"></div></div>
-      <span id="progress-label" class="label">Carregando…</span>
-    </div>
+    <span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></span>
   </header>
   <div class="status"><span id="status-label"></span></div>
   <div class="filter"><input id="symbol-filter" type="search" placeholder="Filtrar paridade…" aria-label="Filtrar paridade" autocomplete="off" spellcheck="false" />
@@ -23,7 +20,10 @@
     <label class="check" title="Mostra só as paridades cujo caminho de zonas alterna 4 vezes entre 2 zonas vizinhas (ex.: Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3)"><input id="repeated-zones-filter" type="checkbox" /> Zonas Repetidas 4x</label>
     <label class="check" title="Mostra só as paridades cujo caminho de zonas percorre 5 zonas subindo ou descendo na mesma direção, contando as zonas puladas como implícitas (ex.: Z1, Z2, Z3, Z4, Z5; Z2, Z4, Z6; Z8, Z4)"><input id="sequential-zones-filter" type="checkbox" /> 5 Zonas Sequenciais</label>
     <label class="check" title="Mostra só as paridades cujas 3 zonas mais ativas são vizinhas imediatas, em qualquer ordem (ex.: Z5, Z3, Z4; Z8, Z6, Z7)"><input id="adjacent-zones-filter" type="checkbox" /> Apenas Vizinhos</label>
-    <span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></span>
+    <div class="progress">
+      <div id="progress-bar" class="bar"><div id="progress-fill" class="fill"></div></div>
+      <span id="progress-label" class="label">Carregando…</span>
+    </div>
   </div>
   <main class="table-wrap">
     <table>
