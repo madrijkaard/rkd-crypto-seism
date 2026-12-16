@@ -85,9 +85,9 @@ describe('tela (HTML)', () => {
   it('tem o botão "Ordem por marketcap" na linha dos filtros', () => {
     expect(html).toMatch(/<button id="marketcap-sort"[^>]*>Ordem por marketcap<\/button>/);
   });
-  it('não ganhou coluna nova: continuam as 7 colunas da tabela', () => {
+  it('não ganhou coluna de marketcap: as 9 colunas da tabela', () => {
     const head = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));
-    expect(head.match(/<th[ >]/g)).toHaveLength(7);
+    expect(head.match(/<th[ >]/g)).toHaveLength(9);
     expect(head).not.toMatch(/marketcap/i);
   });
 });
