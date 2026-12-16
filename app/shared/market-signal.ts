@@ -38,21 +38,15 @@ export const SIGNAL_TOOLTIPS: Readonly<Record<MarketSignal, string>> = {
 const svg = (color: string, body: string): string =>
   '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true" fill="' + color + '">' + body + '</svg>';
 
+/** Urso (venda): silhueta geométrica/facetada de frente, com orelhas curtas, sobrancelhas bravas, mandíbula larga e nariz em recorte (Opção 1, spec 0022). */
 const BEAR =
-  '<circle cx="8.5" cy="9" r="4.5"/><circle cx="23.5" cy="9" r="4.5"/>' +
-  '<ellipse cx="16" cy="18" rx="10" ry="9"/>' +
-  '<g fill="#f3d6d4"><ellipse cx="16" cy="22" rx="4.6" ry="3.4"/></g>' +
-  '<g fill="#1b1f2a"><circle cx="12" cy="16.5" r="1.5"/><circle cx="20" cy="16.5" r="1.5"/><ellipse cx="16" cy="21" rx="1.8" ry="1.3"/></g>';
+  '<path fill-rule="evenodd" d="M5.2 9.4 A3.2 3.2 0 0 1 10.8 6.6 L12.4 7 L19.6 7 L21.2 6.6 A3.2 3.2 0 0 1 26.8 9.4 L26.2 11.4 L27.4 15 L26.4 19.4 L24 22.6 L23.2 26.8 L21.2 28.6 L10.8 28.6 L8.8 26.8 L8 22.6 L5.6 19.4 L4.6 15 L5.8 11.4 Z M8 13 L14.2 15.2 L13.5 16.8 L8.3 14.8 Z M24 13 L17.8 15.2 L18.5 16.8 L23.7 14.8 Z M13.8 20.8 L18.2 20.8 L18.2 23.4 L16.8 24.2 L16.8 26.6 L15.2 26.6 L15.2 24.2 L13.8 23.4 Z"/>';
 
+/** Touro (compra): silhueta geométrica/facetada de frente, com chifres angulosos para cima, orelhas laterais, olhos em fenda e focinho reto (Opção 1, spec 0022). */
 const BULL =
-  '<path d="M9 10 C5.5 9 2.5 6.5 2 3.5 c3 .5 5.5 2 7 4 c.6 1 1 1.8 1.4 2.6z"/>' +
-  '<path d="M23 10 C26.5 9 29.5 6.5 30 3.5 c-3 .5 -5.5 2 -7 4 c-.6 1 -1 1.8 -1.4 2.6z"/>' +
-  '<path d="M8.5 11.5 L3.5 12.5 L7.5 15.5z"/><path d="M23.5 11.5 L28.5 12.5 L24.5 15.5z"/>' +
-  '<path d="M8 11 q0 -4 8 -4 q8 0 8 4 l-1 9 q-.5 6 -7 6 q-6.5 0 -7 -6z"/>' +
-  '<g fill="#d4efe9"><ellipse cx="16" cy="22.5" rx="5" ry="3.2"/></g>' +
-  '<g fill="#1b1f2a"><circle cx="12.3" cy="15.5" r="1.4"/><circle cx="19.7" cy="15.5" r="1.4"/><circle cx="14" cy="22.6" r="0.9"/><circle cx="18" cy="22.6" r="0.9"/></g>';
+  '<path fill-rule="evenodd" d="M1 3 L7.6 5.6 L11 8.4 L21 8.4 L24.4 5.6 L31 3 L28.8 7.8 L24.6 11.2 L27.4 10.6 L31 12.2 L27.6 14.4 L24.8 14.6 L24 19.2 L22.4 22.6 L20.8 26.6 L18.8 28 L13.2 28 L11.2 26.6 L9.6 22.6 L8 19.2 L7.2 14.6 L4.4 14.4 L1 12.2 L4.6 10.6 L7.4 11.2 L3.2 7.8 Z M9.4 14.6 L14.6 16.4 L13.9 18 L9.7 16.3 Z M22.6 14.6 L17.4 16.4 L18.1 18 L22.3 16.3 Z M13.4 24.2 L15 23.8 L14.8 25.8 L13.6 26 Z M18.6 24.2 L17 23.8 L17.2 25.8 L18.4 26 Z"/>';
 
-/** Ícones SVG da coluna "Sinal", desenhados no código (sem dependência e sem emoji), como o ícone do tempo do mercado. */
+/** Ícones SVG da coluna "Sinal", desenhados no código (sem dependência e sem emoji), como o ícone do tempo do mercado. Desde a spec 0022, silhuetas geométricas/facetadas sérias. */
 export const SIGNAL_ICONS: Readonly<Record<MarketSignal, string>> = {
   bear: svg('#ef5350', BEAR),
   bull: svg('#26a69a', BULL),
