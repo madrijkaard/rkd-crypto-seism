@@ -60,6 +60,7 @@ td.neg { color: var(--red); }
 .arrow { font-size: 14px; }
 .arrow.up, .up { color: var(--green); }
 .arrow.down, .down { color: var(--red); }
+td.signal svg { display: inline-block; vertical-align: middle; }
 .eye { display: inline-flex; color: var(--muted); cursor: pointer; padding: 2px; border-radius: 3px; }
 .eye:hover { color: var(--text); background: var(--border); }
 tr.row-unavailable td, tr.row-error td { color: #5d606b; }

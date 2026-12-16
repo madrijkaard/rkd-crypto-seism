@@ -7,6 +7,7 @@ import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
+import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -27,6 +28,7 @@ interface RowView {
   least: HTMLTableCellElement;
   extreme: HTMLTableCellElement;
   since: HTMLTableCellElement;
+  signal: HTMLTableCellElement;
   eye: HTMLTableCellElement;
 }
 
@@ -68,7 +70,7 @@ const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 9;
+  td.colSpan = 10;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -93,9 +95,9 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  const cells = Array.from({ length: 9 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 10 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [sym, change, btc, zone, most, least, extreme, since, eye] = cells;
+  const [sym, change, btc, zone, most, least, extreme, since, signal, eye] = cells;
   sym.className = 'col-symbol';
   sym.textContent = symbol;
   change.className = 'num';
@@ -105,8 +107,9 @@ function createView(symbol: string): RowView {
   least.className = 'center zone-list';
   extreme.className = 'center';
   since.className = 'num';
+  signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, symbol: sym, change, btc, zone, most, least, extreme, since, eye };
+  return { tr, symbol: sym, change, btc, zone, most, least, extreme, since, signal, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -130,6 +133,8 @@ function setZoneList(td: HTMLTableCellElement, zones: readonly number[] | undefi
 }
 
 function updateView(v: RowView, row: MonitorRow): void {
+  // Coluna "Sinal" (entre "Acumulação" e "Detalhe"): sem sinal quando a linha não está ok.
+  setSignal(v.signal, marketSignal(row));
   v.tr.className = 'row-' + row.status;
   v.tr.title = row.status === 'unavailable' || row.status === 'error' ? row.message ?? '' : '';
   if (row.status !== 'ok') {
@@ -194,6 +199,20 @@ function updateView(v: RowView, row: MonitorRow): void {
     btn.innerHTML = EYE_SVG;
     v.eye.appendChild(btn);
   }
+}
+
+/** Célula "Sinal": ícone do Urso (venda) ou do Touro (compra), ou vazia quando a linha não tem sinal. */
+function setSignal(td: HTMLTableCellElement, signal: MarketSignal | undefined): void {
+  const key = signal ?? '';
+  if (td.dataset.signal === key) return;
+  td.dataset.signal = key;
+  if (!signal) {
+    td.replaceChildren();
+    td.title = '';
+    return;
+  }
+  td.innerHTML = SIGNAL_ICONS[signal];
+  td.title = SIGNAL_TOOLTIPS[signal];
 }
 
 /** Coluna "Variação vs BTC": par real (ex.: ETHBTC) ou valor sintético marcado com asterisco. */

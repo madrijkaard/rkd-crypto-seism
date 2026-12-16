@@ -1,9 +1,10 @@
 import type { MonitorRow } from './monitor-types';
+import { marketSignal, signalSortValue } from './market-signal';
 
-export type SortKey = 'symbol' | 'dailyChange' | 'btcChange' | 'zone' | 'mostActive' | 'leastActive' | 'lastExtreme' | 'sinceExtreme';
+export type SortKey = 'symbol' | 'dailyChange' | 'btcChange' | 'zone' | 'mostActive' | 'leastActive' | 'lastExtreme' | 'sinceExtreme' | 'signal';
 export type SortDir = 'asc' | 'desc';
 
-export const SORT_KEYS: readonly SortKey[] = ['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'sinceExtreme'];
+export const SORT_KEYS: readonly SortKey[] = ['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'sinceExtreme', 'signal'];
 
 /** Valor ordenável de uma linha para a coluna; undefined = sem valor (vai sempre para o fim). */
 export function sortValue(row: MonitorRow, key: SortKey): number | string | undefined {
@@ -27,6 +28,9 @@ export function sortValue(row: MonitorRow, key: SortKey): number | string | unde
       return row.lastExtreme === undefined ? undefined : row.lastExtreme === 'bottom' ? 0 : 1;
     case 'sinceExtreme':
       return row.sinceExtremePct;
+    case 'signal':
+      // crescente: Urso (venda) antes de Touro (compra); sem sinal vai para o fim
+      return signalSortValue(marketSignal(row));
   }
 }
 
