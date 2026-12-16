@@ -6,7 +6,7 @@ import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.j
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
-import { zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
+import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -41,6 +41,7 @@ const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
 const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
+const adjacentZonesFilter = $<HTMLInputElement>('#adjacent-zones-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
 const weatherBox = $<HTMLSpanElement>('#market-weather');
 const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
@@ -61,6 +62,7 @@ let currentOrder: string[] = [];
 let filterQuery = '';
 let repeatedZonesOnly = false;
 let sequentialZonesOnly = false;
+let adjacentZonesOnly = false;
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -358,8 +360,10 @@ function renderUnsafe(): void {
   // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
   // Interseção com "4 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
-  const visible = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || sequentialZonesOnly;
+  const sequentialFiltered = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
+  // Interseção com "Apenas Vizinhos" (3 mais ativas vizinhas imediatas; lógica E).
+  const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || sequentialZonesOnly || adjacentZonesOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -432,6 +436,12 @@ repeatedZonesFilter.addEventListener('change', () => {
 // Filtro "4 Zonas Sequenciais": aplica ao marcar ou desmarcar.
 sequentialZonesFilter.addEventListener('change', () => {
   sequentialZonesOnly = sequentialZonesFilter.checked;
+  render();
+});
+
+// Filtro "Apenas Vizinhos": aplica ao marcar ou desmarcar.
+adjacentZonesFilter.addEventListener('change', () => {
+  adjacentZonesOnly = adjacentZonesFilter.checked;
   render();
 });
 

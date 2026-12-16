@@ -1,4 +1,5 @@
 import type { Candle } from '../candles/candle';
+import type { MonitorRow } from './monitor-types';
 
 /** Atividade das 8 zonas medida pelo corpo dos candles, em pontos de preço. */
 export interface ZoneActivity {
@@ -75,4 +76,31 @@ export function formatPoints(v: number): string {
 export function zoneListTooltip(zones: readonly number[] | undefined, sums: readonly number[] | undefined): string {
   if (!zones || !zones.length || !sums) return '';
   return zones.map((z) => 'Z' + z + ': ' + formatPoints(sums[z - 1] ?? 0)).join(' · ') + ' (pontos de corpo)';
+}
+
+/** Quantidade de zonas esperadas na coluna "3 Mais Ativas". */
+export const ADJACENT_TOP_ZONES = 3;
+
+/**
+ * true quando as 3 zonas mais ativas são vizinhas imediatas: exatamente 3 zonas distintas de 1..8
+ * cuja maior menos a menor é 2 (bloco contíguo, ex.: Z3, Z4, Z5), em qualquer ordem.
+ * Ex.: [5, 3, 4], [8, 6, 7], [4, 3, 5], [6, 7, 5]. Não atende: [5, 3, 2], [1, 8, 2], repetidas ou menos de 3.
+ */
+export function hasAdjacentTopZones(zones: readonly number[] | undefined | null): boolean {
+  if (!zones || zones.length !== ADJACENT_TOP_ZONES) return false;
+  for (const z of zones) {
+    if (!Number.isInteger(z) || z < 1 || z > ZONE_COUNT) return false;
+  }
+  if (new Set(zones).size !== ADJACENT_TOP_ZONES) return false;
+  return Math.max(...zones) - Math.min(...zones) === ADJACENT_TOP_ZONES - 1;
+}
+
+/** true somente para linhas ok cujas 3 zonas mais ativas (coluna "3 Mais Ativas") são vizinhas imediatas. */
+export function matchesAdjacentTopZones(row: MonitorRow): boolean {
+  return row.status === 'ok' && hasAdjacentTopZones(row.mostActiveZones);
+}
+
+/** Com enabled = false devolve cópia de todas as linhas; com true, só as linhas ok com 3 mais ativas vizinhas. Preserva a ordem. */
+export function filterAdjacentTopZones(rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] {
+  return enabled ? rows.filter(matchesAdjacentTopZones) : [...rows];
 }
