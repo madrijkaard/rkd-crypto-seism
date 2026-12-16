@@ -42,7 +42,7 @@ function createWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 500,
     backgroundColor: '#131722',
-    title: 'rkd-crypto-seism — Zonas',
+    title: 'Crypto Seism',
     ...(fs.existsSync(WINDOW_ICON) ? { icon: WINDOW_ICON } : {}),
     show: true,
     webPreferences: {
