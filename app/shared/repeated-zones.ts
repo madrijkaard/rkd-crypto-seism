@@ -46,27 +46,26 @@ export function filterRepeatedZones(rows: readonly MonitorRow[], enabled: boolea
   return enabled ? rows.filter(matchesRepeatedZones) : [...rows];
 }
 
-/** Quantidade de zonas seguidas exigida no filtro "4 Zonas Sequênciais". */
+/** Quantidade de zonas (contando as implícitas) exigida no filtro "4 Zonas Sequenciais". */
 export const SEQUENTIAL_ZONES = 4;
 
 /**
- * true quando o histórico contém, em qualquer ponto, uma janela contígua de `length` zonas
- * estritamente subindo de 1 em 1 (ex.: Z3, Z4, Z5, Z6) ou estritamente descendo de 1 em 1 (ex.: Z4, Z3, Z2, Z1).
+ * true quando o histórico contém, em qualquer ponto, um trecho contíguo de entradas indo sempre na mesma
+ * direção (estritamente subindo ou estritamente descendo, com saltos de qualquer tamanho) que cobre pelo menos
+ * `zones` zonas contando as implícitas, ou seja, |última − primeira| ≥ zones − 1.
+ * Ex.: Z1, Z2, Z3, Z4; Z1, Z3, Z4; Z8, Z5; Z5, Z7, Z8. Uma inversão de direção quebra o trecho.
  */
-export function hasSequentialZones(path: readonly number[] | undefined | null, length = SEQUENTIAL_ZONES): boolean {
-  if (length < 2) return false;
+export function hasSequentialZones(path: readonly number[] | undefined | null, zones = SEQUENTIAL_ZONES): boolean {
+  if (zones < 2) return false;
   const seq = collapseConsecutive(path);
-  for (let i = 0; i + length <= seq.length; i++) {
-    const dir = seq[i + 1] - seq[i];
-    if (dir !== 1 && dir !== -1) continue;
-    let ok = true;
-    for (let k = 2; k < length; k++) {
-      if (seq[i + k] - seq[i + k - 1] !== dir) {
-        ok = false;
-        break;
-      }
-    }
-    if (ok) return true;
+  const need = zones - 1;
+  let start = 0;
+  while (start < seq.length - 1) {
+    const dir = Math.sign(seq[start + 1] - seq[start]);
+    let end = start + 1;
+    while (end < seq.length - 1 && Math.sign(seq[end + 1] - seq[end]) === dir) end++;
+    if (Math.abs(seq[end] - seq[start]) >= need) return true;
+    start = end; // o próximo trecho começa na inversão
   }
   return false;
 }
