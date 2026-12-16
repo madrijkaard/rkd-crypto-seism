@@ -58,6 +58,11 @@ export function formatZoneList(zones: readonly number[] | undefined): string {
   return zones && zones.length ? zones.map((z) => 'Z' + z).join(', ') : '—';
 }
 
+/** Chave da lista renderizada como selos: [4, 5, 3] => "4,5,3"; lista ausente ou vazia => "". */
+export function zoneListRenderKey(zones: readonly number[] | undefined): string {
+  return zones && zones.length ? zones.join(',') : '';
+}
+
 /** Formata a soma em pontos com precisão útil para preços grandes e pequenos. */
 export function formatPoints(v: number): string {
   if (v === 0) return '0';

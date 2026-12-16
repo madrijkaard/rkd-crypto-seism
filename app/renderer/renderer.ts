@@ -6,7 +6,7 @@ import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.j
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
-import { formatZoneList, zoneListTooltip } from '../shared/zone-activity.js';
+import { zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -112,6 +112,21 @@ function setText(td: HTMLElement, text: string, cls = ''): void {
   td.dataset.state = cls;
 }
 
+/** Células "3 Mais Ativas" / "2 Menos Ativas": um selo colorido por zona (o mesmo da coluna "Zona" e do caminho no "Detalhe"). */
+function setZoneList(td: HTMLTableCellElement, zones: readonly number[] | undefined): void {
+  const key = zoneListRenderKey(zones);
+  if (td.dataset.zones === key && td.childNodes.length > 0) return;
+  td.dataset.zones = key;
+  if (!key || !zones) {
+    td.textContent = '—';
+    return;
+  }
+  const wrap = document.createElement('span');
+  wrap.className = 'zone-badges';
+  for (const z of zones) wrap.appendChild(zoneBadge(z));
+  td.replaceChildren(wrap);
+}
+
 function updateView(v: RowView, row: MonitorRow): void {
   v.tr.className = 'row-' + row.status;
   v.tr.title = row.status === 'unavailable' || row.status === 'error' ? row.message ?? '' : '';
@@ -119,6 +134,8 @@ function updateView(v: RowView, row: MonitorRow): void {
     const label = row.status === 'unavailable' ? 'indisponível' : row.status === 'error' ? 'erro' : '…';
     setText(v.change, row.status === 'unavailable' || row.status === 'error' ? label : '…');
     for (const td of [v.zone, v.most, v.least, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
+    v.most.dataset.zones = '';
+    v.least.dataset.zones = '';
     v.most.title = '';
     v.least.title = '';
     v.change.classList.remove('pos', 'neg');
@@ -148,9 +165,9 @@ function updateView(v: RowView, row: MonitorRow): void {
     v.zone.dataset.zone = String(z);
   }
   // 3 Mais Ativas / 2 Menos Ativas
-  setText(v.most, formatZoneList(row.mostActiveZones));
+  setZoneList(v.most, row.mostActiveZones);
   v.most.title = zoneListTooltip(row.mostActiveZones, row.zoneActivity);
-  setText(v.least, formatZoneList(row.leastActiveZones));
+  setZoneList(v.least, row.leastActiveZones);
   v.least.title = zoneListTooltip(row.leastActiveZones, row.zoneActivity);
   // Último extremo
   const ex = row.lastExtreme ?? '';
