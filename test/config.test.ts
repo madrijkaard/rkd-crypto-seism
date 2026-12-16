@@ -87,6 +87,25 @@ describe('validação da configuração', () => {
     expect(issuesOf({ ...valid, baseUrl: 'ftp://x' })[0].field).toBe('baseUrl');
   });
 
+  it('marketCap.cmcIds é opcional: sem a chave, a configuração não ganha o campo', () => {
+    expect(v(valid)).not.toHaveProperty('marketCap');
+  });
+
+  it('aceita marketCap.cmcIds e normaliza os símbolos para maiúsculas', () => {
+    expect(v({ ...valid, marketCap: { cmcIds: { uni: 7083, ' xrp ': 52 } } }).marketCap).toEqual({ cmcIds: { UNI: 7083, XRP: 52 } });
+    expect(v({ ...valid, marketCap: {} }).marketCap).toEqual({});
+  });
+
+  it('rejeita marketCap e cmcIds inválidos, apontando o campo', () => {
+    expect(issuesOf({ ...valid, marketCap: 'x' })[0].field).toBe('marketCap');
+    expect(issuesOf({ ...valid, marketCap: [] })[0].field).toBe('marketCap');
+    expect(issuesOf({ ...valid, marketCap: { cmcIds: [1] } })[0].field).toBe('marketCap.cmcIds');
+    expect(issuesOf({ ...valid, marketCap: { cmcIds: { UNI: 0 } } })[0].field).toBe('marketCap.cmcIds.UNI');
+    expect(issuesOf({ ...valid, marketCap: { cmcIds: { UNI: 1.5 } } })[0].field).toBe('marketCap.cmcIds.UNI');
+    expect(issuesOf({ ...valid, marketCap: { cmcIds: { UNI: '7083' } } })[0].field).toBe('marketCap.cmcIds.UNI');
+    expect(issuesOf({ ...valid, marketCap: { cmcIds: { uni: 1, UNI: 2 } } })[0].reason).toMatch(/repetido/);
+  });
+
   it('erro claro para arquivo ausente ou JSON malformado', () => {
     expect(() => loadConfig('/nao/existe.json', capabilitiesLookup, listExchanges)).toThrow(/não encontrado/);
     const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cfg-')), 'bad.json');
