@@ -289,7 +289,7 @@ function renderUnsafe(): void {
   const textFiltered = filterRows(ordered, filterQuery);
   // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
-  // Interseção com "4 Zonas Sequênciais" (lógica E; a ordem de marcação não importa).
+  // Interseção com "4 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   const visible = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
   const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || sequentialZonesOnly;
   const noResults = visible.length === 0 && filterActive;
@@ -355,7 +355,7 @@ repeatedZonesFilter.addEventListener('change', () => {
   render();
 });
 
-// Filtro "4 Zonas Sequênciais": aplica ao marcar ou desmarcar.
+// Filtro "4 Zonas Sequenciais": aplica ao marcar ou desmarcar.
 sequentialZonesFilter.addEventListener('change', () => {
   sequentialZonesOnly = sequentialZonesFilter.checked;
   render();

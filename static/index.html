@@ -20,7 +20,7 @@
   <div class="status"><span id="status-label"></span></div>
   <div class="filter"><input id="symbol-filter" type="search" placeholder="Filtrar paridade…" aria-label="Filtrar paridade" autocomplete="off" spellcheck="false" />
     <label class="check" title="Mostra só as paridades cujo caminho de zonas alterna 4 vezes entre 2 zonas vizinhas (ex.: Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3)"><input id="repeated-zones-filter" type="checkbox" /> Zonas Repetidas 4x</label>
-    <label class="check" title="Mostra só as paridades cujo caminho de zonas passa por 4 zonas seguidas subindo ou descendo de 1 em 1 (ex.: Z3, Z4, Z5, Z6 ou Z4, Z3, Z2, Z1)"><input id="sequential-zones-filter" type="checkbox" /> 4 Zonas Sequênciais</label>
+    <label class="check" title="Mostra só as paridades cujo caminho de zonas percorre 4 zonas subindo ou descendo na mesma direção, contando as zonas puladas como implícitas (ex.: Z1, Z2, Z3, Z4; Z1, Z3, Z4; Z8, Z5)"><input id="sequential-zones-filter" type="checkbox" /> 4 Zonas Sequenciais</label>
   </div>
   <main class="table-wrap">
     <table>
