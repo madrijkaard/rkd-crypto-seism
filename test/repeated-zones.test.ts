@@ -76,61 +76,80 @@ describe('filtro de linhas por zonas repetidas 4x', () => {
   });
 });
 
-// ---- 4 Zonas Sequenciais ----
-import { filterSequentialZones, hasSequentialZones, matchesSequentialZones } from '../app/shared/repeated-zones';
+// ---- 5 Zonas Sequenciais ----
+import { filterSequentialZones, hasSequentialZones, matchesSequentialZones, SEQUENTIAL_ZONES } from '../app/shared/repeated-zones';
 
-describe('detecção de 4 zonas sequenciais (contando zonas implícitas)', () => {
-  it('Z1, Z2, Z3, Z4 atende', () => {
-    expect(hasSequentialZones([1, 2, 3, 4])).toBe(true);
-    expect(hasSequentialZones([3, 4, 5, 6])).toBe(true);
-    expect(hasSequentialZones([5, 6, 7, 8])).toBe(true);
+describe('detecção de 5 zonas sequenciais (contando zonas implícitas)', () => {
+  it('a constante exige 5 zonas', () => {
+    expect(SEQUENTIAL_ZONES).toBe(5);
   });
-  it('Z1, Z3, Z4 atende (Z2 implícito)', () => {
-    expect(hasSequentialZones([1, 3, 4])).toBe(true);
+  it('Z1, Z2, Z3, Z4, Z5 atende (exatamente 5 seguidas)', () => {
+    expect(hasSequentialZones([1, 2, 3, 4, 5])).toBe(true);
+    expect(hasSequentialZones([3, 4, 5, 6, 7])).toBe(true);
+    expect(hasSequentialZones([4, 5, 6, 7, 8])).toBe(true);
   });
-  it('Z8, Z5 atende (queda de 8 até 5 percorre 4 zonas)', () => {
-    expect(hasSequentialZones([8, 5])).toBe(true);
+  it('Z1, Z5 atende (salto com diferença exatamente 4)', () => {
+    expect(hasSequentialZones([1, 5])).toBe(true);
+    expect(hasSequentialZones([3, 7])).toBe(true);
+    expect(hasSequentialZones([4, 8])).toBe(true);
   });
-  it('Z5, Z7, Z8 atende', () => {
-    expect(hasSequentialZones([5, 7, 8])).toBe(true);
+  it('Z8, Z4 atende (descendo)', () => {
+    expect(hasSequentialZones([8, 4])).toBe(true);
+    expect(hasSequentialZones([5, 4, 3, 2, 1])).toBe(true);
+    expect(hasSequentialZones([8, 6, 5, 4])).toBe(true);
   });
-  it('Z4, Z3, Z2, Z1 atende', () => {
-    expect(hasSequentialZones([4, 3, 2, 1])).toBe(true);
+  it('Z2, Z4, Z6 atende (saltos com zonas implícitas)', () => {
+    expect(hasSequentialZones([2, 4, 6])).toBe(true);
+    expect(hasSequentialZones([4, 6, 8])).toBe(true);
+    expect(hasSequentialZones([1, 3, 4, 5])).toBe(true);
   });
-  it('salto único Z1, Z4 atende', () => {
-    expect(hasSequentialZones([1, 4])).toBe(true);
+  it('Z1, Z8 atende', () => {
     expect(hasSequentialZones([1, 8])).toBe(true);
   });
-  it('saltos como Z3, Z4, Z6, Z7 agora atendem', () => {
-    expect(hasSequentialZones([3, 4, 6, 7])).toBe(true);
-    expect(hasSequentialZones([1, 3, 5, 7])).toBe(true);
-  });
-  it('5 seguidas atende', () => {
-    expect(hasSequentialZones([2, 3, 4, 5, 6])).toBe(true);
-    expect(hasSequentialZones([8, 7, 6, 5, 4])).toBe(true);
+  it('mais de 5 seguidas atende', () => {
+    expect(hasSequentialZones([2, 3, 4, 5, 6, 7])).toBe(true);
+    expect(hasSequentialZones([8, 7, 6, 5, 4, 3])).toBe(true);
   });
   it('padrão no meio do histórico atende', () => {
-    expect(hasSequentialZones([8, 2, 3, 4, 5, 6, 2, 1])).toBe(true);
-    expect(hasSequentialZones([1, 6, 5, 4, 3, 7])).toBe(true);
+    expect(hasSequentialZones([8, 2, 3, 4, 5, 6, 7, 2, 1])).toBe(true);
+    expect(hasSequentialZones([1, 6, 5, 4, 3, 2, 7])).toBe(true);
     expect(hasSequentialZones([1, 8, 5, 6, 5])).toBe(true);
   });
-  it('Z1, Z3 não atende (só 3 zonas)', () => {
+  it('Z1, Z4 não atende mais (cobre só 4 zonas, diferença 3)', () => {
+    expect(hasSequentialZones([1, 4])).toBe(false);
+    expect(hasSequentialZones([1, 2, 3, 4])).toBe(false);
+    expect(hasSequentialZones([3, 4, 5, 6])).toBe(false);
+    expect(hasSequentialZones([5, 6, 7, 8])).toBe(false);
+    expect(hasSequentialZones([4, 3, 2, 1])).toBe(false);
+  });
+  it('Z8, Z5, Z1, Z3, Z4 e Z5, Z7, Z8 não atendem mais', () => {
+    expect(hasSequentialZones([8, 5])).toBe(false);
+    expect(hasSequentialZones([1, 3, 4])).toBe(false);
+    expect(hasSequentialZones([5, 7, 8])).toBe(false);
+    expect(hasSequentialZones([3, 4, 6, 7])).toBe(true); // sobe de 3 a 7: diferença 4
+    expect(hasSequentialZones([1, 3, 5, 7])).toBe(true); // sobe de 1 a 7: diferença 6
+  });
+  it('Z1, Z3 não atende', () => {
     expect(hasSequentialZones([1, 3])).toBe(false);
     expect(hasSequentialZones([3, 4, 5])).toBe(false);
     expect(hasSequentialZones([6, 5, 4])).toBe(false);
   });
-  it('ida e volta Z3, Z4, Z5, Z4 não atende', () => {
+  it('ida e volta Z3, Z4, Z5, Z6, Z5 não atende', () => {
+    expect(hasSequentialZones([3, 4, 5, 6, 5])).toBe(false);
     expect(hasSequentialZones([3, 4, 5, 4])).toBe(false);
     expect(hasSequentialZones([5, 4, 3, 4])).toBe(false);
   });
-  it('Z2, Z4, Z3, Z5 não atende (inversões quebram os trechos)', () => {
+  it('Z1, Z2, Z4, Z3, Z5, Z6 não atende (as inversões quebram os trechos)', () => {
+    expect(hasSequentialZones([1, 2, 4, 3, 5, 6])).toBe(false);
+    expect(hasSequentialZones([1, 3, 5, 4, 6])).toBe(true); // 1 até 5 já cobre 5 zonas
     expect(hasSequentialZones([2, 4, 3, 5])).toBe(false);
     expect(hasSequentialZones([1, 3, 2, 4])).toBe(false);
   });
   it('junta entradas consecutivas iguais antes de comparar', () => {
-    expect(hasSequentialZones([3, 3, 4, 5, 5, 5, 6])).toBe(true);
-    expect(hasSequentialZones([4, 4, 3, 3, 2, 1, 1])).toBe(true);
-    expect(hasSequentialZones([8, 8, 5])).toBe(true);
+    expect(hasSequentialZones([3, 3, 4, 5, 5, 5, 6, 7])).toBe(true);
+    expect(hasSequentialZones([5, 5, 4, 4, 3, 2, 1, 1])).toBe(true);
+    expect(hasSequentialZones([8, 8, 4])).toBe(true);
+    expect(hasSequentialZones([3, 3, 4, 5, 5, 5, 6])).toBe(false);
     expect(hasSequentialZones([3, 3, 3, 3])).toBe(false);
   });
   it('histórico vazio ou ausente não atende', () => {
@@ -139,36 +158,42 @@ describe('detecção de 4 zonas sequenciais (contando zonas implícitas)', () =>
     expect(hasSequentialZones([4])).toBe(false);
   });
   it('não altera o histórico recebido', () => {
-    const p = [1, 1, 3, 4];
+    const p = [1, 1, 3, 4, 5];
     const copy = [...p];
     hasSequentialZones(p);
     expect(p).toEqual(copy);
   });
 });
 
-describe('rótulo do checkbox de 4 zonas sequenciais', () => {
-  it('usa "4 Zonas Sequenciais", sem acento', () => {
+describe('rótulo do checkbox de 5 zonas sequenciais', () => {
+  it('usa "5 Zonas Sequenciais", sem acento', () => {
     const html = readFileSync('static/index.html', 'utf8');
-    expect(html).toContain('/> 4 Zonas Sequenciais</label>');
+    expect(html).toContain('/> 5 Zonas Sequenciais</label>');
+    expect(html).not.toContain('4 Zonas Sequenciais');
     expect(html).not.toContain('Sequ\u00eanciais');
   });
 });
 
-describe('filtro de linhas por 4 zonas sequenciais e interseção', () => {
+describe('filtro de linhas por 5 zonas sequenciais e interseção', () => {
   const rows: MonitorRow[] = [
-    ok('SEQUSDT', [3, 4, 5, 6]),
+    ok('SEQUSDT', [3, 4, 5, 6, 7]),
     ok('REPUSDT', [2, 3, 2, 3, 2, 3, 2, 3]),
     ok('BOTHUSDT', [1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 5]),
+    ok('FOURUSDT', [3, 4, 5, 6]), // cobria 4 zonas: atendia antes, não atende mais
     ok('NONEUSDT', [1, 2, 1]),
-    { symbol: 'ERRUSDT', status: 'error', path: [3, 4, 5, 6] },
+    { symbol: 'ERRUSDT', status: 'error', path: [3, 4, 5, 6, 7] },
     { symbol: 'AAAUSDT', status: 'loading' },
   ];
   it('desativado devolve todas as linhas', () => {
     expect(syms(filterSequentialZones(rows, false))).toEqual(syms(rows));
   });
-  it('ativado mantém só as linhas ok com a sequência, na ordem recebida', () => {
+  it('ativado mantém só as linhas ok com a sequência de 5 zonas, na ordem recebida', () => {
     expect(syms(filterSequentialZones(rows, true))).toEqual(['SEQUSDT', 'BOTHUSDT']);
-    expect(matchesSequentialZones({ symbol: 'X', status: 'unavailable', path: [3, 4, 5, 6] })).toBe(false);
+    expect(matchesSequentialZones({ symbol: 'X', status: 'unavailable', path: [3, 4, 5, 6, 7] })).toBe(false);
+  });
+  it('linha que cobria só 4 zonas não passa mais', () => {
+    expect(hasSequentialZones(rows[3].path, 4)).toBe(true);
+    expect(hasSequentialZones(rows[3].path)).toBe(false);
   });
   it('interseção com zonas repetidas dá o mesmo resultado em qualquer ordem', () => {
     const a = filterSequentialZones(filterRepeatedZones(rows, true), true);

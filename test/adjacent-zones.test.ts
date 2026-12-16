@@ -112,10 +112,10 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
   describe('interseção com os outros filtros', () => {
     const mix: MonitorRow[] = [
       row('ALLUSDT', [4, 3, 5], { path: [1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 5] }),
-      row('ADJSEQUSDT', [6, 7, 5], { path: [3, 4, 5, 6] }),
+      row('ADJSEQUSDT', [6, 7, 5], { path: [3, 4, 5, 6, 7] }),
       row('REPUSDT', [5, 3, 2], { path: [2, 3, 2, 3, 2, 3, 2, 3] }),
       row('ADJONLYUSDT', [8, 6, 7], { path: [1, 2, 1] }),
-      row('SEQUSDT', [1, 8, 2], { path: [5, 6, 7, 8] }),
+      row('SEQUSDT', [1, 8, 2], { path: [4, 5, 6, 7, 8] }),
       { symbol: 'LOADUSDT', status: 'loading' },
     ];
     const all = (list: MonitorRow[], text: string, rep: boolean, seq: boolean, adj: boolean) =>
@@ -125,7 +125,7 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
       expect(syms(all(mix, 'ADJ', false, false, true))).toEqual(['ADJSEQUSDT', 'ADJONLYUSDT']);
       expect(syms(all(mix, 'ALL', false, false, true))).toEqual(['ALLUSDT']);
     });
-    it('"4 Zonas Sequenciais" + "Apenas Vizinhos"', () => {
+    it('"5 Zonas Sequenciais" + "Apenas Vizinhos"', () => {
       expect(syms(all(mix, '', false, true, true))).toEqual(['ALLUSDT', 'ADJSEQUSDT']);
     });
     it('"Zonas Repetidas 4x" + "Apenas Vizinhos"', () => {
@@ -152,7 +152,7 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
 describe('checkbox "Apenas Vizinhos" na tela', () => {
   const html = readFileSync('static/index.html', 'utf8');
   const renderer = readFileSync('app/renderer/renderer.ts', 'utf8');
-  it('fica depois de "4 Zonas Sequenciais" e antes do ícone do tempo do mercado', () => {
+  it('fica depois de "5 Zonas Sequenciais" e antes do ícone do tempo do mercado', () => {
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(filter).toContain('<input id="adjacent-zones-filter" type="checkbox" /> Apenas Vizinhos</label>');
     expect(filter.indexOf('id="adjacent-zones-filter"')).toBeGreaterThan(filter.indexOf('sequential-zones-filter'));

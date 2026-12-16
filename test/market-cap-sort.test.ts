@@ -49,10 +49,10 @@ describe('ordenação por marketcap', () => {
 describe('integração com ordenação por coluna e filtros', () => {
   const zoned = [
     row('AAAUSDT', { path: [2, 3, 2, 3, 2, 3, 2, 3] }), // repetidas 4x
-    row('SOLUSDT', { path: [1, 3, 4] }), // sequencial
-    row('BTCUSDT', { path: [2, 3, 2, 3, 2, 3, 2, 3, 6] }), // repetidas 4x e sequencial (3 -> 6)
+    row('SOLUSDT', { path: [1, 3, 5] }), // sequencial (5 zonas)
+    row('BTCUSDT', { path: [2, 3, 2, 3, 2, 3, 2, 3, 7] }), // repetidas 4x e sequencial (3 -> 7)
     row('ETHUSDT', { path: [4, 4, 4] }),
-    row('ZZZUSDT', { path: [8, 5] }), // sequencial, sem marketcap
+    row('ZZZUSDT', { path: [8, 4] }), // sequencial (5 zonas), sem marketcap
   ];
   const capsZ = { BTCUSDT: 889e9, ETHUSDT: 168e9, SOLUSDT: 70e9, AAAUSDT: 1e6 };
 
@@ -66,7 +66,7 @@ describe('integração com ordenação por coluna e filtros', () => {
     const ordered = sortByMarketCap(zoned, capsZ);
     expect(syms(filterRepeatedZones(ordered, true))).toEqual(['BTCUSDT', 'AAAUSDT']);
   });
-  it('"4 Zonas Sequenciais" sobre a ordem por marketcap, com a sem marketcap no fim', () => {
+  it('"5 Zonas Sequenciais" sobre a ordem por marketcap, com a sem marketcap no fim', () => {
     const ordered = sortByMarketCap(zoned, capsZ);
     expect(syms(filterSequentialZones(ordered, true))).toEqual(['BTCUSDT', 'SOLUSDT', 'ZZZUSDT']);
   });
