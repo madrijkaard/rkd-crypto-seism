@@ -1,5 +1,5 @@
 import type { MonitorRow } from './monitor-types';
-import { marketSignal, signalSortValue } from './market-signal';
+import { marketSignal, signalSortValue } from './market-signal.js';
 
 export type SortKey = 'symbol' | 'dailyChange' | 'btcChange' | 'zone' | 'mostActive' | 'leastActive' | 'lastExtreme' | 'sinceExtreme' | 'signal';
 export type SortDir = 'asc' | 'desc';
