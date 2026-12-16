@@ -1,6 +1,8 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
+import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
+import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
 import { zoneColor } from '../shared/zone-colors.js';
@@ -37,6 +39,10 @@ const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
 const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
+const weatherBox = $<HTMLSpanElement>('#market-weather');
+const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
+const weatherPct = $<HTMLSpanElement>('#market-weather-pct');
+let weatherLevelShown = -1;
 const tooltip = $<HTMLDivElement>('#tooltip');
 
 let snapshot: MonitorSnapshot | undefined;
@@ -246,6 +252,24 @@ function renderHeader(): void {
     : 'Marketcap indisponível (a busca na CoinMarketCap não retornou dados)';
 }
 
+/** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
+function renderWeather(rows: readonly MonitorRow[]): void {
+  const w = marketWeather(rows);
+  if (w.level !== weatherLevelShown) {
+    weatherLevelShown = w.level;
+    if (w.level === 0) weatherIcon.textContent = WEATHER_NEUTRAL;
+    else weatherIcon.innerHTML = WEATHER_ICONS[w.level];
+    weatherBox.classList.toggle('neutral', w.level === 0);
+  }
+  const pct = w.percent === undefined ? '' : Math.round(w.percent) + '%';
+  if (weatherPct.textContent !== pct) weatherPct.textContent = pct;
+  const tip = weatherTooltip(w);
+  if (weatherBox.title !== tip) {
+    weatherBox.title = tip;
+    weatherBox.setAttribute('aria-label', tip);
+  }
+}
+
 function render(): void {
   try {
     renderUnsafe();
@@ -296,6 +320,8 @@ function renderUnsafe(): void {
     }
     updateView(v, row);
   }
+  // Tempo do mercado (todas as paridades, independente dos filtros).
+  renderWeather(snap.rows);
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);

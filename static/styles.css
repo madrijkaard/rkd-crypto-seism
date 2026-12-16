@@ -34,6 +34,10 @@ select:focus { outline: 1px solid var(--accent); }
 #marketcap-sort:hover:not(:disabled) { color: var(--text); }
 #marketcap-sort.active { color: var(--text); border-color: var(--accent); }
 #marketcap-sort:disabled { cursor: default; }
+.weather { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default; }
+.weather svg { display: block; }
+#market-weather-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
+.weather.neutral #market-weather-icon { color: var(--muted); }
 tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; font-style: italic; }
 tr.no-results:hover { background: transparent; }
 .table-wrap { flex: 1; overflow: auto; }
