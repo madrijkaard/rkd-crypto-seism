@@ -27,7 +27,9 @@ describe('selos coloridos das colunas de atividade', () => {
     expect(badge).toContain("span.className = 'zone-badge'");
     expect(badge).toContain('zoneColor(zone)');
     expect(renderer).toContain('zoneBadge(z) : document.createTextNode');
-    expect(renderer).toContain('for (const z of row.path) path.appendChild(zoneBadge(z))');
+    expect(renderer).toContain('row.path.forEach((z, i) => {');
+    expect(renderer).toContain('const badge = zoneBadge(z);');
+    expect(renderer).toContain('path.appendChild(badge);');
   });
 
   it('limpa a chave quando a linha sai do status ok', () => {
