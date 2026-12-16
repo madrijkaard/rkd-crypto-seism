@@ -20,6 +20,13 @@ export interface AppConfig {
   maxConcurrentRequests: number;
   /** Opcional. URL base da API da exchange (padrão do adaptador quando ausente). */
   baseUrl?: string;
+  /** Opcional. Ajustes da ordenação por marketcap (CoinMarketCap). */
+  marketCap?: MarketCapConfig;
+}
+
+export interface MarketCapConfig {
+  /** IDs da CoinMarketCap fixados por símbolo (ex.: { "UNI": 7083 }); têm prioridade sobre o menor cmcRank. */
+  cmcIds?: Record<string, number>;
 }
 
 /** Capacidades da exchange escolhida, usadas na validação. */
@@ -227,6 +234,38 @@ export function validateConfig(
     }
   }
 
+  // marketCap (opcional): { cmcIds?: { "SÍMBOLO": id } }
+  let marketCap: MarketCapConfig | undefined;
+  if (obj.marketCap !== undefined) {
+    const mc = obj.marketCap;
+    if (mc === null || typeof mc !== 'object' || Array.isArray(mc)) {
+      issues.push({ field: 'marketCap', reason: 'quando informado, precisa ser um objeto (ex.: { "cmcIds": { "UNI": 7083 } })' });
+    } else {
+      marketCap = {};
+      const ids = (mc as Record<string, unknown>).cmcIds;
+      if (ids !== undefined) {
+        if (ids === null || typeof ids !== 'object' || Array.isArray(ids)) {
+          issues.push({ field: 'marketCap.cmcIds', reason: 'precisa ser um objeto { "SÍMBOLO": id } (ex.: { "UNI": 7083 })' });
+        } else {
+          const cmcIds: Record<string, number> = {};
+          for (const [k, id] of Object.entries(ids)) {
+            const key = normalizeSymbol(k);
+            if (key === '') {
+              issues.push({ field: 'marketCap.cmcIds', reason: 'símbolo vazio não é aceito' });
+            } else if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0) {
+              issues.push({ field: `marketCap.cmcIds.${k}`, reason: `precisa ser um inteiro maior que zero (recebido: ${JSON.stringify(id)})` });
+            } else if (key in cmcIds) {
+              issues.push({ field: 'marketCap.cmcIds', reason: `símbolo repetido: ${key}` });
+            } else {
+              cmcIds[key] = id;
+            }
+          }
+          marketCap.cmcIds = cmcIds;
+        }
+      }
+    }
+  }
+
   if (issues.length > 0) {
     const lines = issues.map((i) => `- ${i.field}: ${i.reason}`);
     throw new ConfigError(`Configuração inválida:\n${lines.join('\n')}`, issues);
@@ -244,6 +283,7 @@ export function validateConfig(
     maxConcurrentRequests,
   };
   if (baseUrl) config.baseUrl = baseUrl;
+  if (marketCap) config.marketCap = marketCap;
   return config;
 }
 
