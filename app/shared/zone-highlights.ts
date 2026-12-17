@@ -74,9 +74,10 @@ export function findSequentialZoneRuns(
  * Índices das zonas exibidas (posições no próprio path) que pertencem a algum trecho de cada padrão.
  * Usa as mesmas regras dos filtros: há posição realçada em repeated se e somente se hasRepeatedZones(path),
  * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pela spec 0033,
- * cada trecho contínuo realça no máximo as primeiras repetitions × 2 entradas (5 repetições). Pela spec 0036, em
- * sequential cada trecho realça exatamente 5 entradas juntadas: trechos com menos de 5 entradas (mesmo cobrindo 5 zonas
- * implícitas por saltos) não são realçados, e trechos com mais de 5 realçam só as 5 primeiras.
+ * cada trecho contínuo realça no máximo as primeiras repetitions × 2 entradas (5 repetições). Pela spec 0037, em
+ * sequential cada trecho realça do início até o primeiro ponto que cobre 5 zonas contando as zonas implícitas nos
+ * saltos (|zona − zona inicial| ≥ 4); trechos que não chegam a cobrir 5 zonas não são realçados, e as entradas depois
+ * desse ponto ficam sem aura.
  */
 export function zoneHighlights(path: readonly number[] | undefined | null): ZoneHighlights {
   const { positions } = collapseWithIndexes(path);
@@ -87,7 +88,7 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
   };
   return {
     repeated: collect(limitRepeatedRuns(findRepeatedZoneRuns(path), REPEATED_ZONE_PAIRS)),
-    sequential: collect(limitSequentialRuns(findSequentialZoneRuns(path))),
+    sequential: collect(limitSequentialRuns(findSequentialZoneRuns(path), collapseConsecutive(path))),
   };
 }
 
@@ -114,21 +115,29 @@ export function limitRepeatedRuns(
 }
 
 /**
- * Spec 0036: de cada trecho monotônico máximo devolvido por findSequentialZoneRuns, mantém apenas os que têm pelo
- * menos `zones` entradas na sequência juntada e, nesses, só as primeiras `zones` entradas (exatamente 5 selos por
- * sequência). Trechos com saltos que cobrem 5 zonas implícitas mas têm menos de 5 entradas são descartados; trechos
- * com 6, 7 ou mais entradas ficam só com as 5 primeiras, sem recomeçar dentro do mesmo trecho contínuo. Cada trecho
- * separado por inversão é tratado de forma independente. Não altera findSequentialZoneRuns.
+ * Spec 0037 (substitui o limite por selos da spec 0036): de cada trecho monotônico máximo devolvido por
+ * findSequentialZoneRuns, percorre a sequência juntada `seq` a partir do início até o primeiro índice k em que a
+ * distância numérica em relação à zona inicial cobre pelo menos `zones` zonas contando as implícitas nos saltos,
+ * isto é, |seq[k] − seq[início]| ≥ zones − 1. Trechos que nunca chegam a esse ponto são descartados; os demais são
+ * cortados em [início, k], deixando de fora as entradas k + 1 em diante do mesmo trecho. Ex.: Z1, Z5 cobre 5 zonas e
+ * é mantido; Z7, Z6, Z4, Z3, Z2 fica só com Z7, Z6, Z4, Z3 (o Z5 implícito completa 5 zonas); Z1..Z6 fica com Z1..Z5.
+ * Cada trecho separado por inversão é tratado de forma independente. Não altera findSequentialZoneRuns.
  */
 export function limitSequentialRuns(
   runs: ReadonlyArray<readonly [number, number]>,
+  seq: readonly number[],
   zones = SEQUENTIAL_ZONES,
 ): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   if (zones < 2) return out;
+  const need = zones - 1;
   for (const [s, e] of runs) {
-    if (e - s + 1 < zones) continue;
-    out.push([s, s + zones - 1]);
+    for (let k = s + 1; k <= e; k++) {
+      if (Math.abs(seq[k] - seq[s]) >= need) {
+        out.push([s, k]);
+        break;
+      }
+    }
   }
   return out;
 }
@@ -137,13 +146,14 @@ export function limitSequentialRuns(
 export type SequentialDirection = 'up' | 'down' | null;
 
 /**
- * Specs 0029 e 0036: direção da sequência de "Sobrecompra/Sobrevenda" cuja 5ª zona é a zona atual, ou null.
- * Usa limitSequentialRuns(findSequentialZoneRuns(...)): só trechos com pelo menos `zones` entradas juntadas, cada um
- * limitado às primeiras `zones` entradas. Devolve a direção somente quando um trecho limitado termina exatamente na
- * última entrada juntada, isto é, quando o último selo do balão de "Detalhe" é a 5ª zona da sequência e tem a aura
- * branca. Continuar em vários candles na mesma 5ª zona mantém a direção (repetições juntadas). Na 6ª entrada da
- * mesma sequência, ou quando a zona atual inverte e sai da sequência, o trecho limitado termina antes do fim e a
- * resposta é null.
+ * Specs 0029 e 0037: direção da sequência de "Sobrecompra/Sobrevenda" cujo ponto em que cobre 5 zonas (contando as
+ * implícitas nos saltos) é a zona atual, ou null.
+ * Usa limitSequentialRuns(findSequentialZoneRuns(...), seq): cada trecho cortado no primeiro ponto k que cobre
+ * `zones` zonas. Devolve a direção somente quando um trecho cortado termina exatamente na última entrada juntada,
+ * isto é, quando o último selo do balão de "Detalhe" é o ponto k e tem a aura branca. Continuar em vários candles na
+ * mesma zona k mantém a direção (repetições juntadas, ex.: Z7, Z6, Z4, Z3, Z3 ou Z1, Z5, Z5). Ao avançar para k + 1 na
+ * mesma direção (ex.: Z2 em Z7, Z6, Z4, Z3, Z2 ou Z6 em Z1, Z5, Z6), ou quando a zona atual inverte e sai da
+ * sequência, o trecho cortado termina antes do fim e a resposta é null.
  */
 export function activeSequentialDirection(
   row: MonitorRow,
@@ -152,7 +162,7 @@ export function activeSequentialDirection(
   if (row.status !== 'ok') return null;
   const seq = collapseConsecutive(row.path);
   if (seq.length < 2) return null;
-  const runs = limitSequentialRuns(findSequentialZoneRuns(row.path, zones), zones);
+  const runs = limitSequentialRuns(findSequentialZoneRuns(row.path, zones), seq, zones);
   const last = runs.find(([, e]) => e === seq.length - 1);
   if (!last) return null;
   const [start, end] = last;
