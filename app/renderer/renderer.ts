@@ -292,7 +292,7 @@ function renderTooltip(): void {
     const isSequential = sequential.has(i);
     if (isRepeated || isSequential) {
       badge.classList.add('zone-aura');
-      const patterns = [isRepeated ? 'Zonas Repetidas 5x' : '', isSequential ? '5 Zonas Sequenciais' : ''].filter(Boolean);
+      const patterns = [isRepeated ? 'Lateralização' : '', isSequential ? 'Sobrecompra/Sobrevenda' : ''].filter(Boolean);
       badge.title = patterns.join(' · ');
       badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');
     }
