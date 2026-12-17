@@ -9,6 +9,7 @@ import { zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
+import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -51,6 +52,15 @@ const weatherBox = $<HTMLSpanElement>('#market-weather');
 const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
 const weatherPct = $<HTMLSpanElement>('#market-weather-pct');
 let weatherLevelShown = -1;
+// Spec 0028: percentuais de sinais de compra (Touro) e de venda (Urso), com os mesmos ícones da coluna "Sinal".
+const bullBox = $<HTMLSpanElement>('#market-bull');
+const bullIcon = $<HTMLSpanElement>('#market-bull-icon');
+const bullPct = $<HTMLSpanElement>('#market-bull-pct');
+const bearBox = $<HTMLSpanElement>('#market-bear');
+const bearIcon = $<HTMLSpanElement>('#market-bear-icon');
+const bearPct = $<HTMLSpanElement>('#market-bear-pct');
+bullIcon.innerHTML = SIGNAL_ICONS.bull;
+bearIcon.innerHTML = SIGNAL_ICONS.bear;
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -323,6 +333,31 @@ function renderHeader(): void {
     : 'Marketcap indisponível (a busca na CoinMarketCap não retornou dados)';
 }
 
+function setShareText(el: HTMLElement, text: string): void {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function setTip(el: HTMLElement, tip: string): void {
+  if (el.title !== tip) {
+    el.title = tip;
+    el.setAttribute('aria-label', tip);
+  }
+}
+
+/**
+ * Spec 0028: percentuais de Touro (compra) e Urso (venda) da coluna "Sinal", calculados sobre todas as
+ * linhas do snapshot, sem considerar os filtros da tabela, como o ícone do tempo do mercado.
+ */
+function renderSignalShare(rows: readonly MonitorRow[]): void {
+  const share = marketSignalShare(rows);
+  setShareText(bullPct, formatSignalSharePct(share.bullPct));
+  setShareText(bearPct, formatSignalSharePct(share.bearPct));
+  bullBox.classList.toggle('neutral', share.total === 0);
+  bearBox.classList.toggle('neutral', share.total === 0);
+  setTip(bullBox, bullShareTooltip(share));
+  setTip(bearBox, bearShareTooltip(share));
+}
+
 /** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
 function renderWeather(rows: readonly MonitorRow[]): void {
   const w = marketWeather(rows);
@@ -354,7 +389,7 @@ function updateBtcVariationQueue(snap: MonitorSnapshot): void {
   renderBtcVariationQueue();
 }
 
-/** Desenha as 15 posições: índice 0 = extremo esquerdo (mais antigo), índice 14 = extremo direito (mais recente). */
+/** Desenha as 12 posições: índice 0 = extremo esquerdo (mais antigo), índice 11 = extremo direito (mais recente). */
 function renderBtcVariationQueue(): void {
   const queue = btcQueueState.queue;
   const filled = queue.filter((slot) => slot !== null).length;
@@ -444,6 +479,7 @@ function renderUnsafe(): void {
   }
   // Tempo do mercado (todas as paridades, independente dos filtros).
   renderWeather(snap.rows);
+  renderSignalShare(snap.rows);
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
