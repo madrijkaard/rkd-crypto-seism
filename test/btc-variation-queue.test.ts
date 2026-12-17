@@ -12,6 +12,8 @@ import {
   isValidBtcVariation,
   BtcVariationQueueState,
   BtcVariationSlot,
+  btcVariationCellTrend,
+  btcVariationTrends,
 } from '../app/shared/btc-variation-queue';
 import type { MonitorRow, MonitorSnapshot } from '../app/shared/monitor-types';
 
@@ -209,5 +211,96 @@ describe('fila da variação do BTCUSDT: barra de cima e renderer', () => {
   it('formata o valor como a coluna "Variação" (2 casas, sinal de +)', () => {
     const body = renderer.slice(renderer.indexOf('function renderBtcVariationQueue'), renderer.indexOf('function render(): void'));
     expect(body).toContain('fmtPct(v, 2, true)');
+  });
+});
+
+describe('fila da variação do BTCUSDT: tendência em relação à célula imediatamente atrás (spec 0024)', () => {
+  function q(...vals: BtcVariationSlot[]): BtcVariationSlot[] {
+    const out = createBtcVariationQueue();
+    vals.forEach((v, k) => { out[BTC_VARIATION_QUEUE_SIZE - vals.length + k] = v; });
+    return out;
+  }
+
+  it('célula vazia é neutra', () => {
+    expect(btcVariationCellTrend(createBtcVariationQueue(), 9)).toBe('neutral');
+    expect(btcVariationCellTrend(q(1, null), 9)).toBe('neutral');
+    expect(btcVariationTrends(createBtcVariationQueue())).toEqual(Array(10).fill('neutral'));
+  });
+
+  it('primeira célula preenchida sem anterior (índice 0 ou anterior vazia) é neutra', () => {
+    expect(btcVariationCellTrend([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0)).toBe('neutral');
+    const first = q(0.5);
+    expect(btcVariationCellTrend(first, 9)).toBe('neutral');
+    expect(btcVariationCellTrend(first, 8)).toBe('neutral');
+    expect(btcVariationCellTrend(first, -1)).toBe('neutral');
+    expect(btcVariationCellTrend(first, 10)).toBe('neutral');
+  });
+
+  it('atual > anterior é melhora (up), inclusive negativos melhorando e cruzando zero', () => {
+    expect(btcVariationCellTrend(q(1.2, 1.5), 9)).toBe('up');
+    expect(btcVariationCellTrend(q(-1.5, -1.2), 9)).toBe('up');
+    expect(btcVariationCellTrend(q(-0.2, 0.1), 9)).toBe('up');
+    expect(btcVariationCellTrend(q(-0.3, 0), 9)).toBe('up');
+  });
+
+  it('atual < anterior é piora (down), inclusive positivos piorando, negativos piorando e cruzando zero', () => {
+    expect(btcVariationCellTrend(q(1.5, 1.2), 9)).toBe('down');
+    expect(btcVariationCellTrend(q(-1.2, -1.5), 9)).toBe('down');
+    expect(btcVariationCellTrend(q(0.1, -0.2), 9)).toBe('down');
+    expect(btcVariationCellTrend(q(0, -0.3), 9)).toBe('down');
+  });
+
+  it('atual === anterior é neutra', () => {
+    expect(btcVariationCellTrend(q(0.7, 0.7), 9)).toBe('neutral');
+    expect(btcVariationCellTrend(q(-0.7, -0.7), 9)).toBe('neutral');
+    expect(btcVariationCellTrend(q(0, 0), 9)).toBe('neutral');
+  });
+
+  it('classifica a fila inteira, com o índice 0 sempre neutro', () => {
+    const full: BtcVariationSlot[] = [1, 2, 1.5, 1.5, -0.2, -1, -0.5, 0.3, 0.1, 0.1];
+    expect(btcVariationTrends(full)).toEqual(['neutral', 'up', 'down', 'neutral', 'down', 'down', 'up', 'up', 'down', 'neutral']);
+    const partial = q(-1, -0.5, -0.5);
+    expect(btcVariationTrends(partial)).toEqual(['neutral', 'neutral', 'neutral', 'neutral', 'neutral', 'neutral', 'neutral', 'neutral', 'up', 'neutral']);
+  });
+
+  it('não altera a fila recebida', () => {
+    const full: BtcVariationSlot[] = [1, 2, 1.5, 1.5, -0.2, -1, -0.5, 0.3, 0.1, 0.1];
+    btcVariationTrends(full);
+    expect(full).toEqual([1, 2, 1.5, 1.5, -0.2, -1, -0.5, 0.3, 0.1, 0.1]);
+  });
+
+  it('acompanha a fila depois de novas entradas', () => {
+    let queue = createBtcVariationQueue();
+    queue = enqueueBtcVariation(queue, -1.5);
+    queue = enqueueBtcVariation(queue, -1.2);
+    queue = enqueueBtcVariation(queue, -1.4);
+    expect(btcVariationTrends(queue).slice(7)).toEqual(['neutral', 'up', 'down']);
+    queue = enqueueBtcVariation(queue, -1.4);
+    expect(btcVariationTrends(queue).slice(7)).toEqual(['up', 'down', 'neutral']);
+  });
+});
+
+describe('fila da variação do BTCUSDT: fundo verde e vermelho pela tendência (spec 0024)', () => {
+  const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
+  const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
+
+  it('tem as classes de fundo de melhora (verde) e piora (vermelho) na paleta do app', () => {
+    expect(css).toMatch(/\.btc-queue-cell\.btc-q-up\s*\{[^}]*rgba\(38,\s*166,\s*154,/);
+    expect(css).toMatch(/\.btc-queue-cell\.btc-q-down\s*\{[^}]*rgba\(239,\s*83,\s*80,/);
+  });
+
+  it('usa texto claro sobre o fundo colorido para manter o contraste', () => {
+    const block = css.slice(css.indexOf('Spec 0024'));
+    expect(block).toMatch(/\.btc-queue-cell\.btc-q-up,\s*\.btc-queue-cell\.btc-q-down\s*\{[^}]*color:\s*#ffffff/);
+  });
+
+  it('aplica as classes no renderer a partir da função pura de tendência', () => {
+    expect(renderer).toMatch(/import \{[^}]*btcVariationCellTrend[^}]*\} from '\.\.\/shared\/btc-variation-queue\.js'/);
+    const body = renderer.slice(renderer.indexOf('function renderBtcVariationQueue'), renderer.indexOf('function render(): void'));
+    expect(body).toContain('btcVariationCellTrend(queue, i)');
+    expect(body).toContain("cell.classList.toggle('btc-q-up', trend === 'up')");
+    expect(body).toContain("cell.classList.toggle('btc-q-down', trend === 'down')");
+    expect(body).toContain('melhora em relação à anterior');
+    expect(body).toContain('piora em relação à anterior');
   });
 });
