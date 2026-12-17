@@ -394,7 +394,7 @@ function updateBtcVariationQueue(snap: MonitorSnapshot): void {
   renderBtcVariationQueue();
 }
 
-/** Desenha as 12 posições: índice 0 = extremo esquerdo (mais antigo), índice 11 = extremo direito (mais recente). */
+/** Desenha as 14 posições: índice 0 = extremo esquerdo (mais antigo), índice 13 = extremo direito (mais recente). */
 function renderBtcVariationQueue(): void {
   const queue = btcQueueState.queue;
   const filled = queue.filter((slot) => slot !== null).length;

@@ -1,10 +1,10 @@
-// Fila da variação do BTCUSDT (spec 0023; 15 posições na spec 0027; 12 posições desde a spec 0028): 12 posições fixas, o valor mais recente entra pela direita
+// Fila da variação do BTCUSDT (spec 0023; 15 posições na spec 0027; 12 posições na spec 0028; 14 posições desde a spec 0031): 14 posições fixas, o valor mais recente entra pela direita
 // e empurra os anteriores para a esquerda; o mais antigo sai pela esquerda.
 import type { MonitorSnapshot } from './monitor-types.js';
 import { BTC_REFERENCE_SYMBOL } from './btc-relative.js';
 
-/** Quantidade de posições da fila (1 linha x 12 colunas; spec 0028 reduziu de 15 para 12). */
-export const BTC_VARIATION_QUEUE_SIZE = 12;
+/** Quantidade de posições da fila (1 linha x 14 colunas; spec 0031 aumentou de 12 para 14). */
+export const BTC_VARIATION_QUEUE_SIZE = 14;
 
 /** Paridade acompanhada pela fila. */
 export const BTC_VARIATION_SYMBOL = BTC_REFERENCE_SYMBOL;
@@ -34,7 +34,7 @@ export function btcVariationSlotValue(slot: BtcVariationSlot | undefined): numbe
   return slot && typeof slot === 'object' && isValidBtcVariation(slot.value) ? slot.value : null;
 }
 
-/** Fila com as 12 posições vazias (null). Índice 0 = extremo esquerdo (mais antigo); índice 11 = extremo direito (mais recente). */
+/** Fila com as 14 posições vazias (null). Índice 0 = extremo esquerdo (mais antigo); índice 13 = extremo direito (mais recente). */
 export function createBtcVariationQueue(): BtcVariationSlot[] {
   return Array.from({ length: BTC_VARIATION_QUEUE_SIZE }, () => null);
 }
@@ -81,7 +81,7 @@ export function enqueueBtcVariation(queue: readonly BtcVariationSlot[], value: u
   return [...base.slice(1), createBtcVariationEntry(value, lastCollected)];
 }
 
-/** Garante exatamente 12 posições, mesmo que a fila recebida tenha outro tamanho. */
+/** Garante exatamente 14 posições, mesmo que a fila recebida tenha outro tamanho. */
 function normalizeQueue(queue: readonly BtcVariationSlot[]): BtcVariationSlot[] {
   const out = createBtcVariationQueue();
   const tail = queue.slice(-BTC_VARIATION_QUEUE_SIZE);
