@@ -73,7 +73,8 @@ export function findSequentialZoneRuns(
 /**
  * Índices das zonas exibidas (posições no próprio path) que pertencem a algum trecho de cada padrão.
  * Usa as mesmas regras dos filtros: há posição realçada em repeated se e somente se hasRepeatedZones(path),
- * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados.
+ * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pela spec 0033,
+ * cada trecho contínuo realça no máximo as primeiras repetitions × 2 entradas (5 repetições).
  */
 export function zoneHighlights(path: readonly number[] | undefined | null): ZoneHighlights {
   const { positions } = collapseWithIndexes(path);
@@ -83,9 +84,30 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
     return [...set].sort((a, b) => a - b);
   };
   return {
-    repeated: collect(findRepeatedZoneRuns(path)),
+    repeated: collect(limitRepeatedRuns(findRepeatedZoneRuns(path), REPEATED_ZONE_PAIRS)),
     sequential: collect(findSequentialZoneRuns(path)),
   };
+}
+
+/**
+ * Spec 0033: agrupa as janelas de findRepeatedZoneRuns em trechos contínuos (janelas sobrepostas pertencem ao
+ * mesmo trecho; janelas que só se encostam são trechos diferentes, com outro par de zonas) e, em cada trecho,
+ * mantém apenas as primeiras repetitions × 2 entradas (5 repetições = 10 selos). O contorno não recomeça colado
+ * dentro do mesmo trecho contínuo; trechos separados em regiões diferentes recebem cada um o seu limite.
+ * Não altera findRepeatedZoneRuns, usado pelo filtro e pelo destaque amarelo da linha.
+ */
+export function limitRepeatedRuns(
+  windows: ReadonlyArray<readonly [number, number]>,
+  repetitions = REPEATED_ZONE_PAIRS,
+): Array<[number, number]> {
+  const maxLen = repetitions * 2;
+  const merged: Array<[number, number]> = [];
+  for (const [s, e] of windows) {
+    const last = merged[merged.length - 1];
+    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+    else merged.push([s, e]);
+  }
+  return merged.map(([s, e]): [number, number] => [s, Math.min(e, s + maxLen - 1)]);
 }
 
 /** Direção da sequência de 5 zonas que a zona atual ainda integra: subindo, descendo ou nenhuma. */
