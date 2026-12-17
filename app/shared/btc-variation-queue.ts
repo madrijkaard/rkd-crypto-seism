@@ -1,10 +1,10 @@
-// Fila da variação do BTCUSDT (spec 0023): 10 posições fixas, o valor mais recente entra pela direita
+// Fila da variação do BTCUSDT (spec 0023; 15 posições desde a spec 0027): 15 posições fixas, o valor mais recente entra pela direita
 // e empurra os anteriores para a esquerda; o mais antigo sai pela esquerda.
 import type { MonitorSnapshot } from './monitor-types.js';
 import { BTC_REFERENCE_SYMBOL } from './btc-relative.js';
 
-/** Quantidade de posições da fila (1 linha x 10 colunas). */
-export const BTC_VARIATION_QUEUE_SIZE = 10;
+/** Quantidade de posições da fila (1 linha x 15 colunas; spec 0027 aumentou de 10 para 15). */
+export const BTC_VARIATION_QUEUE_SIZE = 15;
 
 /** Paridade acompanhada pela fila. */
 export const BTC_VARIATION_SYMBOL = BTC_REFERENCE_SYMBOL;
@@ -34,7 +34,7 @@ export function btcVariationSlotValue(slot: BtcVariationSlot | undefined): numbe
   return slot && typeof slot === 'object' && isValidBtcVariation(slot.value) ? slot.value : null;
 }
 
-/** Fila com as 10 posições vazias (null). Índice 0 = extremo esquerdo (mais antigo); índice 9 = extremo direito (mais recente). */
+/** Fila com as 15 posições vazias (null). Índice 0 = extremo esquerdo (mais antigo); índice 14 = extremo direito (mais recente). */
 export function createBtcVariationQueue(): BtcVariationSlot[] {
   return Array.from({ length: BTC_VARIATION_QUEUE_SIZE }, () => null);
 }
@@ -81,7 +81,7 @@ export function enqueueBtcVariation(queue: readonly BtcVariationSlot[], value: u
   return [...base.slice(1), createBtcVariationEntry(value, lastCollected)];
 }
 
-/** Garante exatamente 10 posições, mesmo que a fila recebida tenha outro tamanho. */
+/** Garante exatamente 15 posições, mesmo que a fila recebida tenha outro tamanho. */
 function normalizeQueue(queue: readonly BtcVariationSlot[]): BtcVariationSlot[] {
   const out = createBtcVariationQueue();
   const tail = queue.slice(-BTC_VARIATION_QUEUE_SIZE);
