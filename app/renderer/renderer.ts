@@ -10,7 +10,7 @@ import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
-import { applySnapshotToBtcVariationQueue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
+import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -366,13 +366,25 @@ function renderBtcVariationQueue(): void {
     cell.classList.toggle('neg', v !== null && v < 0);
     const isLatest = i === BTC_VARIATION_QUEUE_SIZE - 1 && v !== null;
     cell.classList.toggle('latest', isLatest);
+    // Spec 0024: fundo verde se melhorou e vermelho se piorou em relação à célula imediatamente à esquerda.
+    const trend = btcVariationCellTrend(queue, i);
+    cell.classList.toggle('btc-q-up', trend === 'up');
+    cell.classList.toggle('btc-q-down', trend === 'down');
     const position = i + 1 + '/' + BTC_VARIATION_QUEUE_SIZE;
     if (v === null) {
       cell.title = 'Posição ' + position + ': vazia';
     } else {
       const age = BTC_VARIATION_QUEUE_SIZE - 1 - i;
       const when = isLatest ? 'mais recente' : age === filled - 1 ? 'mais antigo' : age + ' atualizações atrás';
-      cell.title = 'Posição ' + position + ' (' + when + '): variação do BTCUSDT ' + text;
+      const prev = i > 0 ? queue[i - 1] ?? null : null;
+      let tendency = '';
+      if (prev !== null) {
+        const prevText = fmtPct(prev, 2, true);
+        tendency = trend === 'up' ? '; melhora em relação à anterior (' + prevText + ')'
+          : trend === 'down' ? '; piora em relação à anterior (' + prevText + ')'
+          : '; estável em relação à anterior (' + prevText + ')';
+      }
+      cell.title = 'Posição ' + position + ' (' + when + '): variação do BTCUSDT ' + text + tendency;
     }
   });
 }

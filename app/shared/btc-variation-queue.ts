@@ -88,3 +88,27 @@ export function applySnapshotToBtcVariationQueue(state: BtcVariationQueueState, 
     lastUpdateKey: key,
   };
 }
+
+/** Tendência de uma célula em relação à célula imediatamente à esquerda (leitura anterior) (spec 0024). */
+export type BtcVariationTrend = 'up' | 'down' | 'neutral';
+
+/**
+ * Compara a célula index com a célula imediatamente à esquerda (index - 1):
+ * - 'up' (melhora): as duas têm valor e a atual é maior que a anterior (ex.: -1,50% -> -1,20%);
+ * - 'down' (piora): as duas têm valor e a atual é menor que a anterior;
+ * - 'neutral': índice 0 (sem anterior), célula atual vazia, anterior vazia ou valores iguais.
+ */
+export function btcVariationCellTrend(queue: readonly BtcVariationSlot[], index: number): BtcVariationTrend {
+  if (!Number.isInteger(index) || index <= 0 || index >= queue.length) return 'neutral';
+  const curr = queue[index];
+  const prev = queue[index - 1];
+  if (!isValidBtcVariation(curr) || !isValidBtcVariation(prev)) return 'neutral';
+  if (curr > prev) return 'up';
+  if (curr < prev) return 'down';
+  return 'neutral';
+}
+
+/** Tendência de cada posição da fila, na mesma ordem (índice 0 é sempre 'neutral'). */
+export function btcVariationTrends(queue: readonly BtcVariationSlot[]): BtcVariationTrend[] {
+  return queue.map((_, i) => btcVariationCellTrend(queue, i));
+}
