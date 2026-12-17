@@ -12,17 +12,21 @@
     <label class="tf">Tempo gráfico
       <select id="timeframe" aria-label="Tempo gráfico"></select>
     </label>
-    <div id="btc-variation-queue" class="btc-queue" role="img" aria-label="Linha do tempo da variação do BTCUSDT" title="Linha do tempo da variação do BTCUSDT: o valor mais recente entra pela direita e os anteriores são empurrados para a esquerda; o mais antigo fica no extremo esquerdo e sai da fila.">
-      <span class="btc-queue-cell" data-pos="0"></span>
-      <span class="btc-queue-cell" data-pos="1"></span>
-      <span class="btc-queue-cell" data-pos="2"></span>
-      <span class="btc-queue-cell" data-pos="3"></span>
-      <span class="btc-queue-cell" data-pos="4"></span>
-      <span class="btc-queue-cell" data-pos="5"></span>
-      <span class="btc-queue-cell" data-pos="6"></span>
-      <span class="btc-queue-cell" data-pos="7"></span>
-      <span class="btc-queue-cell" data-pos="8"></span>
-      <span class="btc-queue-cell" data-pos="9"></span>
+    <!-- Spec 0025: label "BTCUSDT:" à esquerda da fila, identificando as 10 colunas. -->
+    <div class="btc-queue-group">
+      <span id="btc-queue-label" class="btc-queue-label">BTCUSDT:</span>
+      <div id="btc-variation-queue" class="btc-queue" role="img" aria-label="Linha do tempo da variação do BTCUSDT" title="Linha do tempo da variação do BTCUSDT: o valor mais recente entra pela direita e os anteriores são empurrados para a esquerda; o mais antigo fica no extremo esquerdo e sai da fila.">
+        <span class="btc-queue-cell" data-pos="0"></span>
+        <span class="btc-queue-cell" data-pos="1"></span>
+        <span class="btc-queue-cell" data-pos="2"></span>
+        <span class="btc-queue-cell" data-pos="3"></span>
+        <span class="btc-queue-cell" data-pos="4"></span>
+        <span class="btc-queue-cell" data-pos="5"></span>
+        <span class="btc-queue-cell" data-pos="6"></span>
+        <span class="btc-queue-cell" data-pos="7"></span>
+        <span class="btc-queue-cell" data-pos="8"></span>
+        <span class="btc-queue-cell" data-pos="9"></span>
+      </div>
     </div>
     <span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></span>
   </header>
