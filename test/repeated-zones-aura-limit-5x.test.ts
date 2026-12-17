@@ -77,7 +77,7 @@ describe('spec 0033: contorno branco de "Zonas Repetidas 5x" limitado a 5 repeti
     const p = [...alt(3, 4, 12), 6, 8];
     const h = zoneHighlights(p);
     expect(h.repeated).toEqual(range(0, 9));
-    expect(h.sequential).toEqual([]); // Z4, Z6, Z8 tem só 3 selos (spec 0036)
+    expect(h.sequential).toEqual([10, 11, 12, 13]); // Z3, Z4, Z6, [Z7], Z8 cobre 6 zonas e para em Z8 (spec 0037)
     // sequência longa realça só as 5 primeiras zonas (spec 0036)
     expect(zoneHighlights([1, 2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 4));
     // aura de repetidas numa região e sequência em outra

@@ -68,15 +68,22 @@ describe('spec 0029: direção da sequência de 5 zonas ativa na zona atual', ()
     expect(activeSequentialDirection(notOk(status, [6, 5, 4, 3, 2]))).toBeNull();
   });
 
-  it('inversão por salto que cobre 5 zonas implícitas mas tem só 2 selos não ativa o destaque (spec 0036)', () => {
-    // Z5 → Z1 desce 4 zonas de uma vez, mas a nova sequência tem só 2 selos.
-    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 1]))).toBeNull();
+  it('inversão por salto que cobre 5 zonas implícitas ativa o destaque na zona atual (spec 0037)', () => {
+    // Z5 → Z1 desce 4 zonas de uma vez: Z5, [Z4], [Z3], [Z2], Z1 cobre 5 zonas e termina na zona atual.
+    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 1]))).toBe('down');
   });
 
-  it('spec 0036: trechos com menos de 5 selos ou além da 5ª zona não ativam o destaque', () => {
-    for (const p of [[2, 4, 6], [3, 1, 2, 5, 6], [1, 5], [2, 3, 4, 5, 6, 7], [8, 6, 4], [2, 7, 5, 3], [8, 4]]) {
-      expect(activeSequentialDirection(ok(p)), p.join(',')).toBeNull();
-    }
+  it('spec 0037: a zona atual ativa o destaque só quando é o ponto em que a sequência cobre 5 zonas, contando as implícitas', () => {
+    const expected: Array<[number[], string | null]> = [
+      [[2, 4, 6], 'up'], // |6 − 2| + 1 = 5
+      [[3, 1, 2, 5, 6], null], // subida 1, 2, 5 já cobriu 5 zonas; Z6 vem depois
+      [[1, 5], 'up'],
+      [[2, 3, 4, 5, 6, 7], null],
+      [[8, 6, 4], 'down'],
+      [[2, 7, 5, 3], 'down'],
+      [[8, 4], 'down'],
+    ];
+    for (const [p, dir] of expected) expect(activeSequentialDirection(ok(p)), p.join(',')).toBe(dir);
   });
 
   it('não altera o caminho recebido', () => {

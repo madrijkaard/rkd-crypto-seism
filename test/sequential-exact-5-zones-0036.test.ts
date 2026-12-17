@@ -36,17 +36,23 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
     expect(seq([8, 7, 6, 5, 4])).toEqual(range(0, 4));
   });
 
-  it('sequência com 5 selos e saltos continua válida', () => {
-    expect(seq([1, 2, 3, 5, 7])).toEqual(range(0, 4));
-    expect(seq([8, 7, 6, 4, 2])).toEqual(range(0, 4));
+  it('sequência com 5 selos e saltos para no primeiro ponto que cobre 5 zonas contando as implícitas (spec 0037)', () => {
+    expect(seq([1, 2, 3, 5, 7])).toEqual(range(0, 3)); // Z1..Z5 já cobre 5 zonas; Z7 fica de fora
+    expect(seq([8, 7, 6, 4, 2])).toEqual(range(0, 3)); // Z8..Z4 já cobre 5 zonas (Z5 implícito); Z2 fica de fora
   });
 
-  it.each([[[1, 5]], [[8, 4]], [[2, 4, 6]], [[1, 3, 5, 7]], [[7, 5, 3, 1]], [[8, 6, 4, 2]], [[1, 2, 3, 4]], [[4, 3, 2, 1]]])(
-    'sequência com menos de 5 selos %j não destaca',
-    (p) => {
-      expect(seq(p as number[])).toEqual([]);
-    },
-  );
+  it.each([
+    [[1, 5], [0, 1]],
+    [[8, 4], [0, 1]],
+    [[2, 4, 6], [0, 1, 2]],
+    [[1, 3, 5, 7], [0, 1, 2]],
+    [[7, 5, 3, 1], [0, 1, 2]],
+    [[8, 6, 4, 2], [0, 1, 2]],
+    [[1, 2, 3, 4], []],
+    [[4, 3, 2, 1], []],
+  ] as const)('spec 0037: sequência %j com saltos destaca até cobrir 5 zonas contando as implícitas', (p, expected) => {
+    expect(seq([...p])).toEqual([...expected]);
+  });
 
   it('caso do print KAIAUSDT: Z1..Z6 destaca só Z1..Z5', () => {
     const p = [1, 2, 3, 4, 5, 6, 5, 6, 5, 6, 5, 6, 5, 4];
@@ -72,7 +78,7 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
   });
 
   it('a aura não recomeça dentro da mesma sequência contínua', () => {
-    expect(limitSequentialRuns(findSequentialZoneRuns([1, 2, 3, 4, 5, 6, 7, 8]))).toEqual([[0, 4]]);
+    expect(limitSequentialRuns(findSequentialZoneRuns([1, 2, 3, 4, 5, 6, 7, 8]), collapseConsecutive([1, 2, 3, 4, 5, 6, 7, 8]))).toEqual([[0, 4]]);
   });
 
   it('repetições consecutivas dentro das 5 primeiras zonas recebem a aura; a 6ª juntada não', () => {
@@ -84,8 +90,9 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
   it('várias sequências distintas no mesmo caminho: cada uma limitada a exatamente 5 zonas', () => {
     // subida 1..7 (posições 0..6), descida 7..1 (posições 6..12), subida 1..3 com saltos (2 selos)
     const p = [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 3, 5];
-    expect(seq(p)).toEqual([...range(0, 4), ...range(6, 10)]);
-    expect(markedEntries(p)).toBe(10);
+    // spec 0037: a subida final 1, 3, 5 (posições 12..14) cobre 5 zonas com implícitas e também é marcada
+    expect(seq(p)).toEqual([...range(0, 4), ...range(6, 10), ...range(12, 14)]);
+    expect(markedEntries(p)).toBe(13);
   });
 
   it('sequências separadas por trechos curtos: só as que têm 5 selos marcam', () => {
@@ -94,14 +101,18 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
     expect(seq(p)).toEqual([...range(0, 4), ...range(5, 9)]);
   });
 
-  it('em caminhos pseudoaleatórios, cada caminho com aura de sequência passa no filtro e cada sequência marcada tem 5 entradas', () => {
+  it('em caminhos pseudoaleatórios, a aura de sequência existe sse o caminho passa no filtro e cada sequência marcada para ao cobrir 5 zonas', () => {
     let seed = 23;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
     for (let n = 0; n < 600; n++) {
       const len = Math.floor(rnd() * 24);
       const p = Array.from({ length: len }, () => 1 + Math.floor(rnd() * 8));
-      if (seq(p).length > 0) expect(hasSequentialZones(p), p.join(',')).toBe(true);
-      for (const [s, e] of limitSequentialRuns(findSequentialZoneRuns(p))) expect(e - s + 1).toBe(5);
+      expect(seq(p).length > 0, p.join(',')).toBe(hasSequentialZones(p));
+      const c = collapseConsecutive(p);
+      for (const [s, e] of limitSequentialRuns(findSequentialZoneRuns(p), c)) {
+        expect(Math.abs(c[e] - c[s])).toBeGreaterThanOrEqual(4);
+        if (e - 1 > s) expect(Math.abs(c[e - 1] - c[s])).toBeLessThan(4);
+      }
       // sincronização: direção ativa sse o último selo tem aura de sequência
       const active = activeSequentialDirection(ok(p)) !== null;
       expect(active, 'sync ' + p.join(',')).toBe(p.length > 0 && seq(p).includes(p.length - 1));
@@ -144,15 +155,15 @@ describe('spec 0036: fundo verde/vermelho sincronizado com a 5ª zona da sequên
     expect(rowHighlightClass(ok([1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe('row-seq-down');
   });
 
-  it('trechos com saltos e menos de 5 selos não acendem o fundo', () => {
-    expect(activeSequentialDirection(ok([1, 5]))).toBeNull();
-    expect(activeSequentialDirection(ok([1, 3, 5, 7]))).toBeNull();
-    expect(activeSequentialDirection(ok([8, 4]))).toBeNull();
-    expect(rowHighlightClass(ok([1, 5]))).toBe('');
+  it('spec 0037: trechos com saltos acendem o fundo quando a zona atual é o ponto em que cobrem 5 zonas', () => {
+    expect(activeSequentialDirection(ok([1, 5]))).toBe('up');
+    expect(activeSequentialDirection(ok([1, 3, 5, 7]))).toBeNull(); // cobriu 5 zonas em Z5; Z7 vem depois
+    expect(activeSequentialDirection(ok([8, 4]))).toBe('down');
+    expect(rowHighlightClass(ok([1, 5]))).toBe('row-seq-up');
   });
 });
 
-describe('spec 0036: filtro "Sobrecompra/Sobrevenda" preservado (regra da spec 0017)', () => {
+describe('spec 0036: filtro "Sobrecompra/Sobrevenda" preservado (regra da spec 0017; coerente com a aura pela spec 0037)', () => {
   it('continua listando pares com sequência de 5 zonas em qualquer ponto e não lista trechos com menos de 5 zonas', () => {
     const rows: MonitorRow[] = [
       ok([1, 2, 3, 4, 5], 'A'),
