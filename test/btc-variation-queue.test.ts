@@ -194,7 +194,9 @@ describe('fila da variação do BTCUSDT: barra de cima e renderer', () => {
   });
 
   it('estiliza a fila como 10 colunas no tema escuro, centralizada', () => {
-    expect(css).toMatch(/\.btc-queue\s*\{[^}]*margin-left:\s*auto[^}]*margin-right:\s*auto[^}]*grid-template-columns:\s*repeat\(10,/);
+    expect(css).toMatch(/\.btc-queue\s*\{[^}]*grid-template-columns:\s*repeat\(10,/);
+    // Spec 0025: a centralização passou para o grupo label + fila.
+    expect(css).toMatch(/\.btc-queue-group\s*\{[^}]*margin-left:\s*auto[^}]*margin-right:\s*auto/);
     expect(css).toMatch(/\.btc-queue-cell\.pos\s*\{[^}]*var\(--green\)/);
     expect(css).toMatch(/\.btc-queue-cell\.neg\s*\{[^}]*var\(--red\)/);
   });
@@ -302,5 +304,39 @@ describe('fila da variação do BTCUSDT: fundo verde e vermelho pela tendência 
     expect(body).toContain("cell.classList.toggle('btc-q-down', trend === 'down')");
     expect(body).toContain('melhora em relação à anterior');
     expect(body).toContain('piora em relação à anterior');
+  });
+});
+
+describe('label "BTCUSDT:" ao lado da fila (spec 0025)', () => {
+  const html = fs.readFileSync(path.join(root, 'static', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
+
+  it('mostra o label BTCUSDT: imediatamente à esquerda da fila, entre o tempo gráfico e o tempo do mercado', () => {
+    const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
+    const tf = toolbar.indexOf('id="timeframe"');
+    const group = toolbar.indexOf('class="btc-queue-group"');
+    const label = toolbar.indexOf('id="btc-queue-label"');
+    const queue = toolbar.indexOf('id="btc-variation-queue"');
+    const weather = toolbar.indexOf('id="market-weather"');
+    expect(group).toBeGreaterThan(tf);
+    expect(label).toBeGreaterThan(group);
+    expect(queue).toBeGreaterThan(label);
+    expect(weather).toBeGreaterThan(queue);
+    expect(toolbar.slice(label, queue)).toMatch(/^id="btc-queue-label"[^>]*>BTCUSDT:<\/span>\s*<div\s+$/);
+    expect(toolbar.match(/id="btc-queue-label"/g)).toHaveLength(1);
+  });
+
+  it('mantém o id e as 10 células da fila intactos dentro do grupo', () => {
+    const queue = html.indexOf('id="btc-variation-queue"');
+    const block = html.slice(queue, html.indexOf('</div>', queue));
+    expect(block.match(/class="btc-queue-cell"/g)).toHaveLength(10);
+    expect(html.match(/id="btc-variation-queue"/g)).toHaveLength(1);
+  });
+
+  it('estiliza o grupo centralizado, com label e fila alinhados verticalmente e sem quebra de linha', () => {
+    expect(css).toMatch(/\.btc-queue-group\s*\{[^}]*display:\s*flex[^}]*align-items:\s*center[^}]*white-space:\s*nowrap/);
+    expect(css).toMatch(/\.btc-queue-group\s*\{[^}]*margin-left:\s*auto[^}]*margin-right:\s*auto/);
+    expect(css).toMatch(/\.btc-queue-label\s*\{[^}]*color:\s*var\(--muted\)[^}]*white-space:\s*nowrap/);
+    expect(css).not.toMatch(/\.btc-queue\s*\{[^}]*margin-(left|right):\s*auto/);
   });
 });
