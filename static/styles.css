@@ -37,8 +37,8 @@ select:focus { outline: 1px solid var(--accent); }
 #marketcap-sort:disabled { cursor: default; }
 .weather { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: default; }
 .weather svg { display: block; }
-/* Fila da variação do BTCUSDT (spec 0023; spec 0027: 15 colunas; spec 0028: 12 colunas; spec 0031: 14 colunas de 46 px, para caber na barra sem quebrar "Tempo gráfico"): 1 linha x 14 colunas, próxima do tempo gráfico. */
-.btc-queue { display: grid; grid-template-columns: repeat(14, 46px); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--bg); }
+/* Fila da variação do BTCUSDT (spec 0023; spec 0027: 15 colunas; spec 0028: 12 colunas; spec 0031: 14 colunas de 46 px, para caber na barra sem quebrar "Tempo gráfico"; spec 0038: 15 colunas de 46 px): 1 linha x 15 colunas, próxima do tempo gráfico. */
+.btc-queue { display: grid; grid-template-columns: repeat(15, 46px); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; background: var(--bg); }
 .btc-queue-cell { display: flex; align-items: center; justify-content: center; height: 26px; padding: 0 2px; border-right: 1px solid var(--border); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .btc-queue-cell:last-child { border-right: 0; }
 .btc-queue-cell.pos { color: var(--green); }
