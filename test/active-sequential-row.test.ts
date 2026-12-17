@@ -17,10 +17,6 @@ function notOk(status: RowStatus, p: number[]): MonitorRow {
 describe('spec 0029: direção da sequência de 5 zonas ativa na zona atual', () => {
   it.each([
     [[1, 2, 3, 4, 5]],
-    [[2, 4, 6]],
-    [[3, 1, 2, 5, 6]],
-    [[1, 5]],
-    [[2, 3, 4, 5, 6, 7]],
     [[7, 6, 5, 4, 3, 4, 5, 6, 8]],
   ])('sequência subindo terminando na zona atual %j → up', (p) => {
     expect(activeSequentialDirection(ok(p))).toBe('up');
@@ -28,9 +24,6 @@ describe('spec 0029: direção da sequência de 5 zonas ativa na zona atual', ()
 
   it.each([
     [[6, 5, 4, 3, 2]],
-    [[8, 6, 4]],
-    [[2, 7, 5, 3]],
-    [[8, 4]],
     [[1, 2, 3, 4, 5, 4, 3, 2, 1]],
   ])('sequência descendo terminando na zona atual %j → down', (p) => {
     expect(activeSequentialDirection(ok(p))).toBe('down');
@@ -75,9 +68,15 @@ describe('spec 0029: direção da sequência de 5 zonas ativa na zona atual', ()
     expect(activeSequentialDirection(notOk(status, [6, 5, 4, 3, 2]))).toBeNull();
   });
 
-  it('inversão por salto que já cobre 5 zonas na direção oposta é uma nova sequência ativa', () => {
-    // Z5 → Z1 desce 4 zonas de uma vez: |1 − 5| = 4, então a zona atual completa uma sequência descendo.
-    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 1]))).toBe('down');
+  it('inversão por salto que cobre 5 zonas implícitas mas tem só 2 selos não ativa o destaque (spec 0036)', () => {
+    // Z5 → Z1 desce 4 zonas de uma vez, mas a nova sequência tem só 2 selos.
+    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 1]))).toBeNull();
+  });
+
+  it('spec 0036: trechos com menos de 5 selos ou além da 5ª zona não ativam o destaque', () => {
+    for (const p of [[2, 4, 6], [3, 1, 2, 5, 6], [1, 5], [2, 3, 4, 5, 6, 7], [8, 6, 4], [2, 7, 5, 3], [8, 4]]) {
+      expect(activeSequentialDirection(ok(p)), p.join(',')).toBeNull();
+    }
   });
 
   it('não altera o caminho recebido', () => {
