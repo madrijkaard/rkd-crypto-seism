@@ -57,13 +57,13 @@ describe('spec 0033: contorno branco de "Zonas Repetidas 5x" limitado a 5 repeti
     expect(zoneHighlights(p).repeated).toEqual(range(0, 10));
   });
 
-  it('filtro e fundo amarelo continuam ativos com a 6ª ou 7ª repetição na zona atual', () => {
+  it('filtro continua ativo com a 6ª ou 7ª repetição na zona atual, mas o fundo amarelo apaga (spec 0034)', () => {
     for (const reps of [6, 7, 10]) {
       const p = [8, ...alt(7, 6, reps * 2)];
       expect(hasRepeatedZones(p)).toBe(true);
       expect(filterRepeatedZones([ok(p, 'TRUMPUSDT')], true).map((r) => r.symbol)).toEqual(['TRUMPUSDT']);
-      expect(activeRepeatedZones(ok(p))).toBe(true);
-      expect(rowHighlightClass(ok(p))).toBe('row-rep-5x');
+      expect(activeRepeatedZones(ok(p))).toBe(false);
+      expect(rowHighlightClass(ok(p))).toBe('');
       expect(zoneHighlights(p).repeated).toEqual(range(1, 10));
     }
     // sai da alternância: volta ao fundo padrão
