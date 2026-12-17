@@ -7,30 +7,31 @@ import { hasRepeatedZones, hasSequentialZones } from '../app/shared/repeated-zon
 const root = path.resolve(__dirname, '..');
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
-describe('realce de Zonas Repetidas 4x no Detalhe', () => {
-  it('realça as 8 entradas do trecho alternado', () => {
-    expect(zoneHighlights([2, 3, 2, 3, 2, 3, 2, 3])).toEqual({ repeated: range(0, 7), sequential: [] });
+describe('realce de Zonas Repetidas 5x no Detalhe', () => {
+  it('realça as 10 entradas do trecho alternado (spec 0032)', () => {
+    expect(zoneHighlights([2, 3, 2, 3, 2, 3, 2, 3, 2, 3])).toEqual({ repeated: range(0, 9), sequential: [] });
   });
 
   it('realça só o trecho, mantendo as zonas de fora', () => {
-    const h = zoneHighlights([6, 5, 2, 3, 2, 3, 2, 3, 2, 3, 7]);
-    expect(h.repeated).toEqual(range(2, 9));
+    const h = zoneHighlights([6, 5, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 7]);
+    expect(h.repeated).toEqual(range(2, 11));
   });
 
-  it('realça todas as entradas quando a alternância passa de 8', () => {
-    expect(zoneHighlights([7, 8, 7, 8, 7, 8, 7, 8, 7, 8]).repeated).toEqual(range(0, 9));
+  it('realça todas as entradas quando a alternância passa de 10', () => {
+    expect(zoneHighlights([7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]).repeated).toEqual(range(0, 11));
   });
 
   it('realça vários trechos separados', () => {
-    const p = [1, 2, 1, 2, 1, 2, 1, 2, 6, 5, 6, 5, 6, 5, 6, 5];
-    expect(zoneHighlights(p).repeated).toEqual(range(0, 15));
-    expect(findRepeatedZoneRuns(p)).toEqual([[0, 7], [8, 15]]);
-    const q = [1, 2, 1, 2, 1, 2, 1, 2, 4, 8, 5, 6, 5, 6, 5, 6, 5, 6];
-    expect(zoneHighlights(q).repeated).toEqual([...range(0, 7), ...range(10, 17)]);
+    const p = [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5];
+    expect(zoneHighlights(p).repeated).toEqual(range(0, 19));
+    expect(findRepeatedZoneRuns(p)).toEqual([[0, 9], [10, 19]]);
+    const q = [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 4, 8, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6];
+    expect(zoneHighlights(q).repeated).toEqual([...range(0, 9), ...range(12, 21)]);
   });
 
-  it('não realça com só 3 repetições nem com zonas não vizinhas', () => {
+  it('não realça com só 3 ou 4 repetições nem com zonas não vizinhas', () => {
     expect(zoneHighlights([2, 3, 2, 3, 2, 3]).repeated).toEqual([]);
+    expect(zoneHighlights([2, 3, 2, 3, 2, 3, 2, 3]).repeated).toEqual([]);
     expect(zoneHighlights([2, 4, 2, 4, 2, 4, 2, 4]).repeated).toEqual([]);
   });
 });
@@ -78,12 +79,12 @@ describe('realce de 5 Zonas Sequenciais no Detalhe', () => {
 
 describe('os dois padrões, nenhum padrão e casos de borda', () => {
   it('marca a mesma zona nos dois padrões quando ela pertence a ambos', () => {
-    // 3,4,3,4,3,4,3,4 é repetidas; a subida Z3, Z4, Z6, Z8 (posições 6..9) é sequencial
-    const p = [3, 4, 3, 4, 3, 4, 3, 4, 6, 8];
+    // 3,4,3,4,3,4,3,4,3,4 é repetidas 5x; a subida Z3, Z4, Z6, Z8 (posições 8..11) é sequencial
+    const p = [3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 6, 8];
     const h = zoneHighlights(p);
-    expect(h.repeated).toEqual(range(0, 7));
-    expect(h.sequential).toEqual([6, 7, 8, 9]);
-    expect(h.repeated.filter((i) => h.sequential.includes(i))).toEqual([6, 7]);
+    expect(h.repeated).toEqual(range(0, 9));
+    expect(h.sequential).toEqual([8, 9, 10, 11]);
+    expect(h.repeated.filter((i) => h.sequential.includes(i))).toEqual([8, 9]);
   });
 
   it('devolve listas vazias quando não há nenhum padrão', () => {
@@ -95,8 +96,8 @@ describe('os dois padrões, nenhum padrão e casos de borda', () => {
   });
 
   it('junta repetições consecutivas e realça todas as posições exibidas correspondentes', () => {
-    const p = [2, 2, 3, 2, 3, 2, 3, 2, 3];
-    expect(zoneHighlights(p).repeated).toEqual(range(0, 8));
+    const p = [2, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3];
+    expect(zoneHighlights(p).repeated).toEqual(range(0, 10));
     const q = [1, 1, 3, 5];
     expect(zoneHighlights(q).sequential).toEqual([0, 1, 2, 3]);
   });

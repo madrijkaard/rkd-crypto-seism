@@ -111,9 +111,9 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
 
   describe('interseção com os outros filtros', () => {
     const mix: MonitorRow[] = [
-      row('ALLUSDT', [4, 3, 5], { path: [1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 5] }),
+      row('ALLUSDT', [4, 3, 5], { path: [1, 2, 3, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5] }),
       row('ADJSEQUSDT', [6, 7, 5], { path: [3, 4, 5, 6, 7] }),
-      row('REPUSDT', [5, 3, 2], { path: [2, 3, 2, 3, 2, 3, 2, 3] }),
+      row('REPUSDT', [5, 3, 2], { path: [2, 3, 2, 3, 2, 3, 2, 3, 2, 3] }),
       row('ADJONLYUSDT', [8, 6, 7], { path: [1, 2, 1] }),
       row('SEQUSDT', [1, 8, 2], { path: [4, 5, 6, 7, 8] }),
       { symbol: 'LOADUSDT', status: 'loading' },
@@ -128,7 +128,7 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
     it('"5 Zonas Sequenciais" + "Apenas Vizinhos"', () => {
       expect(syms(all(mix, '', false, true, true))).toEqual(['ALLUSDT', 'ADJSEQUSDT']);
     });
-    it('"Zonas Repetidas 4x" + "Apenas Vizinhos"', () => {
+    it('"Zonas Repetidas 5x" + "Apenas Vizinhos"', () => {
       expect(syms(all(mix, '', true, false, true))).toEqual(['ALLUSDT']);
     });
     it('os três checkboxes juntos', () => {
