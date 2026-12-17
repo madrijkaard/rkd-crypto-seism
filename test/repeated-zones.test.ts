@@ -169,9 +169,9 @@ describe('detecção de 5 zonas sequenciais (contando zonas implícitas)', () =>
 });
 
 describe('rótulo do checkbox de 5 zonas sequenciais', () => {
-  it('usa "5 Zonas Sequenciais", sem acento', () => {
+  it('usa "Sobrecompra/Sobrevenda" (spec 0035)', () => {
     const html = readFileSync('static/index.html', 'utf8');
-    expect(html).toContain('/> 5 Zonas Sequenciais</label>');
+    expect(html).toContain('/> Sobrecompra/Sobrevenda</label>');
     expect(html).not.toContain('4 Zonas Sequenciais');
     expect(html).not.toContain('Sequ\u00eanciais');
   });

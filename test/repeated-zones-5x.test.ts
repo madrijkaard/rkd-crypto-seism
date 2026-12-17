@@ -75,8 +75,8 @@ describe('spec 0032: textos e classes na tela', () => {
   const css = read('static', 'styles.css');
   const renderer = read('app', 'renderer', 'renderer.ts');
 
-  it('o checkbox exibe "Zonas Repetidas 5x" e o title explica 5 vezes', () => {
-    expect(html).toContain('<input id="repeated-zones-filter" type="checkbox" /> Zonas Repetidas 5x</label>');
+  it('o checkbox exibe "Lateralização" (spec 0035) e o title explica 5 vezes', () => {
+    expect(html).toContain('<input id="repeated-zones-filter" type="checkbox" /> Lateralização</label>');
     const label = html.match(/<label class="check" title="([^"]*)"><input id="repeated-zones-filter"/)?.[1] ?? '';
     expect(label).toContain('alterna 5 vezes');
     expect(label).toContain('Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3');
@@ -89,8 +89,8 @@ describe('spec 0032: textos e classes na tela', () => {
     }
   });
 
-  it('o selo com aura no balão de "Detalhe" mostra "Zonas Repetidas 5x"', () => {
-    expect(renderer).toContain("isRepeated ? 'Zonas Repetidas 5x' : ''");
+  it('o selo com aura no balão de "Detalhe" mostra "Lateralização" (spec 0035)', () => {
+    expect(renderer).toContain("isRepeated ? 'Lateralização' : ''");
   });
 
   it('o CSS usa a classe row-rep-5x com o mesmo amarelo', () => {
