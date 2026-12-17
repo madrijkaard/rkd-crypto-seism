@@ -17,8 +17,8 @@ describe('realce de Zonas Repetidas 5x no Detalhe', () => {
     expect(h.repeated).toEqual(range(2, 11));
   });
 
-  it('realça todas as entradas quando a alternância passa de 10', () => {
-    expect(zoneHighlights([7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]).repeated).toEqual(range(0, 11));
+  it('realça só as 5 primeiras repetições quando a alternância passa de 10 (spec 0033)', () => {
+    expect(zoneHighlights([7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]).repeated).toEqual(range(0, 9));
   });
 
   it('realça vários trechos separados', () => {

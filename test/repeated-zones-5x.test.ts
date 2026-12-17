@@ -38,7 +38,7 @@ describe('spec 0032: regra de "Zonas Repetidas 5x"', () => {
   ])('5 repetições ou mais %j ativam o filtro, a aura e o fundo amarelo na zona atual', (p) => {
     expect(hasRepeatedZones(p)).toBe(true);
     expect(filterRepeatedZones([ok(p, 'REPUSDT')], true).map((r) => r.symbol)).toEqual(['REPUSDT']);
-    expect(zoneHighlights(p).repeated).toEqual(p.map((_, i) => i));
+    expect(zoneHighlights(p).repeated).toEqual(p.map((_, i) => i).slice(0, 10)); // spec 0033: aura limitada a 5 repetições
     expect(activeRepeatedZones(ok(p))).toBe(true);
     expect(rowHighlightClass(ok(p))).toBe('row-rep-5x');
   });
