@@ -10,6 +10,7 @@ import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
+import { applySnapshotToBtcVariationQueue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -51,6 +52,8 @@ const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
 const weatherPct = $<HTMLSpanElement>('#market-weather-pct');
 let weatherLevelShown = -1;
 const tooltip = $<HTMLDivElement>('#tooltip');
+const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
+const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
 
 let snapshot: MonitorSnapshot | undefined;
 /** Coluna escolhida; undefined = ordem padrão por marketcap decrescente. */
@@ -66,6 +69,8 @@ let filterQuery = '';
 let repeatedZonesOnly = false;
 let sequentialZonesOnly = false;
 let adjacentZonesOnly = false;
+/** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
+let btcQueueState = createBtcVariationQueueState();
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -336,6 +341,42 @@ function renderWeather(rows: readonly MonitorRow[]): void {
   }
 }
 
+/**
+ * Fila da variação do BTCUSDT: chamada só quando um snapshot chega do processo principal.
+ * O módulo compartilhado decide se o snapshot é uma nova atualização concluída (fim de carga ou ciclo
+ * periódico) e ignora snapshots parciais da carga e repetições do mesmo estado.
+ * Redesenhos por filtro, busca, ordenação ou marketcap não passam por aqui.
+ */
+function updateBtcVariationQueue(snap: MonitorSnapshot): void {
+  const next = applySnapshotToBtcVariationQueue(btcQueueState, snap);
+  if (next === btcQueueState) return;
+  btcQueueState = next;
+  renderBtcVariationQueue();
+}
+
+/** Desenha as 10 posições: índice 0 = extremo esquerdo (mais antigo), índice 9 = extremo direito (mais recente). */
+function renderBtcVariationQueue(): void {
+  const queue = btcQueueState.queue;
+  const filled = queue.filter((v) => v !== null).length;
+  btcQueueCells.forEach((cell, i) => {
+    const v = queue[i] ?? null;
+    const text = v === null ? '' : fmtPct(v, 2, true);
+    if (cell.textContent !== text) cell.textContent = text;
+    cell.classList.toggle('pos', v !== null && v > 0);
+    cell.classList.toggle('neg', v !== null && v < 0);
+    const isLatest = i === BTC_VARIATION_QUEUE_SIZE - 1 && v !== null;
+    cell.classList.toggle('latest', isLatest);
+    const position = i + 1 + '/' + BTC_VARIATION_QUEUE_SIZE;
+    if (v === null) {
+      cell.title = 'Posição ' + position + ': vazia';
+    } else {
+      const age = BTC_VARIATION_QUEUE_SIZE - 1 - i;
+      const when = isLatest ? 'mais recente' : age === filled - 1 ? 'mais antigo' : age + ' atualizações atrás';
+      cell.title = 'Posição ' + position + ' (' + when + '): variação do BTCUSDT ' + text;
+    }
+  });
+}
+
 function render(): void {
   try {
     renderUnsafe();
@@ -487,6 +528,7 @@ tfSelect.addEventListener('change', () => {
 
 window.seism.onSnapshot((snap) => {
   snapshot = snap;
+  updateBtcVariationQueue(snap);
   render();
 });
 // Marketcap: pedido uma única vez; ao chegar, a tabela é redesenhada na ordem por marketcap.
@@ -500,6 +542,7 @@ void window.seism
 void window.seism.getSnapshot().then((snap) => {
   if (!snapshot) {
     snapshot = snap;
+    updateBtcVariationQueue(snap);
     render();
   }
 });
