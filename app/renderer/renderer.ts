@@ -153,7 +153,7 @@ function updateView(v: RowView, row: MonitorRow): void {
   setSignal(v.signal, marketSignal(row));
   // Spec 0029: fundo da linha verde (sequência subindo) ou vermelho (descendo) enquanto a zona atual integra
   // uma sequência de 5 zonas sequenciais; sem sequência ativa na zona atual, volta ao fundo padrão.
-  // Spec 0030: fundo amarelo enquanto a zona atual completa ou mantém "Zonas Repetidas 4x".
+  // Spec 0030: fundo amarelo enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
   // Recalculado a cada atualização e redesenho: sai da situação → fundo padrão; volta a entrar → amarelo de novo.
   const highlight = rowHighlightClass(row);
   v.tr.className = 'row-' + row.status + (highlight ? ' ' + highlight : '');
@@ -282,7 +282,7 @@ function renderTooltip(): void {
 
   const path = document.createElement('div');
   path.className = 'tt-path';
-  // Aura branca nas zonas que fazem parte de "Zonas Repetidas 4x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
+  // Aura branca nas zonas que fazem parte de "Zonas Repetidas 5x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
   const highlights = zoneHighlights(row.path);
   const repeated = new Set(highlights.repeated);
   const sequential = new Set(highlights.sequential);
@@ -292,7 +292,7 @@ function renderTooltip(): void {
     const isSequential = sequential.has(i);
     if (isRepeated || isSequential) {
       badge.classList.add('zone-aura');
-      const patterns = [isRepeated ? 'Zonas Repetidas 4x' : '', isSequential ? '5 Zonas Sequenciais' : ''].filter(Boolean);
+      const patterns = [isRepeated ? 'Zonas Repetidas 5x' : '', isSequential ? '5 Zonas Sequenciais' : ''].filter(Boolean);
       badge.title = patterns.join(' · ');
       badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');
     }
@@ -489,7 +489,7 @@ function renderUnsafe(): void {
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
-  // Combina com o checkbox "Zonas Repetidas 4x" com lógica E.
+  // Combina com o checkbox "Zonas Repetidas 5x" com lógica E.
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   const sequentialFiltered = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
@@ -559,7 +559,7 @@ symbolFilter.addEventListener('input', () => {
   render();
 });
 
-// Filtro "Zonas Repetidas 4x": aplica ao marcar ou desmarcar.
+// Filtro "Zonas Repetidas 5x": aplica ao marcar ou desmarcar.
 repeatedZonesFilter.addEventListener('change', () => {
   repeatedZonesOnly = repeatedZonesFilter.checked;
   render();

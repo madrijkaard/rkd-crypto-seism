@@ -1,7 +1,7 @@
 import type { MonitorRow } from './monitor-types';
 
-/** Quantas vezes o par de zonas vizinhas precisa se repetir no filtro "Zonas Repetidas 4x". */
-export const REPEATED_ZONE_PAIRS = 4;
+/** Quantas vezes o par de zonas vizinhas precisa se repetir no filtro "Zonas Repetidas 5x". */
+export const REPEATED_ZONE_PAIRS = 5;
 
 /** Cópia do histórico sem entradas consecutivas iguais (Z2, Z2, Z3 vira Z2, Z3). */
 export function collapseConsecutive(path: readonly number[] | undefined | null): number[] {
@@ -14,7 +14,7 @@ export function collapseConsecutive(path: readonly number[] | undefined | null):
 
 /**
  * true quando o histórico contém, em qualquer ponto, 2 zonas vizinhas (|A − B| = 1)
- * alternando A, B, A, B… por `repetitions` vezes (padrão 4 = 8 entradas seguidas).
+ * alternando A, B, A, B… por `repetitions` vezes (padrão 5 = 10 entradas seguidas).
  */
 export function hasRepeatedZones(path: readonly number[] | undefined | null, repetitions = REPEATED_ZONE_PAIRS): boolean {
   if (repetitions < 1) return false;
@@ -41,7 +41,7 @@ export function matchesRepeatedZones(row: MonitorRow): boolean {
   return row.status === 'ok' && hasRepeatedZones(row.path);
 }
 
-/** Com enabled = false devolve cópia de todas as linhas; com true, só as que têm zonas repetidas 4x. Preserva a ordem. */
+/** Com enabled = false devolve cópia de todas as linhas; com true, só as que têm zonas repetidas 5x. Preserva a ordem. */
 export function filterRepeatedZones(rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] {
   return enabled ? rows.filter(matchesRepeatedZones) : [...rows];
 }

@@ -3,10 +3,10 @@ import { collapseConsecutive, REPEATED_ZONE_PAIRS, SEQUENTIAL_ZONES } from './re
 
 /**
  * Posições (índices no próprio path) das zonas exibidas no balão da coluna "Detalhe" que fazem parte de
- * algum padrão dos filtros "Zonas Repetidas 4x" e "5 Zonas Sequenciais".
+ * algum padrão dos filtros "Zonas Repetidas 5x" e "5 Zonas Sequenciais".
  */
 export interface ZoneHighlights {
-  /** Posições que pertencem a algum trecho de "Zonas Repetidas 4x", em ordem crescente. */
+  /** Posições que pertencem a algum trecho de "Zonas Repetidas 5x", em ordem crescente. */
   repeated: number[];
   /** Posições que pertencem a algum trecho de "5 Zonas Sequenciais", em ordem crescente. */
   sequential: number[];
@@ -114,11 +114,11 @@ export function activeSequentialDirection(
 }
 
 /**
- * Spec 0030: true quando a zona atual completa ou mantém uma situação de "Zonas Repetidas 4x", ou seja, algum
+ * Spec 0030: true quando a zona atual completa ou mantém uma situação de "Zonas Repetidas 5x", ou seja, algum
  * trecho válido devolvido por findRepeatedZoneRuns (janelas de repetitions × 2 entradas alternando duas zonas
  * vizinhas A/B com |A − B| = 1, após juntar repetições consecutivas) termina na última posição do caminho juntado.
  * Se a zona atual saiu da alternância (ex.: foi para uma terceira zona), o trecho termina antes do fim e a
- * resposta é false, mesmo que "Zonas Repetidas 4x" tenha acontecido antes no caminho.
+ * resposta é false, mesmo que "Zonas Repetidas 5x" tenha acontecido antes no caminho.
  */
 export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE_PAIRS): boolean {
   if (row.status !== 'ok' || repetitions < 1) return false;
@@ -128,15 +128,15 @@ export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE
 }
 
 /** Classe de destaque do fundo da linha da tabela; '' significa fundo padrão. */
-export type RowHighlightClass = 'row-rep-4x' | 'row-seq-up' | 'row-seq-down' | '';
+export type RowHighlightClass = 'row-rep-5x' | 'row-seq-up' | 'row-seq-down' | '';
 
 /**
- * Specs 0029 e 0030: classe de destaque da linha. Ordem fixa: "Zonas Repetidas 4x" ativa (amarelo) primeiro,
+ * Specs 0029 e 0030: classe de destaque da linha. Ordem fixa: "Zonas Repetidas 5x" ativa (amarelo) primeiro,
  * depois a direção da sequência de 5 zonas ativa (verde/vermelho), senão nenhuma. Na zona final os dois padrões
  * não acontecem juntos, mas a ordem garante um resultado determinístico.
  */
 export function rowHighlightClass(row: MonitorRow): RowHighlightClass {
-  if (activeRepeatedZones(row)) return 'row-rep-4x';
+  if (activeRepeatedZones(row)) return 'row-rep-5x';
   const dir = activeSequentialDirection(row);
   if (dir === 'up') return 'row-seq-up';
   if (dir === 'down') return 'row-seq-down';
