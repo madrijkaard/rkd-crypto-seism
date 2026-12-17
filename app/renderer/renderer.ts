@@ -5,7 +5,7 @@ import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
-import { zoneHighlights } from '../shared/zone-highlights.js';
+import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
@@ -151,7 +151,12 @@ function setZoneList(td: HTMLTableCellElement, zones: readonly number[] | undefi
 function updateView(v: RowView, row: MonitorRow): void {
   // Coluna "Sinal" (entre "Acumulação" e "Detalhe"): sem sinal quando a linha não está ok.
   setSignal(v.signal, marketSignal(row));
-  v.tr.className = 'row-' + row.status;
+  // Spec 0029: fundo da linha verde (sequência subindo) ou vermelho (descendo) enquanto a zona atual integra
+  // uma sequência de 5 zonas sequenciais; sem sequência ativa na zona atual, volta ao fundo padrão.
+  // Spec 0030: fundo amarelo enquanto a zona atual completa ou mantém "Zonas Repetidas 4x".
+  // Recalculado a cada atualização e redesenho: sai da situação → fundo padrão; volta a entrar → amarelo de novo.
+  const highlight = rowHighlightClass(row);
+  v.tr.className = 'row-' + row.status + (highlight ? ' ' + highlight : '');
   v.tr.title = row.status === 'unavailable' || row.status === 'error' ? row.message ?? '' : '';
   if (row.status !== 'ok') {
     const label = row.status === 'unavailable' ? 'indisponível' : row.status === 'error' ? 'erro' : '…';

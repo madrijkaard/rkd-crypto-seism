@@ -1,3 +1,4 @@
+import type { MonitorRow } from './monitor-types.js';
 import { collapseConsecutive, REPEATED_ZONE_PAIRS, SEQUENTIAL_ZONES } from './repeated-zones.js';
 
 /**
@@ -85,4 +86,59 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
     repeated: collect(findRepeatedZoneRuns(path)),
     sequential: collect(findSequentialZoneRuns(path)),
   };
+}
+
+/** Direção da sequência de 5 zonas que a zona atual ainda integra: subindo, descendo ou nenhuma. */
+export type SequentialDirection = 'up' | 'down' | null;
+
+/**
+ * Spec 0029: direção do trecho de "5 Zonas Sequenciais" que termina na zona atual, ou null se a zona atual não
+ * fecha (nem continua) uma sequência de 5 zonas. Usa as mesmas regras da spec 0017: repetições consecutivas
+ * juntadas por collapseConsecutive, trechos estritamente monotônicos com saltos de qualquer tamanho e zonas
+ * implícitas, válidos quando |última − primeira| ≥ zones − 1 (= 4 com zones = 5).
+ * O último trecho monotônico máximo (o que contém a zona atual) só é devolvido por findSequentialZoneRuns quando
+ * é válido; se ele termina antes do fim, ou se a zona atual inverteu a direção, a resposta é null.
+ */
+export function activeSequentialDirection(
+  row: MonitorRow,
+  zones = SEQUENTIAL_ZONES,
+): SequentialDirection {
+  if (row.status !== 'ok') return null;
+  const seq = collapseConsecutive(row.path);
+  if (seq.length < 2) return null;
+  const runs = findSequentialZoneRuns(row.path, zones);
+  const last = runs[runs.length - 1];
+  if (!last || last[1] !== seq.length - 1) return null;
+  const [start, end] = last;
+  return seq[end] > seq[start] ? 'up' : 'down';
+}
+
+/**
+ * Spec 0030: true quando a zona atual completa ou mantém uma situação de "Zonas Repetidas 4x", ou seja, algum
+ * trecho válido devolvido por findRepeatedZoneRuns (janelas de repetitions × 2 entradas alternando duas zonas
+ * vizinhas A/B com |A − B| = 1, após juntar repetições consecutivas) termina na última posição do caminho juntado.
+ * Se a zona atual saiu da alternância (ex.: foi para uma terceira zona), o trecho termina antes do fim e a
+ * resposta é false, mesmo que "Zonas Repetidas 4x" tenha acontecido antes no caminho.
+ */
+export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE_PAIRS): boolean {
+  if (row.status !== 'ok' || repetitions < 1) return false;
+  const seq = collapseConsecutive(row.path);
+  if (seq.length < repetitions * 2) return false;
+  return findRepeatedZoneRuns(row.path, repetitions).some(([, end]) => end === seq.length - 1);
+}
+
+/** Classe de destaque do fundo da linha da tabela; '' significa fundo padrão. */
+export type RowHighlightClass = 'row-rep-4x' | 'row-seq-up' | 'row-seq-down' | '';
+
+/**
+ * Specs 0029 e 0030: classe de destaque da linha. Ordem fixa: "Zonas Repetidas 4x" ativa (amarelo) primeiro,
+ * depois a direção da sequência de 5 zonas ativa (verde/vermelho), senão nenhuma. Na zona final os dois padrões
+ * não acontecem juntos, mas a ordem garante um resultado determinístico.
+ */
+export function rowHighlightClass(row: MonitorRow): RowHighlightClass {
+  if (activeRepeatedZones(row)) return 'row-rep-4x';
+  const dir = activeSequentialDirection(row);
+  if (dir === 'up') return 'row-seq-up';
+  if (dir === 'down') return 'row-seq-down';
+  return '';
 }
