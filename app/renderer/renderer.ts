@@ -10,7 +10,7 @@ import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
-import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
+import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -357,26 +357,29 @@ function updateBtcVariationQueue(snap: MonitorSnapshot): void {
 /** Desenha as 10 posições: índice 0 = extremo esquerdo (mais antigo), índice 9 = extremo direito (mais recente). */
 function renderBtcVariationQueue(): void {
   const queue = btcQueueState.queue;
-  const filled = queue.filter((v) => v !== null).length;
+  const filled = queue.filter((slot) => slot !== null).length;
   btcQueueCells.forEach((cell, i) => {
-    const v = queue[i] ?? null;
+    const slot = queue[i] ?? null;
+    const v = btcVariationSlotValue(slot);
     const text = v === null ? '' : fmtPct(v, 2, true);
     if (cell.textContent !== text) cell.textContent = text;
     cell.classList.toggle('pos', v !== null && v > 0);
     cell.classList.toggle('neg', v !== null && v < 0);
     const isLatest = i === BTC_VARIATION_QUEUE_SIZE - 1 && v !== null;
     cell.classList.toggle('latest', isLatest);
-    // Spec 0024: fundo verde se melhorou e vermelho se piorou em relação à célula imediatamente à esquerda.
+    // Specs 0024 e 0026: fundo verde se melhorou e vermelho se piorou em relação à última atualização
+    // coletada antes deste item. A tendência fica gravada no item e o acompanha até o índice 0.
     const trend = btcVariationCellTrend(queue, i);
     cell.classList.toggle('btc-q-up', trend === 'up');
     cell.classList.toggle('btc-q-down', trend === 'down');
     const position = i + 1 + '/' + BTC_VARIATION_QUEUE_SIZE;
-    if (v === null) {
+    if (v === null || slot === null) {
       cell.title = 'Posição ' + position + ': vazia';
     } else {
       const age = BTC_VARIATION_QUEUE_SIZE - 1 - i;
       const when = isLatest ? 'mais recente' : age === filled - 1 ? 'mais antigo' : age + ' atualizações atrás';
-      const prev = i > 0 ? queue[i - 1] ?? null : null;
+      // Valor anterior gravado no próprio item, disponível mesmo quando ele chega à primeira coluna.
+      const prev = slot.previousValue;
       let tendency = '';
       if (prev !== null) {
         const prevText = fmtPct(prev, 2, true);
