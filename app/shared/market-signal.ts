@@ -1,4 +1,5 @@
 import type { MonitorRow } from './monitor-types';
+import { hasAdjacentTopZones } from './zone-activity.js';
 
 /** Sinal da coluna "Sinal": 'bear' = Urso (venda); 'bull' = Touro (compra). */
 export type MarketSignal = 'bear' | 'bull';
@@ -11,6 +12,8 @@ const validZone = (z: unknown): z is number => typeof z === 'number' && Number.i
 
 /**
  * Sinal da linha, pelos mesmos dados das colunas "Zona", "3 Mais Ativas" e "2 Menos Ativas".
+ * Pré-requisito (spec 0039): as 3 mais ativas precisam ser vizinhas imediatas (bloco contíguo de 3 zonas, em qualquer ordem);
+ * se não forem, a linha fica sem sinal.
  * Urso (venda): zona atual menor que todas as 3 mais ativas e presente nas 2 menos ativas.
  * Touro (compra): zona atual maior que todas as 3 mais ativas e presente nas 2 menos ativas.
  * Demais casos (zona no meio ou igual a uma das 3, fora das 2 menos ativas, linha não ok, dados ausentes ou incompletos): undefined.
@@ -23,6 +26,7 @@ export function marketSignal(row: MonitorRow): MarketSignal | undefined {
   if (!validZone(zone)) return undefined;
   if (!top || top.length !== TOP_ZONES || !top.every(validZone)) return undefined;
   if (!bottom || bottom.length !== BOTTOM_ZONES || !bottom.every(validZone)) return undefined;
+  if (!hasAdjacentTopZones(top)) return undefined;
   if (!bottom.includes(zone)) return undefined;
   if (zone < Math.min(...top)) return 'bear';
   if (zone > Math.max(...top)) return 'bull';
