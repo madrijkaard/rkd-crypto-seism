@@ -40,7 +40,13 @@
       <span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></span>
     </div>
   </header>
-  <div class="status"><span id="status-label"></span></div>
+  <!-- Spec 0040: percentuais de Suporte e Resistência na extrema direita da linha de status (Suporte antes de Resistência). -->
+  <div class="status"><span id="status-label"></span>
+    <div id="status-levels" class="status-levels">
+      <span id="market-support" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-support-icon" class="signal-share-icon"></span><span id="market-support-pct" class="signal-share-pct">—</span></span>
+      <span id="market-resistance" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-resistance-icon" class="signal-share-icon"></span><span id="market-resistance-pct" class="signal-share-pct">—</span></span>
+    </div>
+  </div>
   <div class="filter"><input id="symbol-filter" type="search" placeholder="Filtrar paridade…" aria-label="Filtrar paridade" autocomplete="off" spellcheck="false" />
     <button id="marketcap-sort" type="button" class="sort-btn" aria-pressed="false" disabled title="Ordena da maior para a menor capitalização de mercado">Ordem por marketcap</button>
     <label class="check" title="Mostra só as paridades cujo caminho de zonas alterna 5 vezes entre 2 zonas vizinhas (10 entradas alternadas, ex.: Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3)"><input id="repeated-zones-filter" type="checkbox" /> Lateralização</label>

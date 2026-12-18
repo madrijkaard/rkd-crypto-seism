@@ -10,6 +10,12 @@ import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
+import {
+  resistanceShareTooltip,
+  supportResistanceShare,
+  supportShareTooltip,
+  SUPPORT_RESISTANCE_ICONS,
+} from '../shared/support-resistance-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -61,6 +67,15 @@ const bearIcon = $<HTMLSpanElement>('#market-bear-icon');
 const bearPct = $<HTMLSpanElement>('#market-bear-pct');
 bullIcon.innerHTML = SIGNAL_ICONS.bull;
 bearIcon.innerHTML = SIGNAL_ICONS.bear;
+// Spec 0040: percentuais de Suporte e Resistência na extrema direita da linha de status.
+const supportBox = $<HTMLSpanElement>('#market-support');
+const supportIcon = $<HTMLSpanElement>('#market-support-icon');
+const supportPctEl = $<HTMLSpanElement>('#market-support-pct');
+const resistanceBox = $<HTMLSpanElement>('#market-resistance');
+const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
+const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
+supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
+resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -363,6 +378,20 @@ function renderSignalShare(rows: readonly MonitorRow[]): void {
   setTip(bearBox, bearShareTooltip(share));
 }
 
+/**
+ * Spec 0040: percentuais de Suporte e Resistência, calculados sobre todas as linhas do snapshot,
+ * sem considerar os filtros da tabela, como os percentuais de Touro e Urso.
+ */
+function renderSupportResistance(rows: readonly MonitorRow[]): void {
+  const share = supportResistanceShare(rows);
+  setShareText(supportPctEl, formatSignalSharePct(share.supportPct));
+  setShareText(resistancePctEl, formatSignalSharePct(share.resistancePct));
+  supportBox.classList.toggle('neutral', share.total === 0);
+  resistanceBox.classList.toggle('neutral', share.total === 0);
+  setTip(supportBox, supportShareTooltip(share));
+  setTip(resistanceBox, resistanceShareTooltip(share));
+}
+
 /** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
 function renderWeather(rows: readonly MonitorRow[]): void {
   const w = marketWeather(rows);
@@ -485,6 +514,8 @@ function renderUnsafe(): void {
   // Tempo do mercado (todas as paridades, independente dos filtros).
   renderWeather(snap.rows);
   renderSignalShare(snap.rows);
+  // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
+  renderSupportResistance(snap.rows);
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);

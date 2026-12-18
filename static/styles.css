@@ -23,7 +23,13 @@ select:focus { outline: 1px solid var(--accent); }
 .fill { height: 100%; width: 0; background: var(--accent); transition: width .15s linear; }
 .bar.complete .fill { background: var(--green); }
 .progress .label { color: var(--muted); min-width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
-.status { padding: 6px 16px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); }
+/* Linha de status (spec 0040): texto à esquerda e indicadores de Suporte e Resistência na extrema direita.
+   Padding vertical de 10px e altura mínima dão respiro aos ícones de 22 px (24 px com a caixa do ícone),
+   centralizados na vertical com o texto, sem imprensar a linha. */
+.status { display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 10px 16px; color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--border); }
+.status > #status-label { min-width: 0; }
+.status-levels { margin-left: auto; display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.status-levels .signal-share-pct { font-size: 13px; }
 .filter { display: flex; align-items: center; gap: 14px; padding: 6px 16px 8px; border-bottom: 1px solid var(--border); }
 .filter .check { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap; }
 .filter .check:hover { color: var(--text); }
