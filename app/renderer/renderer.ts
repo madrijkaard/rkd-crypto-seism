@@ -316,8 +316,9 @@ function renderTooltip(): void {
   const path = document.createElement('div');
   path.className = 'tt-path';
   // Aura nas zonas que fazem parte de "Zonas Repetidas 5x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
-  // Spec 0045: contorno verde na sobrecompra (subida) e vermelho na sobrevenda (descida); branco na Lateralização
-  // e na zona pivô que pertence ao mesmo tempo a uma subida e a uma descida.
+  // Spec 0045; spec 0046: contorno azul na sobrecompra (subida) e laranja na sobrevenda (descida); branco na Lateralização
+  // e na interseção (zona pivô) que pertence ao mesmo tempo a uma sobrecompra e a uma sobrevenda, ex.: Z5 em
+  // Z1, Z2, Z3, Z4, Z5, Z4, Z3, Z2, Z1.
   const highlights = zoneHighlights(row.path);
   const repeated = new Set(highlights.repeated);
   const sequential = new Set(highlights.sequential);
