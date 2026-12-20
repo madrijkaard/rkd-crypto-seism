@@ -315,16 +315,24 @@ function renderTooltip(): void {
 
   const path = document.createElement('div');
   path.className = 'tt-path';
-  // Aura branca nas zonas que fazem parte de "Zonas Repetidas 5x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
+  // Aura nas zonas que fazem parte de "Zonas Repetidas 5x" e/ou "5 Zonas Sequenciais" (sempre, sem depender dos checkboxes).
+  // Spec 0045: contorno verde na sobrecompra (subida) e vermelho na sobrevenda (descida); branco na Lateralização
+  // e na zona pivô que pertence ao mesmo tempo a uma subida e a uma descida.
   const highlights = zoneHighlights(row.path);
   const repeated = new Set(highlights.repeated);
   const sequential = new Set(highlights.sequential);
+  const sequentialUp = new Set(highlights.sequentialUp);
+  const sequentialDown = new Set(highlights.sequentialDown);
   row.path.forEach((z, i) => {
     const badge = zoneBadge(z);
     const isRepeated = repeated.has(i);
     const isSequential = sequential.has(i);
     if (isRepeated || isSequential) {
       badge.classList.add('zone-aura');
+      const up = sequentialUp.has(i);
+      const down = sequentialDown.has(i);
+      if (up && !down) badge.classList.add('zone-aura-up');
+      else if (down && !up) badge.classList.add('zone-aura-down');
       const patterns = [isRepeated ? 'Lateralização' : '', isSequential ? 'Sobrecompra/Sobrevenda' : ''].filter(Boolean);
       badge.title = patterns.join(' · ');
       badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');

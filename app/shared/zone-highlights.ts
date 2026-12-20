@@ -10,6 +10,10 @@ export interface ZoneHighlights {
   repeated: number[];
   /** Posições que pertencem a algum trecho de "5 Zonas Sequenciais", em ordem crescente. */
   sequential: number[];
+  /** Spec 0045: posições realçadas de sequências de sobrecompra (subindo: zona cresce, preço sobe), em ordem crescente. */
+  sequentialUp: number[];
+  /** Spec 0045: posições realçadas de sequências de sobrevenda (descendo: zona diminui, preço desce), em ordem crescente. */
+  sequentialDown: number[];
 }
 
 /** Junta repetições consecutivas como collapseConsecutive, guardando para cada entrada juntada as posições originais. */
@@ -86,9 +90,16 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
     for (const [s, e] of runs) for (let j = s; j <= e; j++) for (const p of positions[j] ?? []) set.add(p);
     return [...set].sort((a, b) => a - b);
   };
+  // Spec 0045: separa os trechos sequenciais realçados pela direção, sem mudar quais posições são realçadas.
+  const seq = collapseConsecutive(path);
+  const seqRuns = limitSequentialRuns(findSequentialZoneRuns(path), seq);
+  const upRuns = seqRuns.filter(([s, k]) => seq[k] > seq[s]);
+  const downRuns = seqRuns.filter(([s, k]) => seq[k] < seq[s]);
   return {
     repeated: collect(limitRepeatedRuns(findRepeatedZoneRuns(path), REPEATED_ZONE_PAIRS)),
-    sequential: collect(limitSequentialRuns(findSequentialZoneRuns(path), collapseConsecutive(path))),
+    sequential: collect(seqRuns),
+    sequentialUp: collect(upRuns),
+    sequentialDown: collect(downRuns),
   };
 }
 
