@@ -83,8 +83,8 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
     expect(renderer).toContain('resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;');
   });
 
-  it('renderer mantém a montagem do texto de status', () => {
-    expect(renderer).toContain("const parts = [ok + ' ok', unav + ' indisponíveis'];");
+  it('renderer mantém a montagem do texto de status (simplificado pela spec 0042)', () => {
+    expect(renderer).toContain("parts.push('atualização a cada ' + snap.pollIntervalSeconds + ' s');");
     expect(renderer).toContain("statusLabel.textContent = parts.join(' · ');");
   });
 });
