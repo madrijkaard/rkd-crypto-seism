@@ -171,7 +171,10 @@ describe('detecção de 5 zonas sequenciais (contando zonas implícitas)', () =>
 describe('rótulo do checkbox de 5 zonas sequenciais', () => {
   it('usa "Sobrecompra/Sobrevenda" (spec 0035)', () => {
     const html = readFileSync('static/index.html', 'utf8');
-    expect(html).toContain('/> Sobrecompra/Sobrevenda</label>');
+    // Spec 0044: o check-box "Sobrecompra/Sobrevenda" saiu e virou os ícones de Sobrecomprado e Sobrevendido.
+    expect(html).not.toContain('sequential-zones-filter');
+    expect(html).toContain('id="market-overbought"');
+    expect(html).toContain('id="market-oversold"');
     expect(html).not.toContain('4 Zonas Sequenciais');
     expect(html).not.toContain('Sequ\u00eanciais');
   });
