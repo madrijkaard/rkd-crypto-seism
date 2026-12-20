@@ -80,6 +80,8 @@ select:focus { outline: 1px solid var(--accent); }
 .overbought-toggle.active, .overbought-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: var(--green); }
 .oversold-toggle.active, .oversold-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: var(--red); }
 .direction-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+/* Spec 0047: termo "2x" ao lado da imagem dos botões de Sobrecompra e Sobrevenda, no tamanho dos percentuais da linha de status. */
+.direction-toggle .direction-2x { font-size: 13px; font-weight: 600; color: var(--text); }
 #market-weather-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
 .weather.neutral #market-weather-icon { color: var(--muted); }
 tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; font-style: italic; }

@@ -4,7 +4,9 @@ import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
-import { filterRepeatedZones, filterSequentialDirection } from '../shared/repeated-zones.js';
+import { filterRepeatedZones } from '../shared/repeated-zones.js';
+// Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
+import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
@@ -571,7 +573,7 @@ function renderUnsafe(): void {
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
-  const sequentialFiltered = filterSequentialDirection(repeatedFiltered, overboughtOnly, oversoldOnly);
+  const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);
   // Interseção com "Apenas Vizinhos" (3 mais ativas vizinhas imediatas; lógica E).
   const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);
   const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || adjacentZonesOnly;
