@@ -9,6 +9,8 @@ import { filterRepeatedZones } from '../shared/repeated-zones.js';
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
+// Spec 0048: ícone de mola da "Zona de Acumulação".
+import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
 import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
@@ -58,7 +60,6 @@ const progressLabel = $<HTMLSpanElement>('#progress-label');
 const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
-const adjacentZonesFilter = $<HTMLInputElement>('#adjacent-zones-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
 const weatherBox = $<HTMLSpanElement>('#market-weather');
 const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
@@ -92,6 +93,9 @@ const overboughtBtn = $<HTMLButtonElement>('#market-overbought');
 const oversoldBtn = $<HTMLButtonElement>('#market-oversold');
 $<HTMLSpanElement>('#market-overbought-icon').innerHTML = OVERBOUGHT_ICON;
 $<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;
+// Spec 0048: botão de mola "Zona de Acumulação", à esquerda da previsão do tempo; substitui o check-box.
+const accumulationBtn = $<HTMLButtonElement>('#market-accumulation');
+$<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -111,6 +115,7 @@ let repeatedZonesOnly = false;
 // Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
 let overboughtOnly = false;
 let oversoldOnly = false;
+// Spec 0048: filtro "Zona de Acumulação", agora no botão de mola, no lugar do check-box.
 let adjacentZonesOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
@@ -565,6 +570,7 @@ function renderUnsafe(): void {
   renderLateral(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
+  syncAccumulationButton();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
@@ -678,9 +684,16 @@ oversoldBtn.addEventListener('click', () => {
   render();
 });
 
-// Filtro "Apenas Vizinhos": aplica ao marcar ou desmarcar.
-adjacentZonesFilter.addEventListener('change', () => {
-  adjacentZonesOnly = adjacentZonesFilter.checked;
+/** Spec 0048: deixa aria-pressed e a classe active do botão de mola coerentes com o filtro "Zona de Acumulação". */
+function syncAccumulationButton(): void {
+  accumulationBtn.setAttribute('aria-pressed', String(adjacentZonesOnly));
+  accumulationBtn.classList.toggle('active', adjacentZonesOnly);
+}
+
+// Spec 0048: botão de mola "Zona de Acumulação": cada clique liga ou desliga o filtro, com a mesma regra do check-box.
+accumulationBtn.addEventListener('click', () => {
+  adjacentZonesOnly = !adjacentZonesOnly;
+  syncAccumulationButton();
   render();
 });
 
