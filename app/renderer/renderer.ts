@@ -29,6 +29,8 @@ declare global {
 
 interface RowView {
   tr: HTMLTableRowElement;
+  /** Spec 0042: célula da coluna "#" com a posição da linha na lista exibida. */
+  index: HTMLTableCellElement;
   symbol: HTMLTableCellElement;
   change: HTMLTableCellElement;
   btc: HTMLTableCellElement;
@@ -101,7 +103,7 @@ const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 10;
+  td.colSpan = 11;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -126,9 +128,11 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  const cells = Array.from({ length: 10 }, () => document.createElement('td'));
+  // Spec 0042: 11 células; a primeira é a numeração "#", à esquerda de "Par".
+  const cells = Array.from({ length: 11 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [sym, change, btc, zone, most, least, extreme, since, signal, eye] = cells;
+  const [idx, sym, change, btc, zone, most, least, extreme, since, signal, eye] = cells;
+  idx.className = 'col-index num';
   sym.className = 'col-symbol';
   sym.textContent = symbol;
   change.className = 'num';
@@ -140,7 +144,7 @@ function createView(symbol: string): RowView {
   since.className = 'num';
   signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, symbol: sym, change, btc, zone, most, least, extreme, since, signal, eye };
+  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, since, signal, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -492,12 +496,11 @@ function renderUnsafe(): void {
   progressFill.style.width = pct.toFixed(1) + '%';
   progressBar.classList.toggle('complete', !snap.loading);
   progressLabel.textContent = snap.loading ? 'Carregando ' + done + '/' + total : done + '/' + total + ' carregadas';
-  const ok = snap.rows.filter((r) => r.status === 'ok').length;
-  const unav = snap.rows.filter((r) => r.status === 'unavailable').length;
+  // Spec 0042: sem as contagens "N ok", "N indisponíveis" e "N candles"; a numeração "#" da tabela mostra quantas criptos estão listadas.
   const err = snap.rows.filter((r) => r.status === 'error').length;
-  const parts = [ok + ' ok', unav + ' indisponíveis'];
+  const parts: string[] = [];
   if (err) parts.push(err + ' com erro');
-  parts.push(snap.candleCount + ' candles · atualização a cada ' + snap.pollIntervalSeconds + ' s');
+  parts.push('atualização a cada ' + snap.pollIntervalSeconds + ' s');
   if (snap.lastCycleAt) parts.push('último ciclo ' + new Date(snap.lastCycleAt).toLocaleTimeString());
   if (snap.pausedUntil) parts.push('⏸ pausa por limite da exchange até ' + new Date(snap.pausedUntil).toLocaleTimeString());
   statusLabel.textContent = parts.join(' · ');
@@ -536,6 +539,15 @@ function renderUnsafe(): void {
     // Substitui o conteúdo para remover as linhas ocultadas pelo filtro.
     tbody.replaceChildren(frag);
     currentOrder = order;
+  }
+  // Spec 0042: numeração 1..N das linhas exibidas, refeita a cada desenho (ordenação, filtros, atualização).
+  // O número da última linha é a quantidade de criptos listadas. A linha "Nenhuma paridade encontrada" não é numerada.
+  if (!noResults) {
+    visible.forEach((row, i) => {
+      const cell = views.get(row.symbol)!.index;
+      const text = String(i + 1);
+      if (cell.textContent !== text) cell.textContent = text;
+    });
   }
   if (hoveredSymbol && !order.includes(hoveredSymbol)) {
     hoveredSymbol = undefined;
