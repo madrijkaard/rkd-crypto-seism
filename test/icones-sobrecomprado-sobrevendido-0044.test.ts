@@ -115,7 +115,7 @@ describe('spec 0044: botões na linha de status', () => {
   it('são botões com aria-pressed="false", entre a Lateralização e a previsão do tempo', () => {
     expect(status).toContain('<button type="button" id="market-overbought" class="signal-share direction-toggle overbought-toggle" aria-pressed="false"');
     expect(status).toContain('<button type="button" id="market-oversold" class="signal-share direction-toggle oversold-toggle" aria-pressed="false"');
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-lateral', 'market-overbought', 'market-oversold', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-overbought', 'market-oversold', 'market-lateral', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
@@ -126,7 +126,9 @@ describe('spec 0044: botões na linha de status', () => {
   it('o check-box "Sobrecompra/Sobrevenda" saiu e "Zona de Acumulação" continua', () => {
     expect(html).not.toContain('sequential-zones-filter');
     expect(filter).not.toContain('Sobrecompra/Sobrevenda');
-    expect(filter).toContain('id="adjacent-zones-filter"');
+    // Spec 0048: "Zona de Acumulação" continua, agora como botão de mola na linha de status.
+    expect(filter).not.toContain('id="adjacent-zones-filter"');
+    expect(status).toContain('id="market-accumulation"');
   });
 
   it('renderer usa os novos estados e o filtro por direção, sem o check-box antigo', () => {

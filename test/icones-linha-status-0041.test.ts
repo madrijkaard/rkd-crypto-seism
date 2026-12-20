@@ -15,7 +15,8 @@ const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<d
 
 // Spec 0043: Lateralização entrou entre Resistência e a previsão do tempo.
 // Spec 0044: Sobrecomprado e Sobrevendido entraram entre a Lateralização e a previsão do tempo.
-const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-lateral', 'market-overbought', 'market-oversold', 'market-weather'];
+// Spec 0048: Zona de Acumulação (mola) entrou à esquerda da previsão do tempo, e a Lateralização foi para a esquerda dela.
+const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-overbought', 'market-oversold', 'market-lateral', 'market-accumulation', 'market-weather'];
 
 describe('spec 0041: os 5 ícones na linha de status', () => {
   it('coloca os 5 ícones em #status-levels, dentro de .status, depois de #status-label', () => {
@@ -40,7 +41,7 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
     for (const id of IDS) {
       expect(html.match(new RegExp('id="' + id + '"', 'g'))).toHaveLength(1);
       expect(html).toContain('id="' + id + '-icon"');
-      if (id !== 'market-overbought' && id !== 'market-oversold') expect(html).toContain('id="' + id + '-pct"');
+      if (!['market-overbought', 'market-oversold', 'market-accumulation'].includes(id)) expect(html).toContain('id="' + id + '-pct"');
     }
   });
 

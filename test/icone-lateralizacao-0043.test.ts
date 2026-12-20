@@ -87,7 +87,7 @@ describe('spec 0043: ícone de Lateralização', () => {
 describe('spec 0043: botão na linha de status', () => {
   it('é um botão com aria-pressed="false", entre Resistência e a previsão do tempo', () => {
     expect(status).toContain('<button type="button" id="market-lateral" class="signal-share lateral-toggle" aria-pressed="false"');
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-lateral', 'market-overbought', 'market-oversold', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-overbought', 'market-oversold', 'market-lateral', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
@@ -100,7 +100,8 @@ describe('spec 0043: botão na linha de status', () => {
     expect(html).not.toContain('repeated-zones-filter');
     expect(filter).not.toContain('Lateralização');
     expect(filter).not.toContain('id="sequential-zones-filter"');
-    expect(filter).toContain('id="adjacent-zones-filter"');
+    // Spec 0048: o check-box "Zona de Acumulação" virou o botão de mola na linha de status.
+    expect(filter).not.toContain('id="adjacent-zones-filter"');
   });
 
   it('renderer liga o clique ao filtro, sem referenciar o check-box antigo', () => {

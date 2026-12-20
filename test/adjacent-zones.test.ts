@@ -152,18 +152,21 @@ describe('filtro de linhas "Apenas Vizinhos"', () => {
 describe('checkbox "Apenas Vizinhos" na tela', () => {
   const html = readFileSync('static/index.html', 'utf8');
   const renderer = readFileSync('app/renderer/renderer.ts', 'utf8');
-  it('fica depois de "5 Zonas Sequenciais" e antes da barra de carregamento', () => {
+  // Spec 0048: o check-box saiu da linha de filtros e virou o botão de mola "Zona de Acumulação" na linha de status.
+  it('o check-box saiu da linha de filtros, que mantém a busca, "Ordem por marketcap" e a barra de carregamento', () => {
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
-    expect(filter).toContain('<input id="adjacent-zones-filter" type="checkbox" /> Zona de Acumulação</label>');
-    expect(filter.indexOf('id="adjacent-zones-filter"')).toBeGreaterThan(filter.indexOf('id="marketcap-sort"'));
+    expect(html).not.toContain('adjacent-zones-filter');
+    expect(filter).not.toContain('Zona de Acumulação');
     expect(filter).not.toContain('sequential-zones-filter');
-    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('adjacent-zones-filter'));
-    expect(filter).toMatch(/<label class="check"[^>]*><input id="adjacent-zones-filter"/);
+    expect(filter).toContain('id="symbol-filter"');
+    expect(filter).toContain('id="marketcap-sort"');
+    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('id="marketcap-sort"'));
+    expect(html).toContain('<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false"');
   });
-  it('o renderer aplica o filtro e escuta o checkbox', () => {
-    expect(renderer).toContain('filterAdjacentTopZones');
-    expect(renderer).toContain("'#adjacent-zones-filter'");
-    expect(renderer).toContain("adjacentZonesFilter.addEventListener('change'");
+  it('o renderer aplica o filtro e escuta o botão de mola', () => {
+    expect(renderer).toContain('filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly)');
+    expect(renderer).toContain("'#market-accumulation'");
+    expect(renderer).toContain("accumulationBtn.addEventListener('click'");
     expect(renderer).toContain('|| adjacentZonesOnly');
   });
 });

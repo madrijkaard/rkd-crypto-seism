@@ -25,9 +25,8 @@ const ok = (symbol: string, p: number[], mostActiveZones?: number[]): MonitorRow
 
 describe('spec 0035: novos labels dos checkboxes de filtros', () => {
   it('mostra os labels restantes, na mesma ordem e com os mesmos ids ("Lateralização" e "Sobrecompra/Sobrevenda" viraram ícones nas specs 0043 e 0044)', () => {
-    expect(labels).toEqual([
-      ['adjacent-zones-filter', 'Zona de Acumulação'],
-    ]);
+    // Spec 0048: "Zona de Acumulação" virou o botão de mola; não há mais check-boxes de filtro.
+    expect(labels).toEqual([]);
   });
 
   it('os textos antigos não aparecem mais como label nem no tooltip da aura', () => {
@@ -47,14 +46,16 @@ describe('spec 0035: novos labels dos checkboxes de filtros', () => {
   it('os tooltips dos checkboxes continuam explicando a regra técnica', () => {
     expect(html).not.toContain('repeated-zones-filter');
     expect(html).not.toContain('sequential-zones-filter');
-    expect(titleOf('adjacent-zones-filter')).toContain('3 zonas mais ativas são vizinhas imediatas');
+    expect(html).not.toContain('adjacent-zones-filter');
+    // Spec 0048: o tooltip do botão de mola continua explicando a regra técnica.
+    expect(html).toMatch(/<button type="button" id="market-accumulation"[^>]*title="[^"]*3 zonas mais ativas vizinhas imediatas/);
   });
 
   it('os checkboxes continuam sem persistência (sem checked no HTML) e o renderer escuta as mudanças', () => {
     expect(filter).not.toMatch(/<input id="(repeated|sequential|adjacent)-zones-filter"[^>]*checked/);
-    for (const id of ['adjacent-zones-filter']) {
-      expect(renderer).toContain(`'#${id}'`);
-    }
+    // Spec 0048: o botão de mola substitui o check-box e começa desligado (aria-pressed="false").
+    expect(renderer).toContain("'#market-accumulation'");
+    expect(html).toContain('id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false"');
   });
 });
 

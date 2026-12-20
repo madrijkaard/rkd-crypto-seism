@@ -119,6 +119,6 @@ describe('tela (HTML)', () => {
   it('a barra de carregamento existe no fim da linha dos filtros', () => {
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(filter).toContain('<div class="progress">');
-    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('adjacent-zones-filter'));
+    expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('id="marketcap-sort"'));
   });
 });
