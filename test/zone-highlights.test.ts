@@ -9,7 +9,7 @@ const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i)
 
 describe('realce de Zonas Repetidas 5x no Detalhe', () => {
   it('realça as 10 entradas do trecho alternado (spec 0032)', () => {
-    expect(zoneHighlights([2, 3, 2, 3, 2, 3, 2, 3, 2, 3])).toEqual({ repeated: range(0, 9), sequential: [] });
+    expect(zoneHighlights([2, 3, 2, 3, 2, 3, 2, 3, 2, 3])).toEqual({ repeated: range(0, 9), sequential: [], sequentialUp: [], sequentialDown: [] });
   });
 
   it('realça só o trecho, mantendo as zonas de fora', () => {
@@ -38,7 +38,7 @@ describe('realce de Zonas Repetidas 5x no Detalhe', () => {
 
 describe('realce de 5 Zonas Sequenciais no Detalhe', () => {
   it('realça o trecho monotônico', () => {
-    expect(zoneHighlights([1, 2, 3, 4, 5])).toEqual({ repeated: [], sequential: range(0, 4) });
+    expect(zoneHighlights([1, 2, 3, 4, 5])).toEqual({ repeated: [], sequential: range(0, 4), sequentialUp: range(0, 4), sequentialDown: [] });
   });
 
   it('realça trechos com saltos que cobrem 5 zonas implícitas, até o primeiro ponto que cobre 5 zonas (spec 0037)', () => {
@@ -95,11 +95,11 @@ describe('os dois padrões, nenhum padrão e casos de borda', () => {
   });
 
   it('devolve listas vazias quando não há nenhum padrão', () => {
-    expect(zoneHighlights([1, 3, 2, 4, 3])).toEqual({ repeated: [], sequential: [] });
-    expect(zoneHighlights([])).toEqual({ repeated: [], sequential: [] });
-    expect(zoneHighlights(undefined)).toEqual({ repeated: [], sequential: [] });
-    expect(zoneHighlights(null)).toEqual({ repeated: [], sequential: [] });
-    expect(zoneHighlights([4])).toEqual({ repeated: [], sequential: [] });
+    expect(zoneHighlights([1, 3, 2, 4, 3])).toEqual({ repeated: [], sequential: [], sequentialUp: [], sequentialDown: [] });
+    expect(zoneHighlights([])).toEqual({ repeated: [], sequential: [], sequentialUp: [], sequentialDown: [] });
+    expect(zoneHighlights(undefined)).toEqual({ repeated: [], sequential: [], sequentialUp: [], sequentialDown: [] });
+    expect(zoneHighlights(null)).toEqual({ repeated: [], sequential: [], sequentialUp: [], sequentialDown: [] });
+    expect(zoneHighlights([4])).toEqual({ repeated: [], sequential: [], sequentialUp: [], sequentialDown: [] });
   });
 
   it('junta repetições consecutivas e realça todas as posições exibidas correspondentes', () => {
