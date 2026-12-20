@@ -132,7 +132,8 @@ describe('spec 0044: botões na linha de status', () => {
   it('renderer usa os novos estados e o filtro por direção, sem o check-box antigo', () => {
     expect(renderer).not.toContain('sequential-zones-filter');
     expect(renderer).not.toContain('sequentialZonesOnly');
-    expect(renderer).toContain('filterSequentialDirection(repeatedFiltered, overboughtOnly, oversoldOnly)');
+    // Spec 0047: os botões passaram a usar o filtro de pelo menos 2 ocorrências.
+    expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
     expect(renderer).toContain('overboughtOnly = !overboughtOnly;');
     expect(renderer).toContain('oversoldOnly = !oversoldOnly;');
     expect(renderer).toContain("overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));");
