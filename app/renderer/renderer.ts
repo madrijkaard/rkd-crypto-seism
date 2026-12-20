@@ -16,6 +16,8 @@ import {
   supportShareTooltip,
   SUPPORT_RESISTANCE_ICONS,
 } from '../shared/support-resistance-share.js';
+// Spec 0043: ícone clicável de Lateralização com percentual na linha de status.
+import { LATERAL_ICON, lateralShare, lateralShareTooltip } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -52,7 +54,6 @@ const progressLabel = $<HTMLSpanElement>('#progress-label');
 const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
-const repeatedZonesFilter = $<HTMLInputElement>('#repeated-zones-filter');
 const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
 const adjacentZonesFilter = $<HTMLInputElement>('#adjacent-zones-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
@@ -78,6 +79,11 @@ const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
 resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
+// Spec 0043: botão de Lateralização (ícone + percentual), à esquerda da previsão do tempo.
+const lateralBtn = $<HTMLButtonElement>('#market-lateral');
+const lateralIcon = $<HTMLSpanElement>('#market-lateral-icon');
+const lateralPctEl = $<HTMLSpanElement>('#market-lateral-pct');
+lateralIcon.innerHTML = LATERAL_ICON;
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -396,6 +402,23 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
   setTip(resistanceBox, resistanceShareTooltip(share));
 }
 
+/**
+ * Spec 0043: percentual de Lateralização, calculado sobre todas as linhas do snapshot,
+ * sem considerar os filtros da tabela, como os percentuais de Touro, Urso, Suporte e Resistência.
+ */
+function renderLateral(rows: readonly MonitorRow[]): void {
+  const share = lateralShare(rows);
+  setShareText(lateralPctEl, formatSignalSharePct(share.lateralPct));
+  lateralBtn.classList.toggle('neutral', share.total === 0);
+  setTip(lateralBtn, lateralShareTooltip(share));
+}
+
+/** Spec 0043: deixa aria-pressed e a classe active do botão coerentes com o estado do filtro. */
+function syncLateralButton(): void {
+  lateralBtn.setAttribute('aria-pressed', String(repeatedZonesOnly));
+  lateralBtn.classList.toggle('active', repeatedZonesOnly);
+}
+
 /** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
 function renderWeather(rows: readonly MonitorRow[]): void {
   const w = marketWeather(rows);
@@ -519,6 +542,9 @@ function renderUnsafe(): void {
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
+  // Lateralização na linha de status (todas as paridades, independente dos filtros).
+  renderLateral(snap.rows);
+  syncLateralButton();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
@@ -602,9 +628,10 @@ symbolFilter.addEventListener('input', () => {
   render();
 });
 
-// Filtro "Zonas Repetidas 5x": aplica ao marcar ou desmarcar.
-repeatedZonesFilter.addEventListener('change', () => {
-  repeatedZonesOnly = repeatedZonesFilter.checked;
+// Spec 0043: ícone clicável de Lateralização: cada clique liga ou desliga o filtro "Lateralização".
+lateralBtn.addEventListener('click', () => {
+  repeatedZonesOnly = !repeatedZonesOnly;
+  syncLateralButton();
   render();
 });
 

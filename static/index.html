@@ -34,19 +34,20 @@
       </div>
     </div>
   </header>
-  <!-- Spec 0040 e 0041: linha de status com o texto à esquerda e, na extrema direita, os 5 ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência e previsão do tempo. -->
+  <!-- Spec 0040, 0041 e 0043: linha de status com o texto à esquerda e, na extrema direita, os 6 ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Lateralização e previsão do tempo. -->
   <div class="status"><span id="status-label"></span>
     <div id="status-levels" class="status-levels">
       <span id="market-bull" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-bull-icon" class="signal-share-icon"></span><span id="market-bull-pct" class="signal-share-pct">—</span></span>
       <span id="market-bear" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-bear-icon" class="signal-share-icon"></span><span id="market-bear-pct" class="signal-share-pct">—</span></span>
       <span id="market-support" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-support-icon" class="signal-share-icon"></span><span id="market-support-pct" class="signal-share-pct">—</span></span>
       <span id="market-resistance" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-resistance-icon" class="signal-share-icon"></span><span id="market-resistance-pct" class="signal-share-pct">—</span></span>
+      <!-- Spec 0043: ícone clicável de Lateralização com percentual, à esquerda da previsão do tempo; substitui o check-box "Lateralização". -->
+      <button type="button" id="market-lateral" class="signal-share lateral-toggle" aria-pressed="false" title="Calculando…" aria-label="Calculando…"><span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span></button>
       <span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></span>
     </div>
   </div>
   <div class="filter"><input id="symbol-filter" type="search" placeholder="Filtrar paridade…" aria-label="Filtrar paridade" autocomplete="off" spellcheck="false" />
     <button id="marketcap-sort" type="button" class="sort-btn" aria-pressed="false" disabled title="Ordena da maior para a menor capitalização de mercado">Ordem por marketcap</button>
-    <label class="check" title="Mostra só as paridades cujo caminho de zonas alterna 5 vezes entre 2 zonas vizinhas (10 entradas alternadas, ex.: Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3)"><input id="repeated-zones-filter" type="checkbox" /> Lateralização</label>
     <label class="check" title="Mostra só as paridades cujo caminho de zonas percorre 5 zonas subindo ou descendo na mesma direção, contando as zonas puladas como implícitas (ex.: Z1, Z2, Z3, Z4, Z5; Z2, Z4, Z6; Z8, Z4)"><input id="sequential-zones-filter" type="checkbox" /> Sobrecompra/Sobrevenda</label>
     <label class="check" title="Mostra só as paridades cujas 3 zonas mais ativas são vizinhas imediatas, em qualquer ordem (ex.: Z5, Z3, Z4; Z8, Z6, Z7)"><input id="adjacent-zones-filter" type="checkbox" /> Zona de Acumulação</label>
     <div class="progress">
