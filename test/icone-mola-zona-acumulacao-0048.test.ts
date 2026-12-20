@@ -14,9 +14,6 @@ const css = read('static', 'styles.css');
 const renderer = read('app', 'renderer', 'renderer.ts');
 const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
 const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
-const TIP =
-  'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem (ex.: Z5, Z3, Z4; Z8, Z6, Z7) · clique para filtrar a tabela';
-
 const ok = (symbol: string, mostActiveZones: number[]): MonitorRow => ({
   symbol,
   status: 'ok',
@@ -47,15 +44,12 @@ describe('spec 0048: remoção do check-box "Zona de Acumulação"', () => {
 });
 
 describe('spec 0048: botão de mola na linha de status', () => {
-  it('é um botão sem percentual, desligado no início, com tooltip', () => {
+  it('é um botão desligado no início, com percentual (spec 0049) e tooltip inicial "Calculando…"', () => {
     expect(status).toContain(
-      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false" title="' +
-        TIP +
-        '" aria-label="' +
-        TIP +
-        '"><span id="market-accumulation-icon" class="signal-share-icon"></span></button>',
+      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false" title="Calculando…" aria-label="Calculando…">' +
+        '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>',
     );
-    expect(status).not.toContain('market-accumulation-pct');
+    expect(status).toContain('market-accumulation-pct');
     expect(html.match(/id="market-accumulation"/g)).toHaveLength(1);
   });
 

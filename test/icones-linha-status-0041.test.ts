@@ -41,7 +41,7 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
     for (const id of IDS) {
       expect(html.match(new RegExp('id="' + id + '"', 'g'))).toHaveLength(1);
       expect(html).toContain('id="' + id + '-icon"');
-      if (!['market-overbought', 'market-oversold', 'market-accumulation'].includes(id)) expect(html).toContain('id="' + id + '-pct"');
+      if (!['market-overbought', 'market-oversold'].includes(id)) expect(html).toContain('id="' + id + '-pct"');
     }
   });
 
