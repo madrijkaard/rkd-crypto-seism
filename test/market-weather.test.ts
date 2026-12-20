@@ -103,12 +103,14 @@ describe('dica e ícones', () => {
 
 describe('tela (HTML)', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'static', 'index.html'), 'utf8');
-  it('o contêiner do ícone existe no fim da barra de cima', () => {
+  it('o contêiner do ícone existe no fim da linha de status, depois de Resistência (spec 0041)', () => {
     expect(html).toContain('id="market-weather"');
     expect(html).toContain('id="market-weather-icon"');
     const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
-    expect(toolbar).toContain('id="market-weather"');
-    expect(toolbar.indexOf('id="market-weather"')).toBeGreaterThan(toolbar.indexOf('id="timeframe"'));
+    const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
+    expect(toolbar).not.toContain('id="market-weather"');
+    expect(status).toContain('id="market-weather"');
+    expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-resistance"'));
     expect(toolbar).not.toContain('<div class="progress">');
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(filter).not.toContain('id="market-weather"');

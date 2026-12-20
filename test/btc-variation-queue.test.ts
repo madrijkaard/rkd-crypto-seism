@@ -202,13 +202,11 @@ describe('fila da variação do BTCUSDT: barra de cima e renderer', () => {
   const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
   const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
 
-  it('coloca a fila 1x15 na barra de cima, entre o tempo gráfico e o tempo do mercado', () => {
+  it('coloca a fila 1x15 na barra de cima, depois do tempo gráfico', () => {
     const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
     const tf = toolbar.indexOf('id="timeframe"');
     const queue = toolbar.indexOf('id="btc-variation-queue"');
-    const weather = toolbar.indexOf('id="market-weather"');
     expect(queue).toBeGreaterThan(tf);
-    expect(weather).toBeGreaterThan(queue);
     const block = toolbar.slice(queue, toolbar.indexOf('</div>', queue));
     expect(block.match(/class="btc-queue-cell"/g)).toHaveLength(15);
   });
@@ -330,17 +328,15 @@ describe('label "BTCUSDT:" ao lado da fila (spec 0025)', () => {
   const html = fs.readFileSync(path.join(root, 'static', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
 
-  it('mostra o label BTCUSDT: imediatamente à esquerda da fila, entre o tempo gráfico e o tempo do mercado', () => {
+  it('mostra o label BTCUSDT: imediatamente à esquerda da fila, depois do tempo gráfico', () => {
     const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
     const tf = toolbar.indexOf('id="timeframe"');
     const group = toolbar.indexOf('class="btc-queue-group"');
     const label = toolbar.indexOf('id="btc-queue-label"');
     const queue = toolbar.indexOf('id="btc-variation-queue"');
-    const weather = toolbar.indexOf('id="market-weather"');
     expect(group).toBeGreaterThan(tf);
     expect(label).toBeGreaterThan(group);
     expect(queue).toBeGreaterThan(label);
-    expect(weather).toBeGreaterThan(queue);
     expect(toolbar.slice(label, queue)).toMatch(/^id="btc-queue-label"[^>]*>BTCUSDT:<\/span>\s*<div\s+$/);
     expect(toolbar.match(/id="btc-queue-label"/g)).toHaveLength(1);
   });

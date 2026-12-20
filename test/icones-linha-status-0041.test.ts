@@ -1,0 +1,90 @@
+import { describe, it, expect } from 'vitest';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+// Spec 0041: os 5 ícones de percentuais na linha de status, na ordem
+// compra (Touro), venda (Urso), Suporte, Resistência e previsão do tempo.
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'static', 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
+const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
+
+const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
+const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
+
+const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-weather'];
+
+describe('spec 0041: os 5 ícones na linha de status', () => {
+  it('coloca os 5 ícones em #status-levels, dentro de .status, depois de #status-label', () => {
+    const start = html.indexOf('<div class="status">');
+    expect(start).toBeGreaterThan(-1);
+    const label = status.indexOf('id="status-label"');
+    const levelsStart = status.indexOf('<div id="status-levels" class="status-levels">');
+    const levelsEnd = status.indexOf('</div>', levelsStart);
+    expect(label).toBeGreaterThan(-1);
+    expect(levelsStart).toBeGreaterThan(label);
+    const levels = status.slice(levelsStart, levelsEnd);
+    for (const id of IDS) expect(levels).toContain('id="' + id + '"');
+  });
+
+  it('mantém a ordem exata: compra, venda, Suporte, Resistência, previsão do tempo', () => {
+    const pos = IDS.map((id) => status.indexOf('id="' + id + '"'));
+    for (const p of pos) expect(p).toBeGreaterThan(-1);
+    for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
+  });
+
+  it('cada um dos 5 ids aparece uma única vez, com os filhos -icon e -pct', () => {
+    for (const id of IDS) {
+      expect(html.match(new RegExp('id="' + id + '"', 'g'))).toHaveLength(1);
+      expect(html).toContain('id="' + id + '-icon"');
+      expect(html).toContain('id="' + id + '-pct"');
+    }
+  });
+
+  it('preserva classe, role, title e aria-label de cada ícone', () => {
+    for (const id of ['market-bull', 'market-bear', 'market-support', 'market-resistance']) {
+      expect(status).toContain(
+        '<span id="' + id + '" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…">',
+      );
+    }
+    expect(status).toContain(
+      '<span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…">',
+    );
+  });
+
+  it('a barra de cima não contém mais os 5 ícones nem o bloco .market-signals', () => {
+    for (const id of IDS) expect(toolbar).not.toContain('id="' + id + '"');
+    expect(html).not.toContain('class="market-signals"');
+  });
+
+  it('CSS: remove .market-signals e mantém .status e .status-levels', () => {
+    expect(css).not.toMatch(/\.market-signals\s*\{/);
+    expect(css).toMatch(/\.status\s*\{[^}]*display:\s*flex/);
+    expect(css).toMatch(/\.status\s*\{[^}]*align-items:\s*center/);
+    expect(css).toMatch(/\.status-levels\s*\{[^}]*margin-left:\s*auto/);
+    expect(css).toMatch(/\.status-levels\s*\{[^}]*gap:\s*16px/);
+  });
+
+  it('CSS: o percentual do tempo mantém 13 px na linha de status', () => {
+    expect(css).toMatch(/\.status-levels\s+\.signal-share-pct\s*\{[^}]*font-size:\s*13px/);
+    expect(css).toMatch(/\.status-levels\s+#market-weather-pct\s*\{[^}]*font-size:\s*13px/);
+  });
+
+  it('renderer continua buscando os ícones por id e chamando os cálculos com snap.rows', () => {
+    for (const id of IDS) expect(renderer).toContain("'#" + id + "'");
+    expect(renderer).toContain("'#status-label'");
+    expect(renderer).toContain('renderSignalShare(snap.rows);');
+    expect(renderer).toContain('renderSupportResistance(snap.rows);');
+    expect(renderer).toContain('renderWeather(snap.rows);');
+    expect(renderer).toContain('bullIcon.innerHTML = SIGNAL_ICONS.bull;');
+    expect(renderer).toContain('bearIcon.innerHTML = SIGNAL_ICONS.bear;');
+    expect(renderer).toContain('supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;');
+    expect(renderer).toContain('resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;');
+  });
+
+  it('renderer mantém a montagem do texto de status', () => {
+    expect(renderer).toContain("const parts = [ok + ' ok', unav + ' indisponíveis'];");
+    expect(renderer).toContain("statusLabel.textContent = parts.join(' · ');");
+  });
+});

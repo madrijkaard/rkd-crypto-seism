@@ -127,25 +127,29 @@ describe('percentuais de Touro e Urso: dicas', () => {
   });
 });
 
-describe('percentuais de Touro e Urso: barra de cima', () => {
+describe('percentuais de Touro e Urso: linha de status (spec 0041)', () => {
   const html = fs.readFileSync(path.join(root, 'static', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
   const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
   const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
 
-  it('coloca Touro e Urso à esquerda do ícone do tempo, na ordem Touro, Urso, Tempo', () => {
-    const queue = toolbar.indexOf('id="btc-variation-queue"');
-    const bull = toolbar.indexOf('id="market-bull"');
-    const bear = toolbar.indexOf('id="market-bear"');
-    const weather = toolbar.indexOf('id="market-weather"');
-    expect(bull).toBeGreaterThan(queue);
+  it('coloca Touro e Urso na linha de status, na ordem Touro, Urso, Suporte, Resistência, Tempo', () => {
+    const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
+    const label = status.indexOf('id="status-label"');
+    const levels = status.indexOf('id="status-levels"');
+    const bull = status.indexOf('id="market-bull"');
+    const bear = status.indexOf('id="market-bear"');
+    const support = status.indexOf('id="market-support"');
+    const weather = status.indexOf('id="market-weather"');
+    expect(levels).toBeGreaterThan(label);
+    expect(bull).toBeGreaterThan(levels);
     expect(bear).toBeGreaterThan(bull);
-    expect(weather).toBeGreaterThan(bear);
-    const group = toolbar.indexOf('class="market-signals"');
-    expect(group).toBeGreaterThan(queue);
-    expect(bull).toBeGreaterThan(group);
-    expect(toolbar).toContain('id="market-bull-pct"');
-    expect(toolbar).toContain('id="market-bear-pct"');
+    expect(support).toBeGreaterThan(bear);
+    expect(weather).toBeGreaterThan(support);
+    expect(toolbar).not.toContain('id="market-bull"');
+    expect(toolbar).not.toContain('id="market-bear"');
+    expect(status).toContain('id="market-bull-pct"');
+    expect(status).toContain('id="market-bear-pct"');
   });
 
   it('usa os mesmos ícones SVG da coluna "Sinal"', () => {
@@ -155,7 +159,7 @@ describe('percentuais de Touro e Urso: barra de cima', () => {
     expect(SIGNAL_ICONS.bull).toContain('#26a69a');
     expect(SIGNAL_ICONS.bear).toContain('#ef5350');
     expect(css).toMatch(/\.signal-share\s*\{[^}]*display:\s*inline-flex/);
-    expect(css).toMatch(/\.market-signals\s*\{[^}]*display:\s*flex/);
+    expect(css).toMatch(/\.status-levels\s*\{[^}]*display:\s*flex/);
   });
 
   it('importa o cálculo com extensão .js', () => {
