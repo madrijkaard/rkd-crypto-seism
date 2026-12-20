@@ -11,6 +11,8 @@ import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
 import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
+// Spec 0049: percentual do botão de mola "Zona de Acumulação".
+import { accumulationShare, accumulationShareTooltip } from '../shared/accumulation-share.js';
 import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
@@ -96,6 +98,7 @@ $<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;
 // Spec 0048: botão de mola "Zona de Acumulação", à esquerda da previsão do tempo; substitui o check-box.
 const accumulationBtn = $<HTMLButtonElement>('#market-accumulation');
 $<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;
+const accumulationPctEl = $<HTMLSpanElement>('#market-accumulation-pct');
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -437,6 +440,17 @@ function renderLateral(rows: readonly MonitorRow[]): void {
   setTip(lateralBtn, lateralShareTooltip(share));
 }
 
+/**
+ * Spec 0049: percentual da Zona de Acumulação, calculado sobre todas as linhas do snapshot,
+ * sem considerar os filtros da tabela, como o percentual de Lateralização.
+ */
+function renderAccumulation(rows: readonly MonitorRow[]): void {
+  const share = accumulationShare(rows);
+  setShareText(accumulationPctEl, formatSignalSharePct(share.accumulationPct));
+  accumulationBtn.classList.toggle('neutral', share.total === 0);
+  setTip(accumulationBtn, accumulationShareTooltip(share));
+}
+
 /** Spec 0043: deixa aria-pressed e a classe active do botão coerentes com o estado do filtro. */
 function syncLateralButton(): void {
   lateralBtn.setAttribute('aria-pressed', String(repeatedZonesOnly));
@@ -568,6 +582,8 @@ function renderUnsafe(): void {
   renderSupportResistance(snap.rows);
   // Lateralização na linha de status (todas as paridades, independente dos filtros).
   renderLateral(snap.rows);
+  // Zona de Acumulação na linha de status (todas as paridades, independente dos filtros).
+  renderAccumulation(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
   syncAccumulationButton();

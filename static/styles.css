@@ -80,7 +80,7 @@ select:focus { outline: 1px solid var(--accent); }
 /* Spec 0047: termo "2x" ao lado da imagem dos botões de Sobrecompra e Sobrevenda, no tamanho dos percentuais da linha de status. */
 .direction-toggle .direction-2x { font-size: 13px; font-weight: 600; color: var(--text); }
 /* Spec 0048: botão de mola "Zona de Acumulação" na linha de status, em azul-ciano #38bdf8. */
-.accumulation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.accumulation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; font: inherit; cursor: pointer; }
 .accumulation-toggle:hover { background: rgba(56, 189, 248, 0.12); }
 .accumulation-toggle.active, .accumulation-toggle[aria-pressed="true"] { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; }
 .accumulation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
