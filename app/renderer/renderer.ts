@@ -4,7 +4,9 @@ import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
-import { filterRepeatedZones, filterSequentialZones } from '../shared/repeated-zones.js';
+import { filterRepeatedZones, filterSequentialDirection } from '../shared/repeated-zones.js';
+// Spec 0044: ícones de Sobrecomprado e Sobrevendido.
+import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
@@ -54,7 +56,6 @@ const progressLabel = $<HTMLSpanElement>('#progress-label');
 const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
-const sequentialZonesFilter = $<HTMLInputElement>('#sequential-zones-filter');
 const adjacentZonesFilter = $<HTMLInputElement>('#adjacent-zones-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
 const weatherBox = $<HTMLSpanElement>('#market-weather');
@@ -84,6 +85,11 @@ const lateralBtn = $<HTMLButtonElement>('#market-lateral');
 const lateralIcon = $<HTMLSpanElement>('#market-lateral-icon');
 const lateralPctEl = $<HTMLSpanElement>('#market-lateral-pct');
 lateralIcon.innerHTML = LATERAL_ICON;
+// Spec 0044: botões de Sobrecomprado e Sobrevendido, entre a Lateralização e a previsão do tempo.
+const overboughtBtn = $<HTMLButtonElement>('#market-overbought');
+const oversoldBtn = $<HTMLButtonElement>('#market-oversold');
+$<HTMLSpanElement>('#market-overbought-icon').innerHTML = OVERBOUGHT_ICON;
+$<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -100,7 +106,9 @@ const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
 let filterQuery = '';
 let repeatedZonesOnly = false;
-let sequentialZonesOnly = false;
+// Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
+let overboughtOnly = false;
+let oversoldOnly = false;
 let adjacentZonesOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
@@ -545,6 +553,7 @@ function renderUnsafe(): void {
   // Lateralização na linha de status (todas as paridades, independente dos filtros).
   renderLateral(snap.rows);
   syncLateralButton();
+  syncDirectionButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
@@ -552,10 +561,11 @@ function renderUnsafe(): void {
   // Combina com o checkbox "Zonas Repetidas 5x" com lógica E.
   const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
-  const sequentialFiltered = filterSequentialZones(repeatedFiltered, sequentialZonesOnly);
+  // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
+  const sequentialFiltered = filterSequentialDirection(repeatedFiltered, overboughtOnly, oversoldOnly);
   // Interseção com "Apenas Vizinhos" (3 mais ativas vizinhas imediatas; lógica E).
   const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || sequentialZonesOnly || adjacentZonesOnly;
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || adjacentZonesOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -635,9 +645,25 @@ lateralBtn.addEventListener('click', () => {
   render();
 });
 
-// Filtro "5 Zonas Sequenciais": aplica ao marcar ou desmarcar.
-sequentialZonesFilter.addEventListener('change', () => {
-  sequentialZonesOnly = sequentialZonesFilter.checked;
+/** Spec 0044: deixa aria-pressed e a classe active dos botões de direção coerentes com os filtros. */
+function syncDirectionButtons(): void {
+  overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));
+  overboughtBtn.classList.toggle('active', overboughtOnly);
+  oversoldBtn.setAttribute('aria-pressed', String(oversoldOnly));
+  oversoldBtn.classList.toggle('active', oversoldOnly);
+}
+
+// Spec 0044: ícone clicável de Sobrecomprado: cada clique liga ou desliga o filtro das subidas.
+overboughtBtn.addEventListener('click', () => {
+  overboughtOnly = !overboughtOnly;
+  syncDirectionButtons();
+  render();
+});
+
+// Spec 0044: ícone clicável de Sobrevendido: cada clique liga ou desliga o filtro das descidas.
+oversoldBtn.addEventListener('click', () => {
+  oversoldOnly = !oversoldOnly;
+  syncDirectionButtons();
   render();
 });
 

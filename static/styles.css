@@ -73,6 +73,13 @@ select:focus { outline: 1px solid var(--accent); }
 .lateral-toggle.active, .lateral-toggle[aria-pressed="true"] { background: rgba(240, 185, 11, 0.16); border-color: var(--yellow); }
 .lateral-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .lateral-toggle .signal-share-pct { font-size: 13px; }
+/* Spec 0044: botões de Sobrecomprado e Sobrevendido na linha de status. */
+.direction-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.overbought-toggle:hover { background: rgba(38, 166, 154, 0.12); }
+.oversold-toggle:hover { background: rgba(239, 83, 80, 0.12); }
+.overbought-toggle.active, .overbought-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: var(--green); }
+.oversold-toggle.active, .oversold-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: var(--red); }
+.direction-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 #market-weather-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
 .weather.neutral #market-weather-icon { color: var(--muted); }
 tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; font-style: italic; }
