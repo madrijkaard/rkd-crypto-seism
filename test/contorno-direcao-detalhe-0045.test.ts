@@ -86,11 +86,11 @@ describe('spec 0045: classes e cores no balão do Detalhe', () => {
     expect(block).toContain("else if (down && !up) badge.classList.add('zone-aura-down');");
   });
 
-  it('CSS: verde #26a69a para sobrecompra e vermelho #ef5350 para sobrevenda, só com box-shadow', () => {
+  it('CSS: azul #4dabff para sobrecompra e laranja #ff9f1c para sobrevenda (spec 0046), só com box-shadow', () => {
     const up = css.match(/\.tt-path \.zone-badge\.zone-aura\.zone-aura-up\s*\{([^}]*)\}/)?.[1] ?? '';
     const down = css.match(/\.tt-path \.zone-badge\.zone-aura\.zone-aura-down\s*\{([^}]*)\}/)?.[1] ?? '';
-    expect(up).toContain('#26a69a');
-    expect(down).toContain('#ef5350');
+    expect(up).toContain('#4dabff');
+    expect(down).toContain('#ff9f1c');
     for (const rule of [up, down]) {
       const props = rule.split(';').map((s) => s.trim().split(':')[0]).filter(Boolean);
       expect(props).toEqual(['box-shadow']);
