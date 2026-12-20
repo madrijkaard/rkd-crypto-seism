@@ -24,9 +24,8 @@ const ok = (symbol: string, p: number[], mostActiveZones?: number[]): MonitorRow
 });
 
 describe('spec 0035: novos labels dos checkboxes de filtros', () => {
-  it('mostra exatamente os três novos labels, na mesma ordem e com os mesmos ids', () => {
+  it('mostra os labels restantes, na mesma ordem e com os mesmos ids ("Lateralização" virou ícone na spec 0043)', () => {
     expect(labels).toEqual([
-      ['repeated-zones-filter', 'Lateralização'],
       ['sequential-zones-filter', 'Sobrecompra/Sobrevenda'],
       ['adjacent-zones-filter', 'Zona de Acumulação'],
     ]);
@@ -47,14 +46,14 @@ describe('spec 0035: novos labels dos checkboxes de filtros', () => {
   });
 
   it('os tooltips dos checkboxes continuam explicando a regra técnica', () => {
-    expect(titleOf('repeated-zones-filter')).toContain('alterna 5 vezes entre 2 zonas vizinhas');
+    expect(html).not.toContain('repeated-zones-filter');
     expect(titleOf('sequential-zones-filter')).toContain('5 zonas subindo ou descendo na mesma direção');
     expect(titleOf('adjacent-zones-filter')).toContain('3 zonas mais ativas são vizinhas imediatas');
   });
 
   it('os checkboxes continuam sem persistência (sem checked no HTML) e o renderer escuta as mudanças', () => {
     expect(filter).not.toMatch(/<input id="(repeated|sequential|adjacent)-zones-filter"[^>]*checked/);
-    for (const id of ['repeated-zones-filter', 'sequential-zones-filter', 'adjacent-zones-filter']) {
+    for (const id of ['sequential-zones-filter', 'adjacent-zones-filter']) {
       expect(renderer).toContain(`'#${id}'`);
     }
   });

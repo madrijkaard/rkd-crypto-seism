@@ -75,11 +75,12 @@ describe('spec 0032: textos e classes na tela', () => {
   const css = read('static', 'styles.css');
   const renderer = read('app', 'renderer', 'renderer.ts');
 
-  it('o checkbox exibe "Lateralização" (spec 0035) e o title explica 5 vezes', () => {
-    expect(html).toContain('<input id="repeated-zones-filter" type="checkbox" /> Lateralização</label>');
-    const label = html.match(/<label class="check" title="([^"]*)"><input id="repeated-zones-filter"/)?.[1] ?? '';
-    expect(label).toContain('alterna 5 vezes');
-    expect(label).toContain('Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3, Z2, Z3');
+  it('o check-box "Lateralização" saiu e virou o botão #market-lateral na linha de status (spec 0043)', () => {
+    expect(html).not.toContain('repeated-zones-filter');
+    const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
+    expect(status).toContain('<button type="button" id="market-lateral"');
+    expect(status.indexOf('id="market-lateral"')).toBeGreaterThan(status.indexOf('id="market-resistance"'));
+    expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-lateral"'));
   });
 
   it('"Zonas Repetidas 4x" não aparece mais no HTML, no renderer nem no CSS', () => {

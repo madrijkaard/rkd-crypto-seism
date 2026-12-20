@@ -13,7 +13,8 @@ const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts
 const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
 const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
 
-const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-weather'];
+// Spec 0043: Lateralização entrou entre Resistência e a previsão do tempo.
+const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-lateral', 'market-weather'];
 
 describe('spec 0041: os 5 ícones na linha de status', () => {
   it('coloca os 5 ícones em #status-levels, dentro de .status, depois de #status-label', () => {
@@ -28,7 +29,7 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
     for (const id of IDS) expect(levels).toContain('id="' + id + '"');
   });
 
-  it('mantém a ordem exata: compra, venda, Suporte, Resistência, previsão do tempo', () => {
+  it('mantém a ordem exata: compra, venda, Suporte, Resistência, Lateralização, previsão do tempo', () => {
     const pos = IDS.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
