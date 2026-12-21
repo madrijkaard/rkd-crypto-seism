@@ -1,27 +1,30 @@
 // Ícone de Lateralização na linha de status (spec 0043; spec 0051: o botão não mostra mais percentual).
+// Spec 0057: troca de imagens com a Zona de Acumulação; a Lateralização passa a mostrar a mola (desenho da spec 0048).
 
-/**
- * Ícone de Lateralização (spec 0043), 24×24: duas linhas horizontais âmbar (#f0b90b), faixa translúcida âmbar
- * entre elas e ziguezague claro (#d1d4dc) com pequenos pontos nos vértices.
- */
+const CYAN = '#38bdf8';
+const WHITE = '#ffffff';
+
+/** Volta da espiral: arco da esquerda para a direita, levemente inclinado, com um brilho claro por dentro. */
+function coil(y: number, color: string): string {
+  const d = 'M6.2 ' + (y + 0.7) + ' C8.4 ' + (y - 1.1) + ', 15.6 ' + (y - 1.9) + ', 17.8 ' + (y - 2.6);
+  return (
+    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.9" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-opacity="' + (color === WHITE ? '0' : '0.35') +
+    '" stroke-width="0.6" stroke-linecap="round" transform="translate(0 -0.35)"/>'
+  );
+}
+
+const plate = (y: number) =>
+  '<rect x="3.2" y="' + y + '" width="17.6" height="2.6" rx="1.3" fill="' + WHITE + '"/>' +
+  '<rect x="3.2" y="' + (y + 1.7) + '" width="17.6" height="0.9" rx="0.45" fill="#cbd5e1"/>';
+
 export const LATERAL_ICON =
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
-  '<defs><linearGradient id="lateral-band-0043" x1="0" y1="0" x2="0" y2="1">' +
-  '<stop offset="0" stop-color="#f0b90b" stop-opacity="0.55"/>' +
-  '<stop offset="0.5" stop-color="#f0b90b" stop-opacity="0.10"/>' +
-  '<stop offset="1" stop-color="#f0b90b" stop-opacity="0.55"/>' +
-  '</linearGradient></defs>' +
-  '<rect x="2" y="5" width="20" height="14" fill="url(#lateral-band-0043)"/>' +
-  '<line x1="2" y1="5" x2="22" y2="5" stroke="#f0b90b" stroke-width="1.6"/>' +
-  '<line x1="2" y1="19" x2="22" y2="19" stroke="#f0b90b" stroke-width="1.6"/>' +
-  '<polyline points="3,16.5 6.2,7.5 9.4,16.5 12.6,7.5 15.8,16.5 19,7.5 21.4,14" fill="none" stroke="#d1d4dc" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>' +
-  '<g fill="#d1d4dc">' +
-  '<circle cx="3" cy="16.5" r="1"/>' +
-  '<circle cx="6.2" cy="7.5" r="1"/>' +
-  '<circle cx="9.4" cy="16.5" r="1"/>' +
-  '<circle cx="12.6" cy="7.5" r="1"/>' +
-  '<circle cx="15.8" cy="16.5" r="1"/>' +
-  '<circle cx="19" cy="7.5" r="1"/>' +
-  '<circle cx="21.4" cy="14" r="1"/>' +
-  '</g>' +
+  plate(1.4) +
+  coil(7.4, CYAN) +
+  coil(9.9, WHITE) +
+  coil(12.4, CYAN) +
+  coil(14.9, WHITE) +
+  coil(17.4, CYAN) +
+  plate(20) +
   '</svg>';
