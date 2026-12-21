@@ -52,7 +52,7 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
       );
     }
     expect(status).toContain(
-      '<span id="market-weather" class="weather" role="img" title="Calculando…" aria-label="Calculando…">',
+      '<button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal">',
     );
   });
 
