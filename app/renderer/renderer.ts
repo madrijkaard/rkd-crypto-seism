@@ -16,6 +16,8 @@ import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
 import { accumulationShare, accumulationShareTooltip } from '../shared/accumulation-share.js';
 import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
+// Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
+import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
@@ -64,7 +66,7 @@ const statusLabel = $<HTMLSpanElement>('#status-label');
 const tbody = $<HTMLTableSectionElement>('#rows');
 const symbolFilter = $<HTMLInputElement>('#symbol-filter');
 const marketCapSortBtn = $<HTMLButtonElement>('#marketcap-sort');
-const weatherBox = $<HTMLSpanElement>('#market-weather');
+const weatherBox = $<HTMLButtonElement>('#market-weather');
 const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
 const weatherPct = $<HTMLSpanElement>('#market-weather-pct');
 let weatherLevelShown = -1;
@@ -566,6 +568,8 @@ function renderUnsafe(): void {
   }
   // Tempo do mercado (todas as paridades, independente dos filtros).
   renderWeather(snap.rows);
+  // Spec 0052: com o modal aberto, o reservatório acompanha cada atualização.
+  if (reservoirOpen) renderReservoir(false);
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -724,4 +728,152 @@ void window.seism.getSnapshot().then((snap) => {
     updateBtcVariationQueue(snap);
     render();
   }
+});
+
+// ---------------------------------------------------------------------------
+// Spec 0052: modal do reservatório de zonas (botão de previsão do tempo).
+// ---------------------------------------------------------------------------
+const reservoirBackdrop = $<HTMLDivElement>('#reservoir-backdrop');
+const reservoirCloseBtn = $<HTMLButtonElement>('#reservoir-close');
+const reservoirMetaEl = $<HTMLSpanElement>('#reservoir-meta');
+const reservoirBody = $<HTMLDivElement>('#reservoir-body');
+let reservoirOpen = false;
+let reservoirTank: HTMLDivElement | undefined;
+let reservoirBubbles: HTMLDivElement | undefined;
+const reservoirCountEls = new Map<number, HTMLElement>();
+/** Bolhas existentes, por símbolo: o mesmo elemento é reaproveitado e desliza até a nova posição. */
+const bubbleEls = new Map<string, HTMLDivElement>();
+
+function buildReservoir(): void {
+  if (reservoirTank) return;
+  const tank = document.createElement('div');
+  tank.id = 'reservoir-tank';
+  tank.className = 'reservoir-tank';
+  const zones = document.createElement('div');
+  zones.className = 'reservoir-zones';
+  for (let z = 8; z >= 1; z--) {
+    const band = document.createElement('div');
+    band.className = 'reservoir-zone';
+    band.dataset.zone = String(z);
+    const side = document.createElement('div');
+    side.className = 'reservoir-side';
+    const label = document.createElement('span');
+    label.className = 'reservoir-label';
+    label.style.color = zoneColor(z);
+    label.textContent = 'Z' + z;
+    const count = document.createElement('span');
+    count.className = 'reservoir-count';
+    count.textContent = '0';
+    side.append(label, count);
+    band.append(side);
+    zones.append(band);
+    reservoirCountEls.set(z, count);
+  }
+  const bubbles = document.createElement('div');
+  bubbles.id = 'reservoir-bubbles';
+  bubbles.className = 'reservoir-bubbles';
+  tank.append(zones, bubbles);
+  reservoirBody.append(tank);
+  reservoirTank = tank;
+  reservoirBubbles = bubbles;
+}
+
+function zoneBorder(zone: number): string {
+  return zoneColor(zone).replace('rgb(', 'rgba(').replace(')', ', 0.75)');
+}
+
+/**
+ * Redesenha o reservatório com o último snapshot. As bolhas que já existem só recebem
+ * a nova posição (transform), então deslizam da posição atual até a nova.
+ */
+function renderReservoir(animateNew: boolean): void {
+  if (!snapshot) return;
+  buildReservoir();
+  const tank = reservoirTank!;
+  const layer = reservoirBubbles!;
+  const snap = snapshot;
+  const entries = reservoirEntries(snap.rows);
+  const meta = reservoirMeta(snap.timeframe, entries.length, snap.lastCycleAt);
+  if (reservoirMetaEl.textContent !== meta) reservoirMetaEl.textContent = meta;
+  const width = tank.clientWidth;
+  const height = tank.clientHeight;
+  if (!(width > 0) || !(height > 0)) return;
+  const layout = layoutReservoir(entries, { width, height });
+  for (let z = 1; z <= 8; z++) {
+    const el = reservoirCountEls.get(z)!;
+    const text = String(layout.counts[z - 1]);
+    if (el.textContent !== text) el.textContent = text;
+  }
+  const seen = new Set<string>();
+  for (const b of layout.bubbles) {
+    seen.add(b.symbol);
+    let el = bubbleEls.get(b.symbol);
+    const isNew = !el;
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'reservoir-bubble';
+      el.dataset.symbol = b.symbol;
+      const span = document.createElement('span');
+      el.append(span);
+      bubbleEls.set(b.symbol, el);
+    }
+    const size = b.d + 'px';
+    if (el.style.width !== size) {
+      el.style.width = size;
+      el.style.height = size;
+    }
+    const fs = bubbleFontSize(b.label, b.d) + 'px';
+    if (el.style.fontSize !== fs) el.style.fontSize = fs;
+    const border = zoneBorder(b.zone);
+    if (el.style.borderColor !== border) el.style.borderColor = border;
+    const span = el.firstElementChild as HTMLElement;
+    if (span.textContent !== b.label) span.textContent = b.label;
+    const tip = b.symbol + ' · Z' + b.zone;
+    if (el.title !== tip) el.title = tip;
+    const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
+    if (el.style.transform !== tr) el.style.transform = tr;
+    if (isNew) {
+      if (animateNew) {
+        el.classList.add('entering');
+        el.addEventListener('animationend', () => el!.classList.remove('entering'), { once: true });
+      }
+      layer.append(el);
+    }
+  }
+  for (const [symbol, el] of bubbleEls) {
+    if (!seen.has(symbol)) {
+      el.remove();
+      bubbleEls.delete(symbol);
+    }
+  }
+}
+
+function openReservoir(): void {
+  reservoirOpen = true;
+  reservoirBackdrop.hidden = false;
+  buildReservoir();
+  renderReservoir(false);
+  reservoirCloseBtn.focus();
+}
+
+function closeReservoir(): void {
+  if (!reservoirOpen) return;
+  reservoirOpen = false;
+  reservoirBackdrop.hidden = true;
+  weatherBox.focus();
+}
+
+weatherBox.addEventListener('click', () => openReservoir());
+reservoirCloseBtn.addEventListener('click', () => closeReservoir());
+reservoirBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === reservoirBackdrop) closeReservoir();
+});
+document.addEventListener('keydown', (ev) => {
+  if (reservoirOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeReservoir();
+  }
+});
+window.addEventListener('resize', () => {
+  if (reservoirOpen) renderReservoir(false);
 });
