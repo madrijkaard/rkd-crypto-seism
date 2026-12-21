@@ -70,6 +70,8 @@ select:focus { outline: 1px solid var(--accent); }
 .lateral-toggle.active, .lateral-toggle[aria-pressed="true"] { background: rgba(240, 185, 11, 0.16); border-color: var(--yellow); }
 .lateral-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .lateral-toggle .signal-share-pct { font-size: 13px; }
+/* Spec 0050: termo "2x" entre o ícone e o percentual do botão de Lateralização, igual ao "2x" dos botões de direção. */
+.lateral-toggle .lateral-2x { font-size: 13px; font-weight: 600; color: var(--text); }
 /* Spec 0044: botões de Sobrecomprado e Sobrevendido na linha de status. */
 .direction-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .overbought-toggle:hover { background: rgba(38, 166, 154, 0.12); }

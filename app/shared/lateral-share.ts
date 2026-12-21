@@ -1,6 +1,7 @@
 // Ícone clicável de Lateralização com percentual na linha de status (spec 0043).
 import type { MonitorRow } from './monitor-types';
-import { matchesRepeatedZones } from './repeated-zones.js';
+// Spec 0050: o botão de Lateralização passa a contar só paridades com 2+ ocorrências.
+import { matchesLateralTwice } from './lateral-occurrences.js';
 
 export interface LateralShare {
   /** Linhas carregadas (status ok) que atendem à regra de Lateralização. */
@@ -13,7 +14,7 @@ export interface LateralShare {
 
 /**
  * Conta as criptos em Lateralização em todas as linhas do snapshot (sem considerar filtros).
- * Numerador: linhas que atendem a matchesRepeatedZones (as mesmas que o filtro "Lateralização" deixaria na tabela).
+ * Numerador: linhas que atendem a matchesLateralTwice (2+ ocorrências; as mesmas que o filtro "Lateralização" deixa na tabela).
  * Base (100%): linhas carregadas, ou seja, com status ok, como os percentuais de Touro, Urso, Suporte e Resistência.
  */
 export function lateralShare(rows: readonly MonitorRow[]): LateralShare {
@@ -22,17 +23,17 @@ export function lateralShare(rows: readonly MonitorRow[]): LateralShare {
   for (const row of rows) {
     if (row.status !== 'ok') continue;
     total++;
-    if (matchesRepeatedZones(row)) lateralCount++;
+    if (matchesLateralTwice(row)) lateralCount++;
   }
   if (total === 0) return { lateralCount: 0, total: 0, lateralPct: undefined };
   return { lateralCount, total, lateralPct: (lateralCount / total) * 100 };
 }
 
-/** Dica do ícone, ex.: "Lateralização: caminho alternando 5 vezes entre 2 zonas vizinhas: 24/136 (18%) · clique para filtrar a tabela". */
+/** Dica do ícone, ex.: "Lateralização 2x: pelo menos 2 ocorrências de caminho alternando 5 vezes entre 2 zonas vizinhas: 24/136 (18%) · clique para filtrar a tabela". */
 export function lateralShareTooltip(s: LateralShare): string {
   if (s.total === 0 || s.lateralPct === undefined) return 'Calculando…';
   return (
-    'Lateralização: caminho alternando 5 vezes entre 2 zonas vizinhas: ' +
+    'Lateralização 2x: pelo menos 2 ocorrências de caminho alternando 5 vezes entre 2 zonas vizinhas: ' +
     s.lateralCount +
     '/' +
     s.total +

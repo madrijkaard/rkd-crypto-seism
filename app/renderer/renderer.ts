@@ -4,7 +4,8 @@ import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
-import { filterRepeatedZones } from '../shared/repeated-zones.js';
+// Spec 0050: o botão de Lateralização passa a filtrar pelo menos 2 ocorrências no Detalhe.
+import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
@@ -592,7 +593,7 @@ function renderUnsafe(): void {
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
   // Combina com o checkbox "Zonas Repetidas 5x" com lógica E.
-  const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);
+  const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
   const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);
