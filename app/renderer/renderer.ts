@@ -26,7 +26,7 @@ import {
   SUPPORT_RESISTANCE_ICONS,
 } from '../shared/support-resistance-share.js';
 // Spec 0043: ícone clicável de Lateralização com percentual na linha de status.
-import { LATERAL_ICON, lateralShare, lateralShareTooltip } from '../shared/lateral-share.js';
+import { LATERAL_ICON } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -86,10 +86,9 @@ const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
 resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
-// Spec 0043: botão de Lateralização (ícone + percentual), à esquerda da previsão do tempo.
+// Spec 0043: botão de Lateralização (ícone + percentual). Spec 0051: sem percentual, só ícone + "2x".
 const lateralBtn = $<HTMLButtonElement>('#market-lateral');
 const lateralIcon = $<HTMLSpanElement>('#market-lateral-icon');
-const lateralPctEl = $<HTMLSpanElement>('#market-lateral-pct');
 lateralIcon.innerHTML = LATERAL_ICON;
 // Spec 0044: botões de Sobrecomprado e Sobrevendido, entre a Lateralização e a previsão do tempo.
 const overboughtBtn = $<HTMLButtonElement>('#market-overbought');
@@ -431,17 +430,6 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
 }
 
 /**
- * Spec 0043: percentual de Lateralização, calculado sobre todas as linhas do snapshot,
- * sem considerar os filtros da tabela, como os percentuais de Touro, Urso, Suporte e Resistência.
- */
-function renderLateral(rows: readonly MonitorRow[]): void {
-  const share = lateralShare(rows);
-  setShareText(lateralPctEl, formatSignalSharePct(share.lateralPct));
-  lateralBtn.classList.toggle('neutral', share.total === 0);
-  setTip(lateralBtn, lateralShareTooltip(share));
-}
-
-/**
  * Spec 0049: percentual da Zona de Acumulação, calculado sobre todas as linhas do snapshot,
  * sem considerar os filtros da tabela, como o percentual de Lateralização.
  */
@@ -581,8 +569,6 @@ function renderUnsafe(): void {
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
-  // Lateralização na linha de status (todas as paridades, independente dos filtros).
-  renderLateral(snap.rows);
   // Zona de Acumulação na linha de status (todas as paridades, independente dos filtros).
   renderAccumulation(snap.rows);
   syncLateralButton();
