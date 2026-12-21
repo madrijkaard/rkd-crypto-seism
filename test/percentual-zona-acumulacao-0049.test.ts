@@ -88,11 +88,12 @@ describe('spec 0049: percentual na tela', () => {
     expect(status).toMatch(/<button type="button" id="market-accumulation"[^>]*title="Calculando…" aria-label="Calculando…"/);
   });
 
-  it('o espaçamento do botão é igual ao da Lateralização', () => {
+  it('o espaçamento do botão mantém 6 px (igual ao da Lateralização antes da spec 0051)', () => {
     const rule = (sel: string) => css.match(new RegExp('\\' + sel + '\\s*\\{([^}]*)\\}'))?.[1] ?? '';
     expect(rule('.accumulation-toggle')).toMatch(/padding:\s*2px 6px/);
     expect(rule('.accumulation-toggle')).toMatch(/margin:\s*-2px -6px/);
-    expect(rule('.lateral-toggle')).toMatch(/padding:\s*2px 6px/);
+    // Spec 0051: a Lateralização perdeu o percentual; a Zona de Acumulação mantém o espaçamento de 6 px.
+    expect(rule('.accumulation-toggle')).toMatch(/padding:\s*2px 6px/);
   });
 
   it('renderer atualiza o percentual, a classe neutral e o tooltip com todas as linhas', () => {

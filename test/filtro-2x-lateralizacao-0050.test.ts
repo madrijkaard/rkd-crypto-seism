@@ -8,7 +8,6 @@ import {
   matchesLateralTwice,
 } from '../app/shared/lateral-occurrences';
 import { filterRepeatedZones, hasRepeatedZones } from '../app/shared/repeated-zones';
-import { lateralShare } from '../app/shared/lateral-share';
 import { zoneHighlights, rowHighlightClass } from '../app/shared/zone-highlights';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
@@ -101,9 +100,7 @@ describe('spec 0050: filtro de pelo menos 2 ocorrências', () => {
     expect(JSON.stringify(rows)).toBe(copy);
   });
 
-  it('o percentual do botão conta só 2 ou mais ocorrências', () => {
-    expect(lateralShare(rows)).toEqual({ lateralCount: 2, total: 5, lateralPct: 40 });
-  });
+  // Spec 0051: o percentual saiu do botão de Lateralização.
 });
 
 describe('spec 0050: nada fora do botão de Lateralização muda', () => {
@@ -131,9 +128,9 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
 });
 
 describe('spec 0050: termo "2x" no botão de Lateralização', () => {
-  it('o "2x" fica entre o ícone e o percentual', () => {
+  it('o "2x" fica logo depois do ícone (spec 0051: sem percentual)', () => {
     expect(status).toContain(
-      '<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-2x" class="lateral-2x" aria-hidden="true">2x</span><span id="market-lateral-pct" class="signal-share-pct">—</span>',
+      '<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-2x" class="lateral-2x" aria-hidden="true">2x</span></button>',
     );
   });
 
