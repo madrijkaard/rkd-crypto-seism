@@ -112,8 +112,8 @@ describe('tooltip', () => {
 
 describe('tela', () => {
   it('CSS verde, vermelho e transição de cor', () => {
-    expect(css).toMatch(/\.reservoir-bubble--up\s*\{[^}]*border-color:\s*#3fd6c6[^}]*rgba\(38,\s*166,\s*154/);
-    expect(css).toMatch(/\.reservoir-bubble--down\s*\{[^}]*border-color:\s*#ff7b78[^}]*rgba\(239,\s*83,\s*80/);
+    expect(css).toMatch(/\.reservoir-bubble--up\s*\{[^}]*background:\s*#15803d[^}]*border-color:\s*#4ade80/);
+    expect(css).toMatch(/\.reservoir-bubble--down\s*\{[^}]*background:\s*#dc2626[^}]*border-color:\s*#f87171/);
     expect(css).toMatch(/\.reservoir-bubble \{ transition: transform 900ms cubic-bezier\(0\.22, 1, 0\.36, 1\), background 400ms ease, border-color 400ms ease; \}/);
     const blocks = css.match(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/g) ?? [];
     expect(blocks.some((b) => b.includes('.reservoir-bubble { transition: none; }'))).toBe(true);
