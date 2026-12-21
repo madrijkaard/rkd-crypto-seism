@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { LATERAL_ICON, lateralShare, lateralShareTooltip } from '../app/shared/lateral-share';
-import { filterRepeatedZones } from '../app/shared/repeated-zones';
+// Spec 0050: o botão de Lateralização passou a usar o filtro de pelo menos 2 ocorrências.
+import { filterLateralTwice } from '../app/shared/lateral-occurrences';
 import { formatSignalSharePct } from '../app/shared/market-signal-share';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
@@ -19,13 +20,14 @@ const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<m
 
 const REP5 = [2, 3, 2, 3, 2, 3, 2, 3, 2, 3]; // alterna 5 vezes
 const REP4 = [2, 3, 2, 3, 2, 3, 2, 3, 2]; // só 4 vezes
+const TWICE = [...REP5, 6, ...REP5]; // duas ocorrências separadas por Z6 (spec 0050)
 
 const ok = (symbol: string, p: number[]): MonitorRow => ({ symbol, status: 'ok', zone: p[p.length - 1], path: p });
-const other = (symbol: string, st: RowStatus): MonitorRow => ({ symbol, status: st, path: REP5 });
+const other = (symbol: string, st: RowStatus): MonitorRow => ({ symbol, status: st, path: TWICE });
 
-describe('spec 0043: percentual de Lateralização', () => {
+describe('spec 0043: percentual de Lateralização (spec 0050: conta só 2+ ocorrências)', () => {
   it('conta as linhas ok em Lateralização sobre o total de linhas ok', () => {
-    const rows = [ok('A', REP5), ok('B', REP4), ok('C', REP5), ok('D', [1, 2, 3, 4, 5])];
+    const rows = [ok('A', TWICE), ok('B', REP4), ok('C', TWICE), ok('D', [1, 2, 3, 4, 5])];
     const s = lateralShare(rows);
     expect(s.lateralCount).toBe(2);
     expect(s.total).toBe(4);
@@ -39,7 +41,7 @@ describe('spec 0043: percentual de Lateralização', () => {
   });
 
   it('linhas loading, unavailable e error ficam fora do total e do numerador', () => {
-    const s = lateralShare([ok('A', REP5), other('L', 'loading'), other('U', 'unavailable'), other('E', 'error')]);
+    const s = lateralShare([ok('A', TWICE), other('L', 'loading'), other('U', 'unavailable'), other('E', 'error')]);
     expect(s.total).toBe(1);
     expect(s.lateralCount).toBe(1);
   });
@@ -52,12 +54,12 @@ describe('spec 0043: percentual de Lateralização', () => {
   });
 
   it('o numerador é igual ao resultado do filtro "Lateralização"', () => {
-    const rows = [ok('A', REP5), ok('B', REP4), ok('C', [4, 5, 4, 5, 4, 5, 4, 5, 4, 5]), other('L', 'loading')];
-    expect(lateralShare(rows).lateralCount).toBe(filterRepeatedZones(rows, true).length);
+    const rows = [ok('A', TWICE), ok('B', REP4), ok('C', [4, 5, 4, 5, 4, 5, 4, 5, 4, 5]), other('L', 'loading')];
+    expect(lateralShare(rows).lateralCount).toBe(filterLateralTwice(rows, true).length);
   });
 
   it('arredonda o percentual e não altera as linhas recebidas', () => {
-    const rows = [ok('A', REP5), ok('B', REP4), ok('C', REP4)];
+    const rows = [ok('A', TWICE), ok('B', REP4), ok('C', REP4)];
     const copy = JSON.stringify(rows);
     const s = lateralShare(rows);
     expect(formatSignalSharePct(s.lateralPct)).toBe('33%');
@@ -65,9 +67,9 @@ describe('spec 0043: percentual de Lateralização', () => {
   });
 
   it('dica com contagem, total e percentual', () => {
-    const s = lateralShare([ok('A', REP5), ...Array.from({ length: 9 }, (_, i) => ok('N' + i, REP4))]);
+    const s = lateralShare([ok('A', TWICE), ...Array.from({ length: 9 }, (_, i) => ok('N' + i, REP4))]);
     expect(lateralShareTooltip(s)).toBe(
-      'Lateralização: caminho alternando 5 vezes entre 2 zonas vizinhas: 1/10 (10%) · clique para filtrar a tabela',
+      'Lateralização 2x: pelo menos 2 ocorrências de caminho alternando 5 vezes entre 2 zonas vizinhas: 1/10 (10%) · clique para filtrar a tabela',
     );
   });
 });
@@ -112,10 +114,11 @@ describe('spec 0043: botão na linha de status', () => {
     expect(renderer).toContain("lateralBtn.setAttribute('aria-pressed', String(repeatedZonesOnly));");
     expect(renderer).toContain('lateralIcon.innerHTML = LATERAL_ICON;');
     expect(renderer).toContain('renderLateral(snap.rows);');
-    expect(renderer).toContain('const repeatedFiltered = filterRepeatedZones(textFiltered, repeatedZonesOnly);');
+    // Spec 0050: a etapa da Lateralização passou a usar o filtro de pelo menos 2 ocorrências.
+    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
     expect(renderer).toMatch(/from '\.\.\/shared\/lateral-share\.js'/);
     const mod = read('app', 'shared', 'lateral-share.ts');
-    expect(mod).toMatch(/import \{ matchesRepeatedZones \} from '\.\/repeated-zones\.js'/);
+    expect(mod).toContain("import { matchesLateralTwice } from './lateral-occurrences.js'");
   });
 
   it('CSS: botão com cursor pointer e estado ativo em âmbar', () => {
