@@ -18,6 +18,8 @@ import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js'
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
+// Spec 0053: cor das bolhas conforme o último movimento entre zonas.
+import { movementLabel, ReservoirMovementTracker, Movement } from '../shared/reservoir-movement.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
@@ -712,6 +714,7 @@ tfSelect.addEventListener('change', () => {
 window.seism.onSnapshot((snap) => {
   snapshot = snap;
   updateBtcVariationQueue(snap);
+  trackReservoirMovement(snap);
   render();
 });
 // Marketcap: pedido uma única vez; ao chegar, a tabela é redesenhada na ordem por marketcap.
@@ -726,6 +729,7 @@ void window.seism.getSnapshot().then((snap) => {
   if (!snapshot) {
     snapshot = snap;
     updateBtcVariationQueue(snap);
+    trackReservoirMovement(snap);
     render();
   }
 });
@@ -824,11 +828,12 @@ function renderReservoir(animateNew: boolean): void {
     }
     const fs = bubbleFontSize(b.label, b.d) + 'px';
     if (el.style.fontSize !== fs) el.style.fontSize = fs;
-    const border = zoneBorder(b.zone);
-    if (el.style.borderColor !== border) el.style.borderColor = border;
+    // Spec 0053: verde se o último movimento foi de subida, vermelho se foi de queda.
+    const movement = movementTracker.movementOf(b.symbol);
+    applyBubbleMovement(el, movement, b.zone);
     const span = el.firstElementChild as HTMLElement;
     if (span.textContent !== b.label) span.textContent = b.label;
-    const tip = b.symbol + ' · Z' + b.zone;
+    const tip = b.symbol + ' · Z' + b.zone + ' · ' + movementLabel(movement);
     if (el.title !== tip) el.title = tip;
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
     if (el.style.transform !== tr) el.style.transform = tr;
@@ -877,3 +882,26 @@ document.addEventListener('keydown', (ev) => {
 window.addEventListener('resize', () => {
   if (reservoirOpen) renderReservoir(false);
 });
+
+// Spec 0053: acompanhamento do último movimento, atualizado a cada snapshot novo, mesmo com o modal fechado.
+const movementTracker = new ReservoirMovementTracker();
+
+function trackReservoirMovement(snap: MonitorSnapshot): void {
+  movementTracker.setTimeframe(snap.timeframe);
+  movementTracker.update(snap.rows);
+}
+
+const MOVEMENT_CLASSES: Record<Movement, string> = {
+  up: 'reservoir-bubble--up',
+  down: 'reservoir-bubble--down',
+  neutral: 'reservoir-bubble--neutral',
+};
+
+function applyBubbleMovement(el: HTMLElement, movement: Movement, zone: number): void {
+  for (const m of ['up', 'down', 'neutral'] as Movement[]) {
+    el.classList.toggle(MOVEMENT_CLASSES[m], m === movement);
+  }
+  // Neutra: borda na cor da zona. Verde/vermelha: a cor da borda vem da classe.
+  const border = movement === 'neutral' ? zoneBorder(zone) : '';
+  if (el.style.borderColor !== border) el.style.borderColor = border;
+}
