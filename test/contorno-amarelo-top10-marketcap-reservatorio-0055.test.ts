@@ -67,9 +67,11 @@ describe('tela', () => {
   it('CSS do anel amarelo sem mexer em fundo e borda', () => {
     const m = css.match(/\.reservoir-bubble\.reservoir-bubble--top10\s*\{([^}]*)\}/);
     expect(m).not.toBeNull();
-    expect(m![1]).toMatch(/outline:\s*2px solid var\(--yellow\);/);
-    expect(m![1]).toMatch(/outline-offset:\s*1px;/);
-    expect(m![1]).not.toMatch(/background|border-color|box-shadow/);
+    expect(m![1]).toMatch(/border-color:\s*#ffe600 !important;/);
+    expect(m![1]).toMatch(/border-width:\s*3px;/);
+    expect(m![1]).not.toMatch(/outline/);
+    // Spec 0056: o contorno único amarelo passa a ser a própria borda, com brilho externo.
+    expect(m![1]).not.toMatch(/background/);
     expect(css).toMatch(/\.reservoir-bubble--up\s*\{[^}]*background:\s*#15803d/);
     expect(css).toMatch(/\.reservoir-bubble--down\s*\{[^}]*background:\s*#dc2626/);
   });
