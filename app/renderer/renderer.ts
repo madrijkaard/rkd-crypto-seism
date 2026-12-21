@@ -18,6 +18,8 @@ import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js'
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
+// Spec 0055: contorno amarelo nas bolhas do top 10 por marketcap.
+import { topMarketCapSymbols } from '../shared/reservoir-top-marketcap.js';
 // Spec 0053: cor das bolhas conforme o último movimento entre zonas.
 import { movementLabel, ReservoirMovementTracker, Movement } from '../shared/reservoir-movement.js';
 import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
@@ -722,6 +724,8 @@ void window.seism
   .getMarketCaps()
   .then((caps) => {
     marketCaps = caps ?? {};
+    // Spec 0055: com o modal aberto, o top 10 do reservatório acompanha o marketcap.
+    if (reservoirOpen) renderReservoir(false);
     render();
   })
   .catch((err) => console.error('Falha ao obter o marketcap:', err));
@@ -797,6 +801,8 @@ function renderReservoir(animateNew: boolean): void {
   const layer = reservoirBubbles!;
   const snap = snapshot;
   const entries = reservoirEntries(snap.rows);
+  // Spec 0055: top 10 por marketcap entre as criptos do reservatório.
+  const topMarketCap = topMarketCapSymbols(snap.rows, marketCaps);
   const meta = reservoirMeta(snap.timeframe, entries.length, snap.lastCycleAt);
   if (reservoirMetaEl.textContent !== meta) reservoirMetaEl.textContent = meta;
   const width = tank.clientWidth;
@@ -833,7 +839,9 @@ function renderReservoir(animateNew: boolean): void {
     applyBubbleMovement(el, movement, b.zone);
     const span = el.firstElementChild as HTMLElement;
     if (span.textContent !== b.label) span.textContent = b.label;
-    const tip = b.symbol + ' · Z' + b.zone + ' · ' + movementLabel(movement);
+    const isTop = topMarketCap.has(b.symbol);
+    el.classList.toggle('reservoir-bubble--top10', isTop);
+    const tip = b.symbol + ' · Z' + b.zone + ' · ' + movementLabel(movement) + (isTop ? ' · Top 10 por marketcap' : '');
     if (el.title !== tip) el.title = tip;
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
     if (el.style.transform !== tr) el.style.transform = tr;
