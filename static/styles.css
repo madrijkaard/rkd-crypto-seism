@@ -181,13 +181,20 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 /* Spec 0053: cor das bolhas do reservatório conforme o último movimento entre zonas.
    Verde: subiu de nível. Vermelho: caiu. Neutra: ainda sem movimento observado (visual da spec 0052). */
 .reservoir-bubble { transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background 400ms ease, border-color 400ms ease; }
+/* Spec 0054: cores sólidas e vivas, sem o efeito metálico (sem brilho branco, transparência nem sombras internas). */
 .reservoir-bubble--up {
-  border-color: #3fd6c6;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(38,166,154,.55) 45%, rgba(20,110,100,.75) 100%);
+  background: #15803d;
+  border-color: #4ade80;
+  border-width: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
 }
 .reservoir-bubble--down {
-  border-color: #ff7b78;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(239,83,80,.55) 45%, rgba(150,35,35,.75) 100%);
+  background: #dc2626;
+  border-color: #f87171;
+  border-width: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  color: #ffffff;
 }
 @media (prefers-reduced-motion: reduce) {
   .reservoir-bubble { transition: none; }
