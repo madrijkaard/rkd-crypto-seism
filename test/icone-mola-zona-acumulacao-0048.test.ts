@@ -76,10 +76,11 @@ describe('spec 0048: botão de mola na linha de status', () => {
     expect(ACCUMULATION_ICON).toMatch(/^<svg /);
     expect(ACCUMULATION_ICON).toContain('width="24" height="24"');
     expect(ACCUMULATION_ICON).toContain('aria-hidden="true"');
-    expect(ACCUMULATION_ICON).toContain('#38bdf8');
-    expect(ACCUMULATION_ICON).toContain('#ffffff');
-    expect(ACCUMULATION_ICON.match(/<rect /g)).toHaveLength(4);
-    expect((ACCUMULATION_ICON.match(/<path /g) ?? []).length).toBeGreaterThanOrEqual(5);
+    // Spec 0057: a Zona de Acumulação passa a mostrar a seta em ziguezague dentro do canal.
+    expect(ACCUMULATION_ICON).toContain('#f0b90b');
+    expect(ACCUMULATION_ICON).toContain('#d1d4dc');
+    expect(ACCUMULATION_ICON).toContain('<polyline');
+    expect((ACCUMULATION_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
 
   it('CSS: cursor pointer, hover e estado ativo azul-ciano', () => {

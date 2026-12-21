@@ -18,14 +18,15 @@ const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<m
 
 
 describe('spec 0043: ícone de Lateralização', () => {
-  it('é um SVG 24×24 com âmbar, claro e aria-hidden', () => {
+  it('é um SVG 24×24 com a mola (spec 0057) e aria-hidden', () => {
     expect(LATERAL_ICON).toMatch(/^<svg /);
     expect(LATERAL_ICON).toContain('width="24" height="24"');
-    expect(LATERAL_ICON).toContain('#f0b90b');
-    expect(LATERAL_ICON).toContain('#d1d4dc');
+    // Spec 0057: a Lateralização passa a mostrar a mola.
+    expect(LATERAL_ICON).toContain('#38bdf8');
+    expect(LATERAL_ICON).toContain('#ffffff');
     expect(LATERAL_ICON).toContain('aria-hidden="true"');
-    expect(LATERAL_ICON).toContain('<polyline');
-    expect((LATERAL_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(5);
+    expect(LATERAL_ICON.match(/<rect /g)).toHaveLength(4);
+    expect((LATERAL_ICON.match(/<path /g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
 });
 
