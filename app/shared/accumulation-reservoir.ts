@@ -1,6 +1,8 @@
 /**
  * Spec 0058: Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
  * Só entram criptos ok, com zona atual válida e 3 zonas mais ativas vizinhas imediatas (matchesAdjacentTopZones).
+ * Spec 0059: além disso, só entram criptos ainda sem sinal (marketSignal(row) === undefined), para mostrar as que
+ * provavelmente estão mais próximas de iniciar um sinal de compra ou venda.
  * O nível compara a zona atual com as 3 mais ativas pela posição da zona:
  * 5 = acima das 3; 4 = a maior das 3; 3 = a do meio; 2 = a menor das 3; 1 = abaixo das 3.
  */
@@ -8,6 +10,7 @@
 import type { MonitorRow } from './monitor-types';
 import { matchesAdjacentTopZones } from './zone-activity.js';
 import { cryptoLabel, ReservoirEntry } from './reservoir-layout.js';
+import { marketSignal } from './market-signal.js';
 
 export type AccumulationLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -24,9 +27,12 @@ export const ACCUMULATION_LEVEL_LABELS: Readonly<Record<AccumulationLevel, { nam
 
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 
-/** Cripto que entra no reservatório: ok, 3 mais ativas vizinhas imediatas e zona atual válida (1..8). */
+/**
+ * Cripto que entra no reservatório: ok, 3 mais ativas vizinhas imediatas, zona atual válida (1..8)
+ * e ainda sem sinal de compra ou venda (spec 0059).
+ */
 export function isAccumulationReservoirRow(row: MonitorRow): boolean {
-  return matchesAdjacentTopZones(row) && validZone(row.zone);
+  return matchesAdjacentTopZones(row) && validZone(row.zone) && marketSignal(row) === undefined;
 }
 
 /** Nível (1..5) da cripto no reservatório, ou undefined quando ela não entra. */

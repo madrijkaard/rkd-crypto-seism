@@ -15,7 +15,7 @@ export interface AccumulationShare {
 /**
  * Conta as criptos em Zona de Acumulação em todas as linhas do snapshot (sem considerar filtros).
  * Numerador: linhas que entram no Reservatório de Zona de Acumulação (isAccumulationReservoirRow: 3 mais ativas
- * vizinhas imediatas e zona atual válida), as mesmas que aparecem como círculos no modal.
+ * vizinhas imediatas, zona atual válida e ainda sem sinal, spec 0059), as mesmas que aparecem como círculos no modal.
  * Base (100%): linhas carregadas, ou seja, com status ok, como os percentuais de Touro, Urso, Suporte,
  * Resistência e Lateralização.
  */
@@ -31,11 +31,11 @@ export function accumulationShare(rows: readonly MonitorRow[]): AccumulationShar
   return { accumulationCount, total, accumulationPct: (accumulationCount / total) * 100 };
 }
 
-/** Dica do botão, ex.: "Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 16/136 (12%) · clique para abrir o reservatório". */
+/** Dica do botão, ex.: "Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 16/136 (12%) · clique para abrir o reservatório". */
 export function accumulationShareTooltip(s: AccumulationShare): string {
   if (s.total === 0 || s.accumulationPct === undefined) return 'Calculando…';
   return (
-    'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: ' +
+    'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: ' +
     s.accumulationCount +
     '/' +
     s.total +
