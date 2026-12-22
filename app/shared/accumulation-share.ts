@@ -1,9 +1,10 @@
-// Percentual do botão de mola "Zona de Acumulação" na linha de status (spec 0049), no padrão da Lateralização (spec 0043).
+// Percentual do botão "Zona de Acumulação" na linha de status (spec 0049), no padrão da Lateralização (spec 0043).
+// Spec 0058: o botão abre o Reservatório de Zona de Acumulação; a contagem usa a mesma elegibilidade do reservatório.
 import type { MonitorRow } from './monitor-types';
-import { matchesAdjacentTopZones } from './zone-activity.js';
+import { isAccumulationReservoirRow } from './accumulation-reservoir.js';
 
 export interface AccumulationShare {
-  /** Linhas carregadas (status ok) que atendem à regra da Zona de Acumulação. */
+  /** Linhas carregadas (status ok) que entram no Reservatório de Zona de Acumulação (spec 0058). */
   accumulationCount: number;
   /** Total de criptos carregadas (linhas com status ok): equivale a 100%. */
   total: number;
@@ -13,7 +14,8 @@ export interface AccumulationShare {
 
 /**
  * Conta as criptos em Zona de Acumulação em todas as linhas do snapshot (sem considerar filtros).
- * Numerador: linhas que atendem a matchesAdjacentTopZones (as mesmas que o botão de mola deixaria na tabela).
+ * Numerador: linhas que entram no Reservatório de Zona de Acumulação (isAccumulationReservoirRow: 3 mais ativas
+ * vizinhas imediatas e zona atual válida), as mesmas que aparecem como círculos no modal.
  * Base (100%): linhas carregadas, ou seja, com status ok, como os percentuais de Touro, Urso, Suporte,
  * Resistência e Lateralização.
  */
@@ -23,13 +25,13 @@ export function accumulationShare(rows: readonly MonitorRow[]): AccumulationShar
   for (const row of rows) {
     if (row.status !== 'ok') continue;
     total++;
-    if (matchesAdjacentTopZones(row)) accumulationCount++;
+    if (isAccumulationReservoirRow(row)) accumulationCount++;
   }
   if (total === 0) return { accumulationCount: 0, total: 0, accumulationPct: undefined };
   return { accumulationCount, total, accumulationPct: (accumulationCount / total) * 100 };
 }
 
-/** Dica do botão, ex.: "Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 16/136 (12%) · clique para filtrar a tabela". */
+/** Dica do botão, ex.: "Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 16/136 (12%) · clique para abrir o reservatório". */
 export function accumulationShareTooltip(s: AccumulationShare): string {
   if (s.total === 0 || s.accumulationPct === undefined) return 'Calculando…';
   return (
@@ -39,6 +41,6 @@ export function accumulationShareTooltip(s: AccumulationShare): string {
     s.total +
     ' (' +
     Math.round(s.accumulationPct) +
-    '%) · clique para filtrar a tabela'
+    '%) · clique para abrir o reservatório'
   );
 }

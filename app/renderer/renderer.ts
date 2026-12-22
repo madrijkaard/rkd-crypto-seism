@@ -18,11 +18,21 @@ import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js'
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
+// Spec 0058: Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+import {
+  ACCUMULATION_LEVEL_COUNT,
+  ACCUMULATION_LEVEL_LABELS,
+  AccumulationLevel,
+  accumulationLevelLabel,
+  accumulationReservoirEmptyMessage,
+  accumulationReservoirEntries,
+  accumulationReservoirRows,
+} from '../shared/accumulation-reservoir.js';
 // Spec 0055: contorno amarelo nas bolhas do top 10 por marketcap.
 import { topMarketCapSymbols } from '../shared/reservoir-top-marketcap.js';
 // Spec 0053: cor das bolhas conforme o último movimento entre zonas.
 import { movementLabel, ReservoirMovementTracker, Movement } from '../shared/reservoir-movement.js';
-import { filterAdjacentTopZones, zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
+import { zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
 import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
 import {
@@ -124,8 +134,6 @@ let repeatedZonesOnly = false;
 // Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
 let overboughtOnly = false;
 let oversoldOnly = false;
-// Spec 0048: filtro "Zona de Acumulação", agora no botão de mola, no lugar do check-box.
-let adjacentZonesOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
 
@@ -574,6 +582,8 @@ function renderUnsafe(): void {
   renderWeather(snap.rows);
   // Spec 0052: com o modal aberto, o reservatório acompanha cada atualização.
   if (reservoirOpen) renderReservoir(false);
+  // Spec 0058: com o modal da Zona de Acumulação aberto, o reservatório de 5 níveis acompanha cada atualização.
+  if (accOpen) renderAccumulationReservoir();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -581,7 +591,6 @@ function renderUnsafe(): void {
   renderAccumulation(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
-  syncAccumulationButton();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
@@ -591,9 +600,9 @@ function renderUnsafe(): void {
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
   const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);
-  // Interseção com "Apenas Vizinhos" (3 mais ativas vizinhas imediatas; lógica E).
-  const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || adjacentZonesOnly;
+  // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
+  const visible = sequentialFiltered;
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -695,18 +704,6 @@ oversoldBtn.addEventListener('click', () => {
   render();
 });
 
-/** Spec 0048: deixa aria-pressed e a classe active do botão de mola coerentes com o filtro "Zona de Acumulação". */
-function syncAccumulationButton(): void {
-  accumulationBtn.setAttribute('aria-pressed', String(adjacentZonesOnly));
-  accumulationBtn.classList.toggle('active', adjacentZonesOnly);
-}
-
-// Spec 0048: botão de mola "Zona de Acumulação": cada clique liga ou desliga o filtro, com a mesma regra do check-box.
-accumulationBtn.addEventListener('click', () => {
-  adjacentZonesOnly = !adjacentZonesOnly;
-  syncAccumulationButton();
-  render();
-});
 
 // Troca de tempo gráfico.
 tfSelect.addEventListener('change', () => {
@@ -726,6 +723,8 @@ void window.seism
     marketCaps = caps ?? {};
     // Spec 0055: com o modal aberto, o top 10 do reservatório acompanha o marketcap.
     if (reservoirOpen) renderReservoir(false);
+    // Spec 0058: com o modal aberto, o top 10 do Reservatório de Zona de Acumulação acompanha o marketcap.
+    if (accOpen) renderAccumulationReservoir();
     render();
   })
   .catch((err) => console.error('Falha ao obter o marketcap:', err));
@@ -913,3 +912,181 @@ function applyBubbleMovement(el: HTMLElement, movement: Movement, zone: number):
   const border = movement === 'neutral' ? zoneBorder(zone) : '';
   if (el.style.borderColor !== border) el.style.borderColor = border;
 }
+
+// ---------------------------------------------------------------------------
+// Spec 0058: modal do Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+// Mesmo padrão do reservatório de zonas (spec 0052): mesmo visual, mesmo posicionamento (layoutReservoir com 5 faixas),
+// mesmas cores pelo último movimento e mesmo contorno do top 10 por marketcap.
+// ---------------------------------------------------------------------------
+const accBackdrop = $<HTMLDivElement>('#accumulation-reservoir-backdrop');
+const accCloseBtn = $<HTMLButtonElement>('#accumulation-reservoir-close');
+const accMetaEl = $<HTMLSpanElement>('#accumulation-reservoir-meta');
+const accBody = $<HTMLDivElement>('#accumulation-reservoir-body');
+let accOpen = false;
+let accTank: HTMLDivElement | undefined;
+let accEmpty: HTMLDivElement | undefined;
+const accCountEls = new Map<number, HTMLElement>();
+/** Círculos existentes, por símbolo: o mesmo elemento é reaproveitado e desliza até a nova posição. */
+const accBubbleEls = new Map<string, HTMLDivElement>();
+
+/** Largura da coluna de rótulos dos níveis ("Nível 5", "Acima", contagem). */
+const ACCUMULATION_LABEL_WIDTH = 84;
+
+function buildAccumulationReservoir(): void {
+  if (accTank) return;
+  const tank = document.createElement('div');
+  tank.id = 'accumulation-reservoir-tank';
+  tank.className = 'reservoir-tank';
+  const levels = document.createElement('div');
+  levels.className = 'reservoir-zones';
+  for (let level = ACCUMULATION_LEVEL_COUNT; level >= 1; level--) {
+    const info = ACCUMULATION_LEVEL_LABELS[level as AccumulationLevel];
+    const band = document.createElement('div');
+    band.className = 'reservoir-zone';
+    band.dataset.level = String(level);
+    band.title = info.tip;
+    const side = document.createElement('div');
+    side.className = 'reservoir-side accumulation-reservoir-side';
+    const name = document.createElement('span');
+    name.className = 'accumulation-reservoir-name';
+    name.textContent = info.name;
+    const short = document.createElement('span');
+    short.className = 'accumulation-reservoir-short';
+    short.textContent = info.short;
+    const count = document.createElement('span');
+    count.className = 'reservoir-count';
+    count.textContent = '0';
+    side.append(name, short, count);
+    band.append(side);
+    levels.append(band);
+    accCountEls.set(level, count);
+  }
+  const bubbles = document.createElement('div');
+  bubbles.id = 'accumulation-reservoir-bubbles';
+  bubbles.className = 'reservoir-bubbles';
+  tank.append(levels, bubbles);
+  const empty = document.createElement('div');
+  empty.id = 'accumulation-reservoir-empty';
+  empty.className = 'reservoir-empty';
+  empty.hidden = true;
+  accBody.append(tank, empty);
+  accTank = tank;
+  accEmpty = empty;
+}
+
+function showAccumulationEmpty(message: string | undefined): void {
+  const empty = accEmpty!;
+  const tank = accTank!;
+  if (message === undefined) {
+    if (!empty.hidden) empty.hidden = true;
+    if (tank.hidden) tank.hidden = false;
+    return;
+  }
+  if (empty.textContent !== message) empty.textContent = message;
+  if (empty.hidden) empty.hidden = false;
+  if (!tank.hidden) tank.hidden = true;
+}
+
+/** Redesenha o Reservatório de Zona de Acumulação com o último snapshot. */
+function renderAccumulationReservoir(): void {
+  buildAccumulationReservoir();
+  const tank = accTank!;
+  const layer = tank.querySelector<HTMLDivElement>('.reservoir-bubbles')!;
+  if (!snapshot) {
+    showAccumulationEmpty(accumulationReservoirEmptyMessage(true));
+    return;
+  }
+  const snap = snapshot;
+  const entries = accumulationReservoirEntries(snap.rows);
+  const meta = reservoirMeta(snap.timeframe, entries.length, snap.lastCycleAt);
+  if (accMetaEl.textContent !== meta) accMetaEl.textContent = meta;
+  if (entries.length === 0) {
+    showAccumulationEmpty(accumulationReservoirEmptyMessage(snap.loading));
+    for (const el of accBubbleEls.values()) el.remove();
+    accBubbleEls.clear();
+    return;
+  }
+  showAccumulationEmpty(undefined);
+  const width = tank.clientWidth;
+  const height = tank.clientHeight;
+  if (!(width > 0) || !(height > 0)) return;
+  // Spec 0055 aplicada a este reservatório: top 10 por marketcap entre as criptos que estão nele.
+  const topMarketCap = topMarketCapSymbols(accumulationReservoirRows(snap.rows), marketCaps);
+  const layout = layoutReservoir(entries, { width, height }, ACCUMULATION_LEVEL_COUNT, ACCUMULATION_LABEL_WIDTH);
+  for (let level = 1; level <= ACCUMULATION_LEVEL_COUNT; level++) {
+    const el = accCountEls.get(level)!;
+    const text = String(layout.counts[level - 1]);
+    if (el.textContent !== text) el.textContent = text;
+  }
+  const zoneOf = new Map(snap.rows.map((r) => [r.symbol, r.zone ?? 0]));
+  const seen = new Set<string>();
+  for (const b of layout.bubbles) {
+    seen.add(b.symbol);
+    let el = accBubbleEls.get(b.symbol);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'reservoir-bubble';
+      el.dataset.symbol = b.symbol;
+      el.append(document.createElement('span'));
+      accBubbleEls.set(b.symbol, el);
+      layer.append(el);
+    }
+    const size = b.d + 'px';
+    if (el.style.width !== size) {
+      el.style.width = size;
+      el.style.height = size;
+    }
+    const fs = bubbleFontSize(b.label, b.d) + 'px';
+    if (el.style.fontSize !== fs) el.style.fontSize = fs;
+    const movement = movementTracker.movementOf(b.symbol);
+    const zone = zoneOf.get(b.symbol) ?? 0;
+    applyBubbleMovement(el, movement, zone);
+    const span = el.firstElementChild as HTMLElement;
+    if (span.textContent !== b.label) span.textContent = b.label;
+    const isTop = topMarketCap.has(b.symbol);
+    el.classList.toggle('reservoir-bubble--top10', isTop);
+    const tip =
+      b.symbol + ' · Z' + zone + ' · ' + accumulationLevelLabel(b.zone as AccumulationLevel) + ' · ' + movementLabel(movement) +
+      (isTop ? ' · Top 10 por marketcap' : '');
+    if (el.title !== tip) el.title = tip;
+    const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
+    if (el.style.transform !== tr) el.style.transform = tr;
+  }
+  for (const [symbol, el] of accBubbleEls) {
+    if (!seen.has(symbol)) {
+      el.remove();
+      accBubbleEls.delete(symbol);
+    }
+  }
+}
+
+function openAccumulationReservoir(): void {
+  accOpen = true;
+  accBackdrop.hidden = false;
+  buildAccumulationReservoir();
+  renderAccumulationReservoir();
+  accCloseBtn.focus();
+}
+
+function closeAccumulationReservoir(): void {
+  if (!accOpen) return;
+  accOpen = false;
+  accBackdrop.hidden = true;
+  accumulationBtn.focus();
+}
+
+// Spec 0058: o botão "Zona de Acumulação" abre o reservatório em vez de filtrar a tabela.
+accumulationBtn.addEventListener('click', () => openAccumulationReservoir());
+accCloseBtn.addEventListener('click', () => closeAccumulationReservoir());
+accBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === accBackdrop) closeAccumulationReservoir();
+});
+document.addEventListener('keydown', (ev) => {
+  if (accOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeAccumulationReservoir();
+  }
+});
+window.addEventListener('resize', () => {
+  if (accOpen) renderAccumulationReservoir();
+});

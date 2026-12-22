@@ -79,19 +79,32 @@ export function bubbleFontSize(label: string, d: number): number {
   return Math.round(fs * 10) / 10;
 }
 
-/** Posições das bolhas: Z8 no topo, Z1 na base; ordem alfabética dentro da zona. */
-export function layoutReservoir(entries: readonly ReservoirEntry[], size: ReservoirSize): ReservoirLayout {
-  const counts = [0, 0, 0, 0, 0, 0, 0, 0];
-  const byZone: ReservoirEntry[][] = [[], [], [], [], [], [], [], []];
+export const RESERVOIR_BANDS = 8;
+
+/**
+ * Posições das bolhas: faixa mais alta no topo, faixa 1 na base; ordem alfabética dentro da faixa.
+ * `zone` é a faixa da bolha (zona 1..8 no reservatório de zonas; nível 1..5 no Reservatório de Zona de Acumulação, spec 0058).
+ * `bandCount` é o número de faixas (padrão 8); com o padrão o resultado é o mesmo da spec 0052.
+ */
+export function layoutReservoir(
+  entries: readonly ReservoirEntry[],
+  size: ReservoirSize,
+  bandCount: number = RESERVOIR_BANDS,
+  labelWidth: number = RESERVOIR_LABEL_WIDTH,
+): ReservoirLayout {
+  const label = Number.isFinite(labelWidth) && labelWidth >= 0 ? labelWidth : RESERVOIR_LABEL_WIDTH;
+  const bands = Number.isInteger(bandCount) && bandCount >= 1 ? bandCount : RESERVOIR_BANDS;
+  const counts = new Array<number>(bands).fill(0);
+  const byZone: ReservoirEntry[][] = Array.from({ length: bands }, () => []);
   for (const e of entries) {
-    if (e.zone < 1 || e.zone > 8) continue;
+    if (!Number.isInteger(e.zone) || e.zone < 1 || e.zone > bands) continue;
     byZone[e.zone - 1].push(e);
     counts[e.zone - 1]++;
   }
   for (const list of byZone) list.sort(byLabel);
 
-  const band = size.height / 8;
-  const usable = Math.max(1, size.width - RESERVOIR_LABEL_WIDTH - SIDE_PAD);
+  const band = size.height / bands;
+  const usable = Math.max(1, size.width - label - SIDE_PAD);
   const colsFor = (d: number) => Math.max(1, Math.floor((usable + RESERVOIR_GAP) / (d + RESERVOIR_GAP)));
   const fits = (d: number) => {
     const cols = colsFor(d);
@@ -110,17 +123,17 @@ export function layoutReservoir(entries: readonly ReservoirEntry[], size: Reserv
 
   const cols = colsFor(diameter);
   const bubbles: BubblePosition[] = [];
-  for (let z = 1; z <= 8; z++) {
+  for (let z = 1; z <= bands; z++) {
     const list = byZone[z - 1];
     if (!list.length) continue;
     const rowCount = Math.ceil(list.length / cols);
-    const top = (8 - z) * band;
+    const top = (bands - z) * band;
     const totalH = rowCount * (diameter + RESERVOIR_GAP) - RESERVOIR_GAP;
     const y0 = top + (band - totalH) / 2;
     for (let r = 0; r < rowCount; r++) {
       const row = list.slice(r * cols, (r + 1) * cols);
       const totalW = row.length * (diameter + RESERVOIR_GAP) - RESERVOIR_GAP;
-      const x0 = RESERVOIR_LABEL_WIDTH + (usable - totalW) / 2;
+      const x0 = label + (usable - totalW) / 2;
       row.forEach((e, i) => {
         bubbles.push({
           symbol: e.symbol,

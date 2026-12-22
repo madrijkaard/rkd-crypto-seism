@@ -83,7 +83,6 @@ select:focus { outline: 1px solid var(--accent); }
 /* Spec 0048: botão de mola "Zona de Acumulação" na linha de status, em azul-ciano #38bdf8. */
 .accumulation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; font: inherit; cursor: pointer; }
 .accumulation-toggle:hover { background: rgba(56, 189, 248, 0.12); }
-.accumulation-toggle.active, .accumulation-toggle[aria-pressed="true"] { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; }
 .accumulation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 #market-weather-icon { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
 .weather.neutral #market-weather-icon { color: var(--muted); }
@@ -148,8 +147,8 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 .reservoir-head{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 18px;border-bottom:1px solid var(--border)}
 .reservoir-head h2{margin:0;font-size:15px;font-weight:600;color:var(--text)}
 #reservoir-meta{color:var(--muted);font-size:12px}
-#reservoir-close{margin-left:auto;width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#reservoir-body{flex:1;padding:14px 18px 18px;min-height:0}
+#reservoir-close,#accumulation-reservoir-close{margin-left:auto;width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#reservoir-body,#accumulation-reservoir-body{flex:1;padding:14px 18px 18px;min-height:0}
 .reservoir-tank{position:relative;width:100%;height:100%;border-radius:16px;overflow:hidden;border:1px solid rgba(140,200,255,.28);
  background:linear-gradient(180deg, rgba(70,160,230,.30) 0%, rgba(40,120,210,.24) 18%, rgba(25,80,175,.26) 45%, rgba(14,48,125,.34) 72%, rgba(8,28,85,.46) 100%), #0f1626;
  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 3px rgba(255,255,255,.03), inset 0 -30px 60px rgba(0,10,40,.45), inset 14px 0 30px rgba(0,0,0,.25), inset -14px 0 30px rgba(0,0,0,.25)}
@@ -171,7 +170,7 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 .weather-toggle:hover { background: rgba(41, 98, 255, 0.12); }
 .weather-toggle:focus-visible { outline: 1px solid var(--accent); }
 .reservoir-backdrop[hidden] { display: none; }
-#reservoir-close:hover { background: var(--border); }
+#reservoir-close:hover, #accumulation-reservoir-close:hover { background: var(--border); }
 .reservoir-bubble.entering { animation: reservoir-appear 300ms ease-out; }
 @keyframes reservoir-appear { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
@@ -206,3 +205,10 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
   border-width: 3px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 8px 1px rgba(255, 230, 0, 0.75);
 }
+/* Spec 0058: Reservatório de Zona de Acumulação (5 níveis), no mesmo visual do reservatório de zonas. */
+#accumulation-reservoir-meta { color: var(--muted); font-size: 12px; }
+.accumulation-reservoir-side { width: 84px; gap: 1px; }
+.accumulation-reservoir-name { font-weight: 700; font-size: 13px; color: #e6edf7; text-shadow: 0 0 6px rgba(0, 0, 0, 0.6); }
+.accumulation-reservoir-short { font-size: 11px; color: #a9bddb; }
+.reservoir-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+.reservoir-empty[hidden], .reservoir-tank[hidden] { display: none; }

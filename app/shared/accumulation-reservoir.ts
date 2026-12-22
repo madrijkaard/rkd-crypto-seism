@@ -1,0 +1,72 @@
+/**
+ * Spec 0058: Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+ * Só entram criptos ok, com zona atual válida e 3 zonas mais ativas vizinhas imediatas (matchesAdjacentTopZones).
+ * O nível compara a zona atual com as 3 mais ativas pela posição da zona:
+ * 5 = acima das 3; 4 = a maior das 3; 3 = a do meio; 2 = a menor das 3; 1 = abaixo das 3.
+ */
+
+import type { MonitorRow } from './monitor-types';
+import { matchesAdjacentTopZones } from './zone-activity.js';
+import { cryptoLabel, ReservoirEntry } from './reservoir-layout.js';
+
+export type AccumulationLevel = 1 | 2 | 3 | 4 | 5;
+
+export const ACCUMULATION_LEVEL_COUNT = 5;
+
+/** Rótulos curtos de cada nível (o número e a descrição), do mais alto ao mais baixo na tela. */
+export const ACCUMULATION_LEVEL_LABELS: Readonly<Record<AccumulationLevel, { name: string; short: string; tip: string }>> = {
+  5: { name: 'Nível 5', short: 'Acima', tip: 'Nível 5: zona atual acima das 3 zonas mais ativas' },
+  4: { name: 'Nível 4', short: 'Maior', tip: 'Nível 4: zona atual é a maior das 3 zonas mais ativas' },
+  3: { name: 'Nível 3', short: 'Meio', tip: 'Nível 3: zona atual é a do meio das 3 zonas mais ativas' },
+  2: { name: 'Nível 2', short: 'Menor', tip: 'Nível 2: zona atual é a menor das 3 zonas mais ativas' },
+  1: { name: 'Nível 1', short: 'Abaixo', tip: 'Nível 1: zona atual abaixo das 3 zonas mais ativas' },
+};
+
+const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
+
+/** Cripto que entra no reservatório: ok, 3 mais ativas vizinhas imediatas e zona atual válida (1..8). */
+export function isAccumulationReservoirRow(row: MonitorRow): boolean {
+  return matchesAdjacentTopZones(row) && validZone(row.zone);
+}
+
+/** Nível (1..5) da cripto no reservatório, ou undefined quando ela não entra. */
+export function accumulationLevel(row: MonitorRow): AccumulationLevel | undefined {
+  if (!isAccumulationReservoirRow(row)) return undefined;
+  const zone = row.zone as number;
+  const [low, mid, high] = [...(row.mostActiveZones as number[])].sort((a, b) => a - b);
+  if (zone > high) return 5;
+  if (zone === high) return 4;
+  if (zone === mid) return 3;
+  if (zone === low) return 2;
+  return 1;
+}
+
+/** Texto do nível para a dica do círculo, ex.: "Nível 4 · Maior". */
+export function accumulationLevelLabel(level: AccumulationLevel): string {
+  const l = ACCUMULATION_LEVEL_LABELS[level];
+  return l.name + ' · ' + l.short;
+}
+
+/**
+ * Criptos do reservatório, de todas as linhas do snapshot (sem filtros nem busca da tabela).
+ * `zone` recebe o nível (1..5), para usar o mesmo posicionamento do reservatório de zonas.
+ */
+export function accumulationReservoirEntries(rows: readonly MonitorRow[]): ReservoirEntry[] {
+  const out: ReservoirEntry[] = [];
+  for (const row of rows) {
+    const level = accumulationLevel(row);
+    if (level === undefined) continue;
+    out.push({ symbol: row.symbol, label: cryptoLabel(row.symbol), zone: level });
+  }
+  return out;
+}
+
+/** Linhas que entram no reservatório (para o top 10 por marketcap entre elas). */
+export function accumulationReservoirRows(rows: readonly MonitorRow[]): MonitorRow[] {
+  return rows.filter(isAccumulationReservoirRow);
+}
+
+/** Mensagem quando não há círculos: "Carregando…" durante a carga, senão "Nenhuma cripto em Zona de Acumulação". */
+export function accumulationReservoirEmptyMessage(loading: boolean): string {
+  return loading ? 'Carregando…' : 'Nenhuma cripto em Zona de Acumulação';
+}

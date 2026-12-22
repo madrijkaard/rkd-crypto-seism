@@ -100,7 +100,3 @@ export function matchesAdjacentTopZones(row: MonitorRow): boolean {
   return row.status === 'ok' && hasAdjacentTopZones(row.mostActiveZones);
 }
 
-/** Com enabled = false devolve cópia de todas as linhas; com true, só as linhas ok com 3 mais ativas vizinhas. Preserva a ordem. */
-export function filterAdjacentTopZones(rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] {
-  return enabled ? rows.filter(matchesAdjacentTopZones) : [...rows];
-}
