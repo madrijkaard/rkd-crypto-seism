@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { filterRepeatedZones, filterSequentialZones } from '../app/shared/repeated-zones';
-import { filterAdjacentTopZones } from '../app/shared/zone-activity';
+import { matchesAdjacentTopZones } from '../app/shared/zone-activity';
+
+/** Spec 0058: o filtro da tabela saiu do app; o auxiliar repete a regra antiga para conferir a regra das vizinhas e as combinações. */
+const filterAdjacentTopZones = (rows: readonly MonitorRow[], enabled: boolean): MonitorRow[] =>
+  enabled ? rows.filter(matchesAdjacentTopZones) : [...rows];
 import type { MonitorRow } from '../app/shared/monitor-types';
 
 const root = path.resolve(__dirname, '..');
@@ -54,9 +58,10 @@ describe('spec 0035: novos labels dos checkboxes de filtros', () => {
 
   it('os checkboxes continuam sem persistência (sem checked no HTML) e o renderer escuta as mudanças', () => {
     expect(filter).not.toMatch(/<input id="(repeated|sequential|adjacent)-zones-filter"[^>]*checked/);
-    // Spec 0048: o botão de mola substitui o check-box e começa desligado (aria-pressed="false").
+    // Spec 0048: o botão substitui o check-box. Spec 0058: ele abre o reservatório e não tem mais aria-pressed.
     expect(renderer).toContain("'#market-accumulation'");
-    expect(html).toContain('id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false"');
+    expect(html).toContain('id="market-accumulation" class="signal-share accumulation-toggle"');
+    expect(html).not.toContain('accumulation-toggle" aria-pressed');
   });
 });
 

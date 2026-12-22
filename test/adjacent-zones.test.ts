@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import {
-  filterAdjacentTopZones,
-  hasAdjacentTopZones,
-  matchesAdjacentTopZones,
-} from '../app/shared/zone-activity';
+import { hasAdjacentTopZones, matchesAdjacentTopZones } from '../app/shared/zone-activity';
+import type { MonitorRow as AdjRow } from '../app/shared/monitor-types';
+
+/** Spec 0058: o filtro da tabela saiu do app; o auxiliar repete a regra antiga para conferir a regra das vizinhas e as combinações. */
+const filterAdjacentTopZones = (rows: readonly AdjRow[], enabled: boolean): AdjRow[] =>
+  enabled ? rows.filter(matchesAdjacentTopZones) : [...rows];
 import { filterRepeatedZones, filterSequentialZones } from '../app/shared/repeated-zones';
 import { filterRows } from '../app/shared/table-filter';
 import type { MonitorRow } from '../app/shared/monitor-types';
@@ -161,12 +162,15 @@ describe('checkbox "Apenas Vizinhos" na tela', () => {
     expect(filter).toContain('id="symbol-filter"');
     expect(filter).toContain('id="marketcap-sort"');
     expect(filter.indexOf('<div class="progress">')).toBeGreaterThan(filter.indexOf('id="marketcap-sort"'));
-    expect(html).toContain('<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false"');
+    // Spec 0058: o botão "Zona de Acumulação" abre o reservatório e não tem mais estado ligado/desligado.
+    expect(html).toContain('<button type="button" id="market-accumulation" class="signal-share accumulation-toggle"');
+    expect(html).toContain('aria-controls="accumulation-reservoir-modal"');
   });
-  it('o renderer aplica o filtro e escuta o botão de mola', () => {
-    expect(renderer).toContain('filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly)');
+  // Spec 0058: o botão não filtra mais a tabela; o clique abre o modal do Reservatório de Zona de Acumulação.
+  it('o renderer não filtra mais a tabela pela Zona de Acumulação e o clique abre o reservatório', () => {
+    expect(renderer).not.toContain('adjacentZonesOnly');
+    expect(renderer).not.toContain('filterAdjacentTopZones');
     expect(renderer).toContain("'#market-accumulation'");
-    expect(renderer).toContain("accumulationBtn.addEventListener('click'");
-    expect(renderer).toContain('|| adjacentZonesOnly');
+    expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");
   });
 });

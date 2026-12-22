@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { accumulationShare, accumulationShareTooltip } from '../app/shared/accumulation-share';
-import { filterAdjacentTopZones } from '../app/shared/zone-activity';
+import { accumulationReservoirEntries } from '../app/shared/accumulation-reservoir';
 import { formatSignalSharePct } from '../app/shared/market-signal-share';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
@@ -56,8 +56,10 @@ describe('spec 0049: cálculo do percentual', () => {
     expect(accumulationShare([])).toEqual({ accumulationCount: 0, total: 0, accumulationPct: undefined });
   });
 
-  it('o numerador é igual ao resultado do filtro do botão de mola', () => {
-    expect(accumulationShare(rows).accumulationCount).toBe(filterAdjacentTopZones(rows, true).length);
+  // Spec 0058: o botão abre o reservatório; o numerador é igual à quantidade de círculos do reservatório.
+  it('o numerador é igual à quantidade de círculos do Reservatório de Zona de Acumulação', () => {
+    expect(accumulationShare(rows).accumulationCount).toBe(accumulationReservoirEntries(rows).length);
+    expect(accumulationShare(rows).accumulationCount).toBe(2);
   });
 
   it('o texto do percentual é inteiro arredondado, ou "—" sem base', () => {
@@ -71,7 +73,7 @@ describe('spec 0049: tooltip dinâmico', () => {
   it('mostra a regra, a contagem X/Y e o percentual arredondado', () => {
     const rows = [ok('A', [3, 4, 5]), ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
     expect(accumulationShareTooltip(accumulationShare(rows))).toBe(
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 1/3 (33%) · clique para filtrar a tabela',
+      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 1/3 (33%) · clique para abrir o reservatório',
     );
   });
 
@@ -105,8 +107,10 @@ describe('spec 0049: percentual na tela', () => {
     expect(renderer).toContain('renderAccumulation(snap.rows);');
   });
 
-  it('o filtro do botão de mola continua igual', () => {
-    expect(renderer).toContain('const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);');
-    expect(renderer).toContain('adjacentZonesOnly = !adjacentZonesOnly;');
+  // Spec 0058: o botão não filtra mais a tabela; o clique abre o Reservatório de Zona de Acumulação.
+  it('o botão não filtra mais a tabela e abre o Reservatório de Zona de Acumulação', () => {
+    expect(renderer).not.toContain('adjacentZonesOnly');
+    expect(renderer).not.toContain('filterAdjacentTopZones');
+    expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");
   });
 });

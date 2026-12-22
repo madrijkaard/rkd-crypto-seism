@@ -140,7 +140,8 @@ describe('spec 0044: botões na linha de status', () => {
     expect(renderer).toContain('oversoldOnly = !oversoldOnly;');
     expect(renderer).toContain("overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));");
     expect(renderer).toContain("oversoldBtn.setAttribute('aria-pressed', String(oversoldOnly));");
-    expect(renderer).toContain('|| overboughtOnly || oversoldOnly ||');
+    // Spec 0058: a Zona de Acumulação saiu do filterActive; os filtros de direção continuam nele.
+    expect(renderer).toContain('|| overboughtOnly || oversoldOnly;');
     expect(renderer).toMatch(/from '\.\.\/shared\/overbought-oversold-icons\.js'/);
   });
 

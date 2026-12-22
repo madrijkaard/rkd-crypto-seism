@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { ACCUMULATION_ICON } from '../app/shared/accumulation-icon';
-import { filterAdjacentTopZones, hasAdjacentTopZones } from '../app/shared/zone-activity';
+import { hasAdjacentTopZones, matchesAdjacentTopZones } from '../app/shared/zone-activity';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
 // Spec 0048: o check-box "Zona de Acumulação" vira o botão de mola na linha de status, com a mesma função.
@@ -46,7 +46,8 @@ describe('spec 0048: remoção do check-box "Zona de Acumulação"', () => {
 describe('spec 0048: botão de mola na linha de status', () => {
   it('é um botão desligado no início, com percentual (spec 0049) e tooltip inicial "Calculando…"', () => {
     expect(status).toContain(
-      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" aria-pressed="false" title="Calculando…" aria-label="Calculando…">' +
+      // Spec 0058: sem aria-pressed; o botão abre o modal do reservatório.
+      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal">' +
         '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>',
     );
     expect(status).toContain('market-accumulation-pct');
@@ -83,36 +84,38 @@ describe('spec 0048: botão de mola na linha de status', () => {
     expect((ACCUMULATION_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(5);
   });
 
-  it('CSS: cursor pointer, hover e estado ativo azul-ciano', () => {
+  // Spec 0058: o estado ativo (filtro ligado) saiu; cursor e hover continuam.
+  it('CSS: cursor pointer e hover azul-ciano, sem estado ativo', () => {
     expect(css).toMatch(/\.accumulation-toggle\s*\{[^}]*cursor:\s*pointer/);
     expect(css).toMatch(/\.accumulation-toggle:hover\s*\{[^}]*rgba\(56, 189, 248, 0\.12\)/);
-    expect(css).toMatch(/\.accumulation-toggle\[aria-pressed="true"\]\s*\{[^}]*rgba\(56, 189, 248, 0\.18\)[^}]*border-color:\s*#38bdf8/);
+    expect(css).not.toMatch(/\.accumulation-toggle\.active/);
+    expect(css).not.toMatch(/\.accumulation-toggle\[aria-pressed="true"\]/);
   });
 
-  it('renderer coloca o ícone, alterna o mesmo estado no clique e sincroniza o botão', () => {
+  // Spec 0058: o clique abre o reservatório, sem alternar filtro.
+  it('renderer coloca o ícone e abre o reservatório no clique', () => {
     expect(renderer).toMatch(/from '\.\.\/shared\/accumulation-icon\.js'/);
     expect(renderer).toContain("$<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;");
-    expect(renderer).toContain('adjacentZonesOnly = !adjacentZonesOnly;');
-    expect(renderer).toContain("accumulationBtn.addEventListener('click', () => {");
-    expect(renderer).toContain("accumulationBtn.setAttribute('aria-pressed', String(adjacentZonesOnly));");
-    expect(renderer).toContain("accumulationBtn.classList.toggle('active', adjacentZonesOnly);");
-    expect(renderer).toContain('syncAccumulationButton();');
+    expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");
+    expect(renderer).not.toContain('adjacentZonesOnly');
+    expect(renderer).not.toContain('syncAccumulationButton');
   });
 });
 
 describe('spec 0048: função da Zona de Acumulação intacta', () => {
   const rows = [ok('ADJ', [5, 3, 4]), ok('GAP', [5, 3, 2]), ok('TOP', [8, 6, 7])];
 
-  it('continua usando filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly) e filterActive', () => {
-    expect(renderer).toContain('const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);');
-    expect(renderer).toContain('|| adjacentZonesOnly;');
-    expect(renderer).toContain('let adjacentZonesOnly = false;');
+  it('não filtra mais a tabela pela Zona de Acumulação; os outros filtros continuam', () => {
+    expect(renderer).toContain('const visible = sequentialFiltered;');
+    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly;");
+    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
+    expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
   });
 
   it('a regra das 3 mais ativas vizinhas continua igual', () => {
     expect(hasAdjacentTopZones([5, 3, 4])).toBe(true);
     expect(hasAdjacentTopZones([5, 3, 2])).toBe(false);
-    expect(filterAdjacentTopZones(rows, true).map((r) => r.symbol)).toEqual(['ADJ', 'TOP']);
-    expect(filterAdjacentTopZones(rows, false).map((r) => r.symbol)).toEqual(['ADJ', 'GAP', 'TOP']);
+    expect(rows.filter(matchesAdjacentTopZones).map((r) => r.symbol)).toEqual(['ADJ', 'TOP']);
+    expect(rows.map((r) => r.symbol)).toEqual(['ADJ', 'GAP', 'TOP']);
   });
 });

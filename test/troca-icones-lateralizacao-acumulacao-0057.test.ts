@@ -37,7 +37,8 @@ describe('troca das imagens', () => {
     expect(renderer).toContain('lateralIcon.innerHTML = LATERAL_ICON;');
     expect(renderer).toContain("$<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;");
     expect(renderer).toContain('filterLateralTwice');
-    expect(renderer).toContain('filterAdjacentTopZones');
+    // Spec 0058: a regra das vizinhas continua, agora no Reservatório de Zona de Acumulação.
+    expect(renderer).toContain('accumulationReservoirEntries');
   });
   it('HTML mantém a ordem dos botões, o 2x e o percentual', () => {
     expect(html.indexOf('id="market-lateral"')).toBeLessThan(html.indexOf('id="market-accumulation"'));

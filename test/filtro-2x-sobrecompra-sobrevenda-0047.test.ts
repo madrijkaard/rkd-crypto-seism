@@ -184,7 +184,8 @@ describe('spec 0047: nada fora dos dois botões muda', () => {
     expect(renderer).not.toContain('filterSequentialDirection(');
     // Spec 0050: a etapa da Lateralização passou a usar o filtro de pelo menos 2 ocorrências.
     expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
-    expect(renderer).toContain('const visible = filterAdjacentTopZones(sequentialFiltered, adjacentZonesOnly);');
+    // Spec 0058: a Zona de Acumulação não filtra mais a tabela.
+    expect(renderer).toContain('const visible = sequentialFiltered;');
   });
 });
 
