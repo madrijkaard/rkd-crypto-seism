@@ -73,7 +73,8 @@ describe('spec 0049: tooltip dinâmico', () => {
   it('mostra a regra, a contagem X/Y e o percentual arredondado', () => {
     const rows = [ok('A', [3, 4, 5]), ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
     expect(accumulationShareTooltip(accumulationShare(rows))).toBe(
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem: 1/3 (33%) · clique para abrir o reservatório',
+      // Spec 0059: a dica diz que são criptos ainda sem sinal.
+      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/3 (33%) · clique para abrir o reservatório',
     );
   });
 
