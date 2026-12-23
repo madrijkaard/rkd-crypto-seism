@@ -12,6 +12,8 @@ import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0068: percentuais dos botões de Sobrecomprado e Sobrevendido.
 import { overboughtShareTooltip, oversoldShareTooltip, sequentialOccurrencesShare } from '../shared/sequential-share.js';
+// Spec 0069: percentual do botão de Lateralização.
+import { lateralOccurrencesShare, lateralOccurrencesShareTooltip } from '../shared/lateral-occurrences-share.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
@@ -125,6 +127,8 @@ const accumulationPctEl = $<HTMLSpanElement>('#market-accumulation-pct');
 // Spec 0068: percentuais à direita dos ícones de Sobrecomprado e Sobrevendido.
 const overboughtPctEl = $<HTMLSpanElement>('#market-overbought-pct');
 const oversoldPctEl = $<HTMLSpanElement>('#market-oversold-pct');
+// Spec 0069: percentual à direita do ícone de Lateralização.
+const lateralPctEl = $<HTMLSpanElement>('#market-lateral-pct');
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -485,6 +489,14 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
  * sem considerar os filtros da tabela, como o percentual de Lateralização.
  */
 /** Spec 0068: percentuais de Sobrecomprado e Sobrevendido, calculados sobre todas as linhas ok do snapshot. */
+/** Spec 0069: percentual de Lateralização, calculado sobre todas as linhas ok do snapshot. */
+function renderLateralShare(rows: readonly MonitorRow[]): void {
+  const share = lateralOccurrencesShare(rows);
+  setShareText(lateralPctEl, formatSignalSharePct(share.lateralPct));
+  lateralBtn.classList.toggle('neutral', share.total === 0);
+  setTip(lateralBtn, lateralOccurrencesShareTooltip(share));
+}
+
 function renderDirectionShare(rows: readonly MonitorRow[]): void {
   const share = sequentialOccurrencesShare(rows);
   setShareText(overboughtPctEl, formatSignalSharePct(share.overboughtPct));
@@ -639,6 +651,8 @@ function renderUnsafe(): void {
   renderAccumulation(snap.rows);
   // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
   renderDirectionShare(snap.rows);
+  // Lateralização na linha de status (todas as paridades, independente dos filtros).
+  renderLateralShare(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
