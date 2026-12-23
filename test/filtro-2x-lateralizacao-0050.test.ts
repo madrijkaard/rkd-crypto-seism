@@ -132,7 +132,7 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
 describe('spec 0050: termo "2x" no botão de Lateralização (removido pela spec 0066)', () => {
   it('o botão mostra só o ícone, sem o "2x" (spec 0066)', () => {
     expect(status).toContain(
-      '<span id="market-lateral-icon" class="signal-share-icon"></span></button>',
+      '<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span></button>', // spec 0069: percentual
     );
     expect(status).not.toContain('market-lateral-2x');
   });

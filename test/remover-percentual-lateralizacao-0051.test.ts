@@ -19,21 +19,21 @@ const TIP =
 const rule = (sel: string) => css.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}'))?.[1] ?? '';
 
 describe('spec 0051: botão de Lateralização sem percentual', () => {
-  it('o botão tem só o ícone (spec 0066: sem o "2x"), com tooltip fixo sem percentual', () => {
+  it('o botão tem o ícone (spec 0066: sem o "2x") e, desde a spec 0069, o percentual', () => {
     expect(status).toContain(
       '<button type="button" id="market-lateral" class="signal-share lateral-toggle" aria-pressed="false" title="' +
         TIP +
         '" aria-label="' +
         TIP +
-        '"><span id="market-lateral-icon" class="signal-share-icon"></span></button>',
+        '"><span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span></button>',
     );
-    expect(html).not.toContain('market-lateral-pct');
+    expect(html).toContain('market-lateral-pct');
     expect(TIP).not.toContain('%');
   });
 
-  it('renderer não atualiza mais percentual, classe neutral nem tooltip da Lateralização', () => {
-    for (const s of ['lateralPctEl', 'renderLateral', 'lateralShare', 'market-lateral-pct']) {
-      expect(renderer).not.toContain(s);
+  it('renderer volta a atualizar o percentual da Lateralização (spec 0069)', () => {
+    for (const s of ['lateralPctEl', 'renderLateralShare', 'lateralOccurrencesShare', 'market-lateral-pct']) {
+      expect(renderer).toContain(s);
     }
     expect(renderer).toContain("import { LATERAL_ICON } from '../shared/lateral-share.js';");
     expect(renderer).toContain('lateralIcon.innerHTML = LATERAL_ICON;');

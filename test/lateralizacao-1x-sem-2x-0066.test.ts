@@ -33,7 +33,8 @@ const NONE = alt(3, 4, 8);
 
 describe('spec 0066: botão de Lateralização sem "2x"', () => {
   it('o botão mostra só o ícone', () => {
-    expect(status).toContain('<span id="market-lateral-icon" class="signal-share-icon"></span></button>');
+    // Spec 0069: percentual à direita do ícone.
+    expect(status).toContain('<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span></button>');
     expect(html).not.toContain('market-lateral-2x');
     expect(html).not.toContain('lateral-2x');
   });

@@ -39,8 +39,8 @@ describe('spec 0043: botão na linha de status', () => {
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
     expect(html.match(/id="market-lateral"/g)).toHaveLength(1);
     expect(status).toContain('id="market-lateral-icon"');
-    // Spec 0051: o percentual saiu do botão de Lateralização.
-    expect(status).not.toContain('market-lateral-pct');
+    // Spec 0051: o percentual saiu do botão de Lateralização. Spec 0069: o percentual voltou.
+    expect(status).toContain('market-lateral-pct');
   });
 
   it('o check-box "Lateralização" saiu da linha de filtros e os outros continuam', () => {
@@ -58,8 +58,8 @@ describe('spec 0043: botão na linha de status', () => {
     expect(renderer).toContain('repeatedZonesOnly = !repeatedZonesOnly;');
     expect(renderer).toContain("lateralBtn.setAttribute('aria-pressed', String(repeatedZonesOnly));");
     expect(renderer).toContain('lateralIcon.innerHTML = LATERAL_ICON;');
-    // Spec 0051: sem percentual, não há mais renderLateral.
-    expect(renderer).not.toContain('renderLateral');
+    // Spec 0051: sem percentual, não havia mais renderLateral. Spec 0069: renderLateralShare atualiza o percentual.
+    expect(renderer).toContain('renderLateralShare(snap.rows);');
     // Spec 0050: a etapa da Lateralização passou a usar o filtro de pelo menos 2 ocorrências.
     expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
     expect(renderer).toMatch(/from '\.\.\/shared\/lateral-share\.js'/);

@@ -41,8 +41,8 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
     for (const id of IDS) {
       expect(html.match(new RegExp('id="' + id + '"', 'g'))).toHaveLength(1);
       expect(html).toContain('id="' + id + '-icon"');
-      // Spec 0068: Sobrecomprado e Sobrevendido passaram a ter percentual; só a Lateralização continua sem.
-      if (id !== 'market-lateral') expect(html).toContain('id="' + id + '-pct"');
+      // Spec 0068 e 0069: todos os indicadores com percentual, inclusive a Lateralização.
+      expect(html).toContain('id="' + id + '-pct"');
     }
   });
 
