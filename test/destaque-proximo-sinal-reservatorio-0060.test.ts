@@ -168,13 +168,13 @@ describe('spec 0060: renderer e CSS', () => {
     expect((renderer.match(/reservoir-bubble--near-signal/g) ?? []).length).toBe(1);
   });
 
-  it('o CSS define o azul escuro depois de --up e --down, sem mexer em fundo e borda', () => {
+  it('o CSS define o azul claro vivo (spec 0061) depois de --up e --down, sem mexer em fundo e borda', () => {
     const rule = css.match(/\.reservoir-bubble\.reservoir-bubble--near-signal\s*\{([^}]*)\}/);
     expect(rule).not.toBeNull();
     const body = rule![1];
-    expect(body).toMatch(/color:\s*#0a1f66/);
+    expect(body).toMatch(/color:\s*#38bdf8/);
     expect(body).toMatch(/font-weight:\s*700/);
-    expect(body).toMatch(/text-shadow:\s*0 0 3px rgba\(255, 255, 255, 0\.7\)/);
+    expect(body).toMatch(/text-shadow:\s*0 1px 2px rgba\(0, 0, 0, 0\.85\)/);
     expect(body).not.toMatch(/background|border/);
     const at = css.indexOf('.reservoir-bubble.reservoir-bubble--near-signal');
     expect(at).toBeGreaterThan(css.indexOf('.reservoir-bubble--up {'));
