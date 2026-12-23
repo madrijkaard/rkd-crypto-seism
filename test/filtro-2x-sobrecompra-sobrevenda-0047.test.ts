@@ -193,8 +193,9 @@ describe('spec 0047: nada fora dos dois botões muda', () => {
 
 describe('spec 0047: termo "2x" nos botões (removido pela spec 0065)', () => {
   it('cada botão mostra só a imagem, sem o "2x" (spec 0065)', () => {
-    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span></button>');
-    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span></button>');
+    // Spec 0068: percentual à direita do ícone.
+    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-pct" class="signal-share-pct">—</span></button>');
+    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span><span id="market-oversold-pct" class="signal-share-pct">—</span></button>');
     expect(status).not.toContain('market-overbought-2x');
     expect(status).not.toContain('market-oversold-2x');
   });

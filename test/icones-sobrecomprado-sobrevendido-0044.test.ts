@@ -119,8 +119,9 @@ describe('spec 0044: botões na linha de status', () => {
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
-    expect(status).not.toContain('market-overbought-pct');
-    expect(status).not.toContain('market-oversold-pct');
+    // Spec 0068: os botões passaram a mostrar o percentual à direita do ícone.
+    expect(status).toContain('id="market-overbought-pct"');
+    expect(status).toContain('id="market-oversold-pct"');
   });
 
   it('o check-box "Sobrecompra/Sobrevenda" saiu e "Zona de Acumulação" continua', () => {

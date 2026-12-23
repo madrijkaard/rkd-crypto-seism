@@ -34,8 +34,9 @@ const syms = (rows: readonly MonitorRow[]) => rows.map((r) => r.symbol);
 
 describe('spec 0065: botões de Sobrecomprado e Sobrevendido sem "2x"', () => {
   it('os dois botões mostram só a imagem do velocímetro', () => {
-    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span></button>');
-    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span></button>');
+    // Spec 0068: percentual à direita do ícone.
+    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-pct" class="signal-share-pct">—</span></button>');
+    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span><span id="market-oversold-pct" class="signal-share-pct">—</span></button>');
     expect(status).not.toContain('market-overbought-2x');
     expect(status).not.toContain('market-oversold-2x');
     expect(status).not.toContain('direction-2x');
