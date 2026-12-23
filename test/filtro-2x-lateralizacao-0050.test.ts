@@ -44,8 +44,9 @@ describe('spec 0050: contagem de ocorrências de Lateralização como no Detalhe
     expect(countRepeatedOccurrences(THREE)).toBe(3);
   });
 
-  it('blocos encostados de pares diferentes viram um trecho contínuo e contam 1', () => {
-    expect(countRepeatedOccurrences([...alt(3, 4, 10), ...alt(4, 5, 10)])).toBe(1);
+  it('blocos encostados de pares diferentes na zona compartilhada são dois trechos de pares completos e contam 2 (spec 0063)', () => {
+    // juntado: (Z3, Z4) × 5 e, a partir do Z4 compartilhado, (Z4, Z5) × 5
+    expect(countRepeatedOccurrences([...alt(3, 4, 10), ...alt(4, 5, 10)])).toBe(2);
   });
 
   it('menos de 5 alternâncias não conta; repetições consecutivas são juntadas', () => {

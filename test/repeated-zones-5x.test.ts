@@ -35,12 +35,14 @@ describe('spec 0032: regra de "Zonas Repetidas 5x"', () => {
     [[5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5]],
     [[7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]],
     [[3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3]],
-  ])('5 repetições ou mais %j ativam o filtro e a aura; o fundo amarelo a partir da 10ª entrada enquanto a dupla seguir repetindo (spec 0062)', (p) => {
+  ])('5 repetições ou mais %j ativam o filtro e a aura; aura e fundo amarelo só até o último par completo (spec 0063)', (p) => {
     expect(hasRepeatedZones(p)).toBe(true);
     expect(filterRepeatedZones([ok(p, 'REPUSDT')], true).map((r) => r.symbol)).toEqual(['REPUSDT']);
-    expect(zoneHighlights(p).repeated).toEqual(p.map((_, i) => i)); // spec 0062: aura em todo o trecho contínuo
-    expect(activeRepeatedZones(ok(p))).toBe(true);
-    expect(rowHighlightClass(ok(p))).toBe('row-rep-5x');
+    const complete = p.length % 2 === 0;
+    const end = complete ? p.length : p.length - 1;
+    expect(zoneHighlights(p).repeated).toEqual(p.map((_, i) => i).slice(0, end)); // spec 0063: só pares completos
+    expect(activeRepeatedZones(ok(p))).toBe(complete);
+    expect(rowHighlightClass(ok(p))).toBe(complete ? 'row-rep-5x' : '');
   });
 
   it('5x no meio do caminho passa no filtro e ganha aura, mas não pinta a linha se a zona atual saiu', () => {
