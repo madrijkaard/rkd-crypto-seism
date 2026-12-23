@@ -198,6 +198,13 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 @media (prefers-reduced-motion: reduce) {
   .reservoir-bubble { transition: none; }
 }
+/* Spec 0060: nome em azul escuro no Reservatório de Zona de Acumulação quando a cripto (níveis 5 e 1) está a 1 zona
+   de entrar em sinal. Só muda o texto; fundo e borda (--up, --down, neutra e --top10) continuam iguais. */
+.reservoir-bubble.reservoir-bubble--near-signal {
+  color: #0a1f66;
+  font-weight: 700;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
+}
 /* Spec 0055; spec 0056: contorno único amarelo vivo nas bolhas do top 10 por marketcap. */
 .reservoir-bubble.reservoir-bubble--top10 {
   border-color: #ffe600 !important;

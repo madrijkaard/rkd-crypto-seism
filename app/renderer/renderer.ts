@@ -27,6 +27,8 @@ import {
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
   accumulationReservoirRows,
+  // Spec 0060: destaque do nome em azul escuro quando a cripto está a 1 zona de entrar em sinal (níveis 5 e 1).
+  isNearSignalInAccumulationReservoir,
 } from '../shared/accumulation-reservoir.js';
 // Spec 0055: contorno amarelo nas bolhas do top 10 por marketcap.
 import { topMarketCapSymbols } from '../shared/reservoir-top-marketcap.js';
@@ -1019,6 +1021,8 @@ function renderAccumulationReservoir(): void {
     if (el.textContent !== text) el.textContent = text;
   }
   const zoneOf = new Map(snap.rows.map((r) => [r.symbol, r.zone ?? 0]));
+  // Spec 0060: linha do snapshot atual por símbolo, para avaliar o destaque de proximidade de sinal.
+  const rowOf = new Map(snap.rows.map((r) => [r.symbol, r]));
   const seen = new Set<string>();
   for (const b of layout.bubbles) {
     seen.add(b.symbol);
@@ -1045,9 +1049,15 @@ function renderAccumulationReservoir(): void {
     if (span.textContent !== b.label) span.textContent = b.label;
     const isTop = topMarketCap.has(b.symbol);
     el.classList.toggle('reservoir-bubble--top10', isTop);
+    // Spec 0060: nome em azul escuro e dica complementar quando a cripto está a 1 zona de entrar em sinal.
+    const row = rowOf.get(b.symbol);
+    const isNearSignal = row !== undefined && isNearSignalInAccumulationReservoir(row);
+    el.classList.toggle('reservoir-bubble--near-signal', isNearSignal);
+    const level = b.zone as AccumulationLevel;
     const tip =
-      b.symbol + ' · Z' + zone + ' · ' + accumulationLevelLabel(b.zone as AccumulationLevel) + ' · ' + movementLabel(movement) +
-      (isTop ? ' · Top 10 por marketcap' : '');
+      b.symbol + ' · Z' + zone + ' · ' + accumulationLevelLabel(level) + ' · ' + movementLabel(movement) +
+      (isTop ? ' · Top 10 por marketcap' : '') +
+      (isNearSignal ? (level === 5 ? ' · A 1 zona de sinal de compra' : ' · A 1 zona de sinal de venda') : '');
     if (el.title !== tip) el.title = tip;
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
     if (el.style.transform !== tr) el.style.transform = tr;

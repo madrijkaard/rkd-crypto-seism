@@ -47,6 +47,24 @@ export function accumulationLevel(row: MonitorRow): AccumulationLevel | undefine
   return 1;
 }
 
+/**
+ * Spec 0060: destaque de cripto a 1 zona de entrar em sinal, só nos níveis 5 e 1 do Reservatório de Zona de Acumulação.
+ * true somente quando a linha está no nível 5 ou 1, leastActiveZones tem exatamente 2 inteiros válidos (1..8) e
+ * pelo menos uma delas, z, é vizinha imediata da zona atual (|zona - z| === 1) e fica do mesmo lado das 3 mais ativas
+ * (z > maior das 3 no nível 5; z < menor das 3 no nível 1). Nos demais casos, false.
+ */
+export function isNearSignalInAccumulationReservoir(row: MonitorRow): boolean {
+  const level = accumulationLevel(row);
+  if (level !== 5 && level !== 1) return false;
+  const bottom = row.leastActiveZones;
+  if (!bottom || bottom.length !== 2 || !bottom.every(validZone)) return false;
+  const zone = row.zone as number;
+  const top = row.mostActiveZones as number[];
+  const high = Math.max(...top);
+  const low = Math.min(...top);
+  return bottom.some((z) => Math.abs(zone - z) === 1 && (level === 5 ? z > high : z < low));
+}
+
 /** Texto do nível para a dica do círculo, ex.: "Nível 4 · Maior". */
 export function accumulationLevelLabel(level: AccumulationLevel): string {
   const l = ACCUMULATION_LEVEL_LABELS[level];
