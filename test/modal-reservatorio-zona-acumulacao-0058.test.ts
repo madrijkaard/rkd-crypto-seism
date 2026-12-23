@@ -288,7 +288,9 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
     const block = renderer.slice(renderer.indexOf('function renderAccumulationReservoir'));
     expect(block).toContain('applyBubbleMovement(el, movement, zone)');
     expect(block).toContain("el.classList.toggle('reservoir-bubble--top10', isTop)");
-    expect(block).toContain('topMarketCapSymbols(accumulationReservoirRows(snap.rows), marketCaps)');
+    // Spec 0064: o contorno amarelo passa a usar o top 10 geral da tabela.
+    expect(block).toContain('topMarketCapSymbols(snap.rows, marketCaps)');
+    expect(block).not.toContain('accumulationReservoirRows(snap.rows)');
     expect(block).toContain('accBubbleEls.get(b.symbol)');
     expect(block).toContain("'translate3d('");
     expect(block).toContain("el.className = 'reservoir-bubble';");

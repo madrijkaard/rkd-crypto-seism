@@ -161,15 +161,19 @@ describe('spec 0059: percentual, dica e top 10 coerentes com a nova elegibilidad
     );
   });
 
-  it('o top 10 por marketcap considera só as criptos do reservatório, sem as que têm sinal', () => {
+  // Spec 0064: o contorno usa o top 10 geral da tabela (todas as linhas), e não o top 10 só do reservatório.
+  it('o top 10 por marketcap é o top 10 geral da tabela, incluindo criptos fora do reservatório', () => {
     const caps = { ETHUSDT: 900, LTCUSDT: 800, BTCUSDT: 700, SOLUSDT: 600, XRPUSDT: 500, ADAUSDT: 400, DOGEUSDT: 300, GAPUSDT: 1000 };
-    const top = topMarketCapSymbols(accumulationReservoirRows(rows), caps);
-    expect([...top].sort()).toEqual([...expected].sort());
-    expect(top.has('ETHUSDT')).toBe(false);
-    expect(top.has('LTCUSDT')).toBe(false);
+    const top = topMarketCapSymbols(rows, caps);
+    // Só há 8 linhas com zona válida e marketcap, então todas entram no top 10 geral, inclusive Touro, Urso e a não vizinha.
+    expect([...top].sort()).toEqual([...expected, 'ETHUSDT', 'LTCUSDT', 'GAPUSDT'].sort());
+    // As criptos do reservatório que estão no top 10 geral recebem o contorno.
+    const inReservoirWithOutline = accumulationReservoirRows(rows).map((r) => r.symbol).filter((s) => top.has(s));
+    expect(inReservoirWithOutline).toEqual(expected);
   });
 
-  it('com mais de 10 criptos no reservatório, o top 10 ignora as que têm sinal', () => {
+  // Spec 0064: uma cripto com sinal e maior marketcap ocupa uma vaga do top 10 geral, sem promover a 11ª.
+  it('com mais de 10 criptos, o top 10 geral inclui a que tem sinal e não promove a 11ª', () => {
     const many: MonitorRow[] = [];
     const caps: Record<string, number> = {};
     for (let i = 0; i < 12; i++) {
@@ -178,11 +182,13 @@ describe('spec 0059: percentual, dica e top 10 coerentes com a nova elegibilidad
     }
     many.push(row('BULLUSDT', 8, [4, 5, 6], [8, 1]));
     caps.BULLUSDT = 1000;
-    const top = topMarketCapSymbols(accumulationReservoirRows(many), caps);
+    const top = topMarketCapSymbols(many, caps);
     expect(top.size).toBe(10);
-    expect(top.has('BULLUSDT')).toBe(false);
+    expect(top.has('BULLUSDT')).toBe(true);
     expect(top.has('C0USDT')).toBe(true);
-    expect(top.has('C9USDT')).toBe(true);
+    expect(top.has('C8USDT')).toBe(true);
+    // C9 é a 11ª e C10 a 12ª do geral: não são promovidas, mesmo com BULL fora do reservatório.
+    expect(top.has('C9USDT')).toBe(false);
     expect(top.has('C10USDT')).toBe(false);
   });
 });
