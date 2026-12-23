@@ -5,6 +5,7 @@ import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 // Spec 0050: o botão de Lateralização passa a filtrar pelo menos 2 ocorrências no Detalhe.
+// Spec 0066: o botão de Lateralização passa a filtrar pelo menos 1 ocorrência no Detalhe.
 import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
 // Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
@@ -104,7 +105,7 @@ const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
 resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
-// Spec 0043: botão de Lateralização (ícone + percentual). Spec 0051: sem percentual, só ícone + "2x".
+// Spec 0043: botão de Lateralização (ícone + percentual). Spec 0051: sem percentual, só ícone + "2x". Spec 0066: só ícone.
 const lateralBtn = $<HTMLButtonElement>('#market-lateral');
 const lateralIcon = $<HTMLSpanElement>('#market-lateral-icon');
 lateralIcon.innerHTML = LATERAL_ICON;
