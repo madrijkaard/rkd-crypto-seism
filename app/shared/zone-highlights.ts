@@ -77,9 +77,9 @@ export function findSequentialZoneRuns(
 /**
  * Índices das zonas exibidas (posições no próprio path) que pertencem a algum trecho de cada padrão.
  * Usa as mesmas regras dos filtros: há posição realçada em repeated se e somente se hasRepeatedZones(path),
- * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pela spec 0062,
- * cada trecho contínuo realça desde o início das 5 repetições mínimas até o último selo em que a mesma dupla
- * de zonas segue se repetindo, sem corte em 5 repetições (substitui o limite da spec 0033). Pela spec 0037, em
+ * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pelas specs 0062
+ * e 0063, cada trecho contínuo realça desde o início das 5 repetições mínimas e segue além de 5x apenas por pares
+ * completos (A, B) da mesma dupla, sem incluir um A parcial no fim (corrige a spec 0062). Pela spec 0037, em
  * sequential cada trecho realça do início até o primeiro ponto que cobre 5 zonas contando as zonas implícitas nos
  * saltos (|zona − zona inicial| ≥ 4); trechos que não chegam a cobrir 5 zonas não são realçados, e as entradas depois
  * desse ponto ficam sem aura.
@@ -97,7 +97,7 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
   const upRuns = seqRuns.filter(([s, k]) => seq[k] > seq[s]);
   const downRuns = seqRuns.filter(([s, k]) => seq[k] < seq[s]);
   return {
-    repeated: collect(limitRepeatedRuns(findRepeatedZoneRuns(path), REPEATED_ZONE_PAIRS)),
+    repeated: collect(findCompleteRepeatedRuns(path, REPEATED_ZONE_PAIRS)),
     sequential: collect(seqRuns),
     sequentialUp: collect(upRuns),
     sequentialDown: collect(downRuns),
@@ -105,14 +105,45 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
 }
 
 /**
- * Spec 0062 (substitui o corte em 5 repetições da spec 0033): agrupa as janelas de findRepeatedZoneRuns em trechos
- * contínuos (janelas sobrepostas pertencem ao mesmo trecho; janelas que só se encostam são trechos diferentes, com
- * outro par de zonas) e devolve cada trecho mesclado completo [s, e], do início das 5 repetições mínimas até o
- * último índice coberto pelas janelas, isto é, enquanto a mesma dupla de zonas seguir se repetindo. Cada trecho
- * contínuo continua gerando exatamente um intervalo, então a contagem de ocorrências do filtro "Lateralização 2x"
- * não muda. Não altera findRepeatedZoneRuns, usado pelo filtro. A tarja amarela da linha (activeRepeatedZones)
- * também usa estes trechos completos, ficando acesa a partir de 5x e enquanto a dupla seguir se repetindo na zona
- * atual (spec 0062, substitui a spec 0034). O parâmetro repetitions é mantido por compatibilidade.
+ * Spec 0063: trechos contínuos de lateralização por pares completos (índices da sequência juntada).
+ * A partir de cada posição i com |seq[i] − seq[i+1]| = 1, conta k pares completos consecutivos (a, b), com
+ * a = seq[i] e b = seq[i+1]. Se k >= repetitions, registra [i, i + 2k − 1] (sempre comprimento par 2k: 10, 12, 14…)
+ * e avança i para i + 2k − 1, o último b do trecho: isso nunca recombina (b, a), mas permite detectar uma nova dupla
+ * diferente (b, c) que comece na zona b compartilhada. Um a solto depois do último par completo (repetição parcial)
+ * fica fora do trecho. Devolve [] se repetitions < 1 ou se a sequência juntada for curta demais.
+ */
+export function findCompleteRepeatedRuns(
+  path: readonly number[] | undefined | null,
+  repetitions = REPEATED_ZONE_PAIRS,
+): Array<[number, number]> {
+  const runs: Array<[number, number]> = [];
+  if (repetitions < 1) return runs;
+  const seq = collapseConsecutive(path);
+  let i = 0;
+  while (i + repetitions * 2 <= seq.length) {
+    const a = seq[i];
+    const b = seq[i + 1];
+    let k = 0;
+    if (Math.abs(a - b) === 1) {
+      while (i + 2 * k + 1 < seq.length && seq[i + 2 * k] === a && seq[i + 2 * k + 1] === b) k++;
+    }
+    if (k >= repetitions) {
+      runs.push([i, i + 2 * k - 1]);
+      i = i + 2 * k - 1;
+    } else {
+      i = i + 1;
+    }
+  }
+  return runs;
+}
+
+/**
+ * Mantida exportada por compatibilidade: agrupa as janelas de findRepeatedZoneRuns em trechos contínuos (janelas
+ * sobrepostas pertencem ao mesmo trecho; janelas que só se encostam são trechos diferentes, com outro par de zonas)
+ * e devolve cada trecho mesclado [s, e]. Pela spec 0063, o contorno branco do Detalhe, a tarja amarela e a contagem
+ * de ocorrências não usam mais esta função, e sim findCompleteRepeatedRuns, que só estende o trecho por pares
+ * completos (A, B) e deixa de fora um A parcial no fim. As janelas mescladas aqui podem terminar num A parcial.
+ * O parâmetro repetitions é mantido por compatibilidade.
  */
 export function limitRepeatedRuns(
   windows: ReadonlyArray<readonly [number, number]>,
@@ -184,22 +215,21 @@ export function activeSequentialDirection(
 }
 
 /**
- * Specs 0030 e 0062: true quando a zona atual está dentro de um trecho contínuo de "Zonas Repetidas 5x", ou seja,
- * algum trecho de limitRepeatedRuns(findRepeatedZoneRuns(...)) (janelas de repetitions × 2 entradas alternando duas
- * zonas vizinhas A/B com |A − B| = 1, após juntar repetições consecutivas, agrupadas em trechos contínuos completos)
- * termina na última posição do caminho juntado.
- * Antes de 5 repetições não há trecho. A partir da 10ª entrada alternada (5x) a resposta é true e continua true
- * enquanto a dupla seguir se repetindo (11ª entrada alternada em diante) ou enquanto o preço permanecer em vários
- * candles na última zona da dupla. Se a zona atual saiu da alternância (ex.: foi para uma terceira zona), o trecho
- * termina antes do fim e a resposta é false, mesmo que "Zonas Repetidas 5x" tenha acontecido antes no caminho.
- * Assim a tarja amarela fica acesa exatamente enquanto o último selo do balão de "Detalhe" tiver o contorno branco
- * de "Zonas Repetidas 5x".
+ * Specs 0030, 0062 e 0063: true quando a zona atual fecha um par completo de um trecho contínuo de
+ * "Zonas Repetidas 5x", ou seja, algum trecho de findCompleteRepeatedRuns(...) (k >= repetitions pares completos
+ * (A, B) de duas zonas vizinhas com |A − B| = 1, após juntar repetições consecutivas) termina na última posição do
+ * caminho juntado.
+ * Antes de 5 pares completos não há trecho. Em 5x, 6x, 7x… completas (10ª, 12ª, 14ª entrada alternada), ou permanecendo
+ * em vários candles na zona B que fechou o par completo, a resposta é true. Numa repetição parcial depois de um par
+ * completo (11ª, 13ª, 15ª entrada, um A solto, como o Z7 final da ALGOUSDT), a resposta é false até que o B complete o
+ * par. Se a zona atual saiu da dupla (ex.: foi para uma terceira zona), a resposta é false. Assim a tarja amarela fica
+ * acesa exatamente enquanto o último selo do balão de "Detalhe" tiver o contorno branco de "Zonas Repetidas 5x".
  */
 export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE_PAIRS): boolean {
   if (row.status !== 'ok' || repetitions < 1) return false;
   const seq = collapseConsecutive(row.path);
   if (seq.length < repetitions * 2) return false;
-  return limitRepeatedRuns(findRepeatedZoneRuns(seq, repetitions), repetitions).some(([, end]) => end === seq.length - 1);
+  return findCompleteRepeatedRuns(seq, repetitions).some(([, end]) => end === seq.length - 1);
 }
 
 /** Classe de destaque do fundo da linha da tabela; '' significa fundo padrão. */
