@@ -10,17 +10,22 @@ const alt = (a: number, b: number, entries: number) => Array.from({ length: entr
 /** O último selo do balão de "Detalhe" (última posição do caminho) tem o contorno branco de "Zonas Repetidas 5x". */
 const lastBadgeOutlined = (p: number[]) => p.length > 0 && zoneHighlights(p).repeated.includes(p.length - 1);
 
-describe('spec 0034: tarja amarela só no momento exato das 5 repetições', () => {
+describe('spec 0034 (corte substituído pela spec 0062): tarja amarela a partir de 5 repetições enquanto a dupla seguir repetindo', () => {
   const ckb = [8, 7, 6, 7, 6, 5, 4, 5, 4, 5, 4, 5, 4, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6];
 
-  it('caso do print (CKBUSDT): com o Z5 final (11ª entrada) a tarja amarela está apagada', () => {
+  it('caso do print (CKBUSDT): com o Z5 final (11ª entrada) a dupla Z6/Z5 segue repetindo e a tarja amarela continua acesa (spec 0062)', () => {
     const p = [...ckb, 5];
-    expect(zoneHighlights(p).repeated).toEqual(range(13, 22)); // os 10 selos entre colchetes
-    expect(zoneHighlights(p).repeated).not.toContain(23);
+    expect(zoneHighlights(p).repeated).toEqual(range(13, 23)); // o trecho inteiro da dupla Z6/Z5
+    expect(zoneHighlights(p).repeated).toContain(23);
     expect(hasRepeatedZones(p)).toBe(true);
     expect(filterRepeatedZones([ok(p, 'CKBUSDT')], true).map((r) => r.symbol)).toEqual(['CKBUSDT']);
-    expect(activeRepeatedZones(ok(p, 'CKBUSDT'))).toBe(false);
-    expect(rowHighlightClass(ok(p, 'CKBUSDT'))).not.toBe('row-rep-5x');
+    expect(activeRepeatedZones(ok(p, 'CKBUSDT'))).toBe(true);
+    expect(rowHighlightClass(ok(p, 'CKBUSDT'))).toBe('row-rep-5x');
+    // sai da dupla para uma terceira zona: a tarja apaga e o contorno anterior permanece
+    const out = [...p, 7];
+    expect(zoneHighlights(out).repeated).toEqual(range(13, 23));
+    expect(activeRepeatedZones(ok(out, 'CKBUSDT'))).toBe(false);
+    expect(rowHighlightClass(ok(out, 'CKBUSDT'))).not.toBe('row-rep-5x');
   });
 
   it('caso do print (CKBUSDT): sem o Z5 final (10ª entrada) a tarja amarela está acesa', () => {
@@ -48,12 +53,13 @@ describe('spec 0034: tarja amarela só no momento exato das 5 repetições', () 
     const steps: Array<[number[], boolean, string]> = [
       [[...base, ...region.slice(0, 9)], false, '9ª entrada'],
       [[...base, ...region.slice(0, 10)], true, '10ª entrada: tarja amarela acende'],
-      [[...base, ...region.slice(0, 11)], false, '11ª entrada alternada: tarja apaga imediatamente'],
-      [[...base, ...region.slice(0, 12)], false, '12ª entrada'],
+      [[...base, ...region.slice(0, 11)], true, '11ª entrada alternada: a dupla segue repetindo e a tarja continua acesa (spec 0062)'],
+      [[...base, ...region.slice(0, 12)], true, '12ª entrada: tarja continua acesa (spec 0062)'],
       [[...base, ...region, 8, ...alt(2, 3, 9)], false, 'nova região separada com 9 entradas'],
       [[...base, ...region, 8, ...alt(2, 3, 10)], true, 'nova região separada completa 5x na zona atual'],
       [[...base, ...region, 8, ...alt(2, 3, 10), 3, 3], true, 'continua na mesma 10ª zona da nova região'],
-      [[...base, ...region, 8, ...alt(2, 3, 11)], false, 'saída da nova região: apaga de novo'],
+      [[...base, ...region, 8, ...alt(2, 3, 11)], true, '11ª entrada da nova região: tarja continua acesa (spec 0062)'],
+      [[...base, ...region, 8, ...alt(2, 3, 11), 8], false, 'saída da nova região: apaga de novo'],
       [[...base, ...region, 8, ...alt(2, 3, 10), 7], false, 'saída para uma terceira zona: apaga de novo'],
     ];
     const got = steps.map(([p]) => [activeRepeatedZones(ok(p)), rowHighlightClass(ok(p)) === 'row-rep-5x']);
@@ -65,7 +71,7 @@ describe('spec 0034: tarja amarela só no momento exato das 5 repetições', () 
     for (const reps of [6, 7, 10]) {
       const p = alt(2, 3, reps * 2);
       expect(filterRepeatedZones([ok(p, 'REPUSDT')], true).map((r) => r.symbol)).toEqual(['REPUSDT']);
-      expect(activeRepeatedZones(ok(p))).toBe(false);
+      expect(activeRepeatedZones(ok(p))).toBe(true); // spec 0062: a tarja segue enquanto a dupla repetir
     }
   });
 

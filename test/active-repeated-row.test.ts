@@ -30,10 +30,10 @@ describe('spec 0030: "Zonas Repetidas 5x" ativa na zona atual', () => {
     [[5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5]],
     [[7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]],
     [[2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3]],
-  ])('alternância mais longa que 10 entradas terminando na zona atual %j → false (spec 0034: passou das 5 repetições)', (p) => {
+  ])('alternância mais longa que 10 entradas terminando na zona atual %j → true (spec 0062: a dupla segue repetindo além das 5 repetições)', (p) => {
     expect(hasRepeatedZones(p)).toBe(true); // o filtro continua listando a paridade
-    expect(activeRepeatedZones(ok(p))).toBe(false);
-    expect(rowHighlightClass(ok(p))).not.toBe('row-rep-5x');
+    expect(activeRepeatedZones(ok(p))).toBe(true);
+    expect(rowHighlightClass(ok(p))).toBe('row-rep-5x');
   });
 
   it('alternância mais longa que 10 entradas brutas, mas com 10 entradas juntadas terminando na 10ª → true', () => {
@@ -45,7 +45,7 @@ describe('spec 0030: "Zonas Repetidas 5x" ativa na zona atual', () => {
   it.each<[number[], boolean]>([
     [[2, 2, 3, 2, 3, 3, 2, 3, 2, 3, 2, 3], true], // juntado: 2,3 × 5 (10ª entrada)
     [[4, 2, 3, 2, 2, 3, 2, 3, 2, 3, 2, 3], true], // juntado: 4 + 2,3 × 5 (a 10ª entrada do trecho)
-    [[6, 5, 6, 6, 5, 6, 5, 5, 6, 5, 6, 5, 6], false], // juntado: 6,5 × 5 + 6 (11ª entrada, spec 0034)
+    [[6, 5, 6, 6, 5, 6, 5, 5, 6, 5, 6, 5, 6], true], // juntado: 6,5 × 5 + 6 (11ª entrada, tarja segue pela spec 0062)
   ])('repetições consecutivas da mesma zona antes de juntar %j → %s', (p, expected) => {
     expect(activeRepeatedZones(ok(p))).toBe(expected);
   });

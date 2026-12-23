@@ -111,7 +111,7 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
 
   it('o Detalhe continua realçando a Lateralização como antes', () => {
     expect(zoneHighlights(ONE).repeated).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(zoneHighlights(alt(3, 4, 20)).repeated).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(zoneHighlights(alt(3, 4, 20)).repeated).toEqual(Array.from({ length: 20 }, (_, i) => i)); // spec 0062: trecho inteiro
     expect(renderer).toContain('const highlights = zoneHighlights(row.path);');
     expect(renderer).toContain('row.path.forEach((z, i) => {');
   });
