@@ -10,6 +10,8 @@ import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
 // Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
+// Spec 0068: percentuais dos botões de Sobrecomprado e Sobrevendido.
+import { overboughtShareTooltip, oversoldShareTooltip, sequentialOccurrencesShare } from '../shared/sequential-share.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
@@ -120,6 +122,9 @@ $<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;
 const accumulationBtn = $<HTMLButtonElement>('#market-accumulation');
 $<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;
 const accumulationPctEl = $<HTMLSpanElement>('#market-accumulation-pct');
+// Spec 0068: percentuais à direita dos ícones de Sobrecomprado e Sobrevendido.
+const overboughtPctEl = $<HTMLSpanElement>('#market-overbought-pct');
+const oversoldPctEl = $<HTMLSpanElement>('#market-oversold-pct');
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -479,6 +484,17 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
  * Spec 0049: percentual da Zona de Acumulação, calculado sobre todas as linhas do snapshot,
  * sem considerar os filtros da tabela, como o percentual de Lateralização.
  */
+/** Spec 0068: percentuais de Sobrecomprado e Sobrevendido, calculados sobre todas as linhas ok do snapshot. */
+function renderDirectionShare(rows: readonly MonitorRow[]): void {
+  const share = sequentialOccurrencesShare(rows);
+  setShareText(overboughtPctEl, formatSignalSharePct(share.overboughtPct));
+  setShareText(oversoldPctEl, formatSignalSharePct(share.oversoldPct));
+  overboughtBtn.classList.toggle('neutral', share.total === 0);
+  oversoldBtn.classList.toggle('neutral', share.total === 0);
+  setTip(overboughtBtn, overboughtShareTooltip(share));
+  setTip(oversoldBtn, oversoldShareTooltip(share));
+}
+
 function renderAccumulation(rows: readonly MonitorRow[]): void {
   const share = accumulationShare(rows);
   setShareText(accumulationPctEl, formatSignalSharePct(share.accumulationPct));
@@ -621,6 +637,8 @@ function renderUnsafe(): void {
   renderSupportResistance(snap.rows);
   // Zona de Acumulação na linha de status (todas as paridades, independente dos filtros).
   renderAccumulation(snap.rows);
+  // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
+  renderDirectionShare(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
