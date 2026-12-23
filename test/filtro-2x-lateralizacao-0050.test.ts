@@ -63,7 +63,7 @@ describe('spec 0050: contagem de ocorrências de Lateralização como no Detalhe
   });
 });
 
-describe('spec 0050: filtro de pelo menos 2 ocorrências', () => {
+describe('spec 0050 (substituída pela spec 0066): filtro de pelo menos 1 ocorrência', () => {
   const rows: MonitorRow[] = [
     ok('ONE', ONE),
     ok('LONG', alt(3, 4, 20)),
@@ -73,16 +73,17 @@ describe('spec 0050: filtro de pelo menos 2 ocorrências', () => {
     other('LOAD', 'loading', TWO_DIFF),
   ];
 
-  it('o mínimo é 2', () => {
-    expect(LATERAL_OCCURRENCES_MIN).toBe(2);
+  it('o mínimo é 1 (spec 0066)', () => {
+    expect(LATERAL_OCCURRENCES_MIN).toBe(1);
   });
 
-  it('botão ligado: entra com 2 ou mais ocorrências, não entra com 0 ou 1', () => {
-    expect(matchesLateralTwice(ok('A', ONE))).toBe(false);
-    expect(matchesLateralTwice(ok('A', alt(3, 4, 20)))).toBe(false);
+  it('botão ligado: entra com 1 ou mais ocorrências, não entra com 0 (spec 0066)', () => {
+    expect(matchesLateralTwice(ok('A', ONE))).toBe(true);
+    expect(matchesLateralTwice(ok('A', alt(3, 4, 20)))).toBe(true);
+    expect(matchesLateralTwice(ok('A', alt(3, 4, 8)))).toBe(false);
     expect(matchesLateralTwice(ok('A', TWO_DIFF))).toBe(true);
     expect(matchesLateralTwice(ok('A', THREE))).toBe(true);
-    expect(syms(filterLateralTwice(rows, true))).toEqual(['TWO', 'THREE']);
+    expect(syms(filterLateralTwice(rows, true))).toEqual(['ONE', 'LONG', 'TWO', 'THREE']);
   });
 
   it('botão desligado devolve todas as linhas', () => {
@@ -128,16 +129,16 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
   });
 });
 
-describe('spec 0050: termo "2x" no botão de Lateralização', () => {
-  it('o "2x" fica logo depois do ícone (spec 0051: sem percentual)', () => {
+describe('spec 0050: termo "2x" no botão de Lateralização (removido pela spec 0066)', () => {
+  it('o botão mostra só o ícone, sem o "2x" (spec 0066)', () => {
     expect(status).toContain(
-      '<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-2x" class="lateral-2x" aria-hidden="true">2x</span></button>',
+      '<span id="market-lateral-icon" class="signal-share-icon"></span></button>',
     );
+    expect(status).not.toContain('market-lateral-2x');
   });
 
-  it('CSS do "2x" com o tamanho dos percentuais da linha de status (spec 0065: os botões de direção não têm mais "2x")', () => {
-    const rule = (sel: string) => css.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}'))?.[1].trim() ?? '';
+  it('CSS do "2x" removido de todos os botões (specs 0065 e 0066)', () => {
     expect(css).not.toContain('.direction-2x');
-    expect(rule('.lateral-toggle .lateral-2x')).toContain('font-size: 13px');
+    expect(css).not.toContain('lateral-2x');
   });
 });

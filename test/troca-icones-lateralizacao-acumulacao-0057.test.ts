@@ -40,10 +40,10 @@ describe('troca das imagens', () => {
     // Spec 0058: a regra das vizinhas continua, agora no Reservatório de Zona de Acumulação.
     expect(renderer).toContain('accumulationReservoirEntries');
   });
-  it('HTML mantém a ordem dos botões, o 2x e o percentual', () => {
+  it('HTML mantém a ordem dos botões e o percentual (spec 0066: sem o 2x da Lateralização)', () => {
     expect(html.indexOf('id="market-lateral"')).toBeLessThan(html.indexOf('id="market-accumulation"'));
     expect(html.indexOf('id="market-accumulation"')).toBeLessThan(html.indexOf('id="market-weather"'));
-    expect(html).toContain('id="market-lateral-2x"');
+    expect(html).not.toContain('id="market-lateral-2x"');
     expect(html).toContain('id="market-accumulation-pct"');
   });
 });

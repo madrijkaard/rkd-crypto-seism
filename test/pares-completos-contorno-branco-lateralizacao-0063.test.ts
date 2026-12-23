@@ -115,11 +115,11 @@ describe('spec 0063: contorno branco apenas em pares completos na lateralizaçã
     });
   });
 
-  describe('contagem de ocorrências do filtro "Lateralização 2x"', () => {
+  describe('contagem de ocorrências do filtro de Lateralização', () => {
     it('bloco longo com ou sem A parcial no fim conta 1 ocorrência', () => {
       for (const n of [10, 11, 12, 13, 20, 21]) {
         expect(countRepeatedOccurrences(alt(3, 4, n)), String(n)).toBe(1);
-        expect(matchesLateralTwice(ok(alt(3, 4, n))), String(n)).toBe(false);
+        expect(matchesLateralTwice(ok(alt(3, 4, n))), String(n)).toBe(true); // spec 0066: 1 ocorrência já entra
       }
       expect(countRepeatedOccurrences(algo)).toBe(1);
     });

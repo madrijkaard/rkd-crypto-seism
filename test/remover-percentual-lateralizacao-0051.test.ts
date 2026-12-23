@@ -15,17 +15,17 @@ const renderer = read('app', 'renderer', 'renderer.ts');
 const share = read('app', 'shared', 'lateral-share.ts');
 const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
 const TIP =
-  'Lateralização 2x: pelo menos 2 ocorrências de caminho alternando 5 vezes entre 2 zonas vizinhas · clique para filtrar a tabela';
+  'Lateralização: pelo menos 1 ocorrência de caminho alternando 5 vezes entre 2 zonas vizinhas · clique para filtrar a tabela';
 const rule = (sel: string) => css.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}'))?.[1] ?? '';
 
 describe('spec 0051: botão de Lateralização sem percentual', () => {
-  it('o botão tem só o ícone e o "2x", com tooltip fixo sem percentual', () => {
+  it('o botão tem só o ícone (spec 0066: sem o "2x"), com tooltip fixo sem percentual', () => {
     expect(status).toContain(
       '<button type="button" id="market-lateral" class="signal-share lateral-toggle" aria-pressed="false" title="' +
         TIP +
         '" aria-label="' +
         TIP +
-        '"><span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-2x" class="lateral-2x" aria-hidden="true">2x</span></button>',
+        '"><span id="market-lateral-icon" class="signal-share-icon"></span></button>',
     );
     expect(html).not.toContain('market-lateral-pct');
     expect(TIP).not.toContain('%');
@@ -59,10 +59,10 @@ describe('spec 0051: o resto continua igual', () => {
   const alt = (a: number, b: number, n: number) => Array.from({ length: n }, (_, i) => (i % 2 ? b : a));
   const ok = (symbol: string, p: number[]): MonitorRow => ({ symbol, status: 'ok', zone: p[p.length - 1], path: p });
 
-  it('o filtro "2x", o clique e o estado ativo continuam', () => {
+  it('o filtro de Lateralização (a partir de 1 ocorrência, spec 0066), o clique e o estado ativo continuam', () => {
     const one = ok('ONE', alt(3, 4, 10));
     const two = ok('TWO', [...alt(3, 4, 10), 6, ...alt(5, 6, 10)]);
-    expect(filterLateralTwice([one, two], true).map((r) => r.symbol)).toEqual(['TWO']);
+    expect(filterLateralTwice([one, two], true).map((r) => r.symbol)).toEqual(['ONE', 'TWO']);
     expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
     expect(renderer).toContain("lateralBtn.addEventListener('click', () => {");
     expect(renderer).toContain("lateralBtn.classList.toggle('active', repeatedZonesOnly);");
@@ -87,6 +87,7 @@ describe('spec 0051: o resto continua igual', () => {
     // Spec 0065: o "2x" foi removido dos botões de Sobrecomprado e Sobrevendido.
     expect(status).not.toContain('id="market-overbought-2x"');
     expect(status).not.toContain('id="market-oversold-2x"');
-    expect(status).toContain('id="market-lateral-2x"');
+    // Spec 0066: o "2x" foi removido do botão de Lateralização.
+    expect(status).not.toContain('id="market-lateral-2x"');
   });
 });

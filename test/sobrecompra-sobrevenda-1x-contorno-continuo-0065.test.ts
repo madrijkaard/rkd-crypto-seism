@@ -41,9 +41,9 @@ describe('spec 0065: botões de Sobrecomprado e Sobrevendido sem "2x"', () => {
     expect(status).not.toContain('direction-2x');
   });
 
-  it('o "2x" do botão de Lateralização continua', () => {
-    expect(status).toContain('<span id="market-lateral-2x" class="lateral-2x" aria-hidden="true">2x</span>');
-    expect(css).toContain('.lateral-toggle .lateral-2x');
+  it('o "2x" do botão de Lateralização também foi removido (spec 0066)', () => {
+    expect(status).not.toContain('market-lateral-2x');
+    expect(css).not.toContain('lateral-2x');
   });
 
   it('title e aria-label explicam o filtro de pelo menos 1 ocorrência', () => {

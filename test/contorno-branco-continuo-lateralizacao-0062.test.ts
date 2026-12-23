@@ -139,11 +139,11 @@ describe('spec 0062: contorno branco contínuo na lateralização do Detalhe al�
     expect(activeRepeatedZones(ok(p))).toBe(true);
   });
 
-  it('um bloco contínuo longo (5x, 6x, 10x) continua contando 1 ocorrência no filtro "Lateralização 2x"', () => {
+  it('um bloco contínuo longo (5x, 6x, 10x) continua contando 1 ocorrência no filtro de Lateralização', () => {
     for (const entries of [10, 11, 12, 15, 20, 25]) {
       const p = alt(3, 4, entries);
       expect(countRepeatedOccurrences(p), p.join(',')).toBe(1);
-      expect(matchesLateralTwice(ok(p)), p.join(',')).toBe(false);
+      expect(matchesLateralTwice(ok(p)), p.join(',')).toBe(true); // spec 0066: 1 ocorrência já entra
     }
     const raw = [2, 2, 3, 2, 3, 3, 2, 3, 2, 3, 2, 3, 2, 2, 3, 2, 3];
     expect(countRepeatedOccurrences(raw)).toBe(1);
