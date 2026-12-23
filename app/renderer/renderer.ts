@@ -26,7 +26,6 @@ import {
   accumulationLevelLabel,
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
-  accumulationReservoirRows,
   // Spec 0060: destaque do nome em azul escuro quando a cripto está a 1 zona de entrar em sinal (níveis 5 e 1).
   isNearSignalInAccumulationReservoir,
 } from '../shared/accumulation-reservoir.js';
@@ -1012,8 +1011,9 @@ function renderAccumulationReservoir(): void {
   const width = tank.clientWidth;
   const height = tank.clientHeight;
   if (!(width > 0) || !(height > 0)) return;
-  // Spec 0055 aplicada a este reservatório: top 10 por marketcap entre as criptos que estão nele.
-  const topMarketCap = topMarketCapSymbols(accumulationReservoirRows(snap.rows), marketCaps);
+  // Spec 0064: o contorno amarelo marca apenas as criptos que pertencem ao top 10 geral por marketcap da tabela
+  // (todas as linhas de snap.rows), igual ao reservatório de 8 zonas; posições da 11ª em diante não são promovidas.
+  const topMarketCap = topMarketCapSymbols(snap.rows, marketCaps);
   const layout = layoutReservoir(entries, { width, height }, ACCUMULATION_LEVEL_COUNT, ACCUMULATION_LABEL_WIDTH);
   for (let level = 1; level <= ACCUMULATION_LEVEL_COUNT; level++) {
     const el = accCountEls.get(level)!;

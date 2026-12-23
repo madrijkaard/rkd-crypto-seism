@@ -85,7 +85,7 @@ export function accumulationReservoirEntries(rows: readonly MonitorRow[]): Reser
   return out;
 }
 
-/** Linhas que entram no reservatório (para o top 10 por marketcap entre elas). */
+/** Linhas que entram no reservatório. Mantida exportada por compatibilidade (spec 0064: o contorno amarelo usa o top 10 geral da tabela). */
 export function accumulationReservoirRows(rows: readonly MonitorRow[]): MonitorRow[] {
   return rows.filter(isAccumulationReservoirRow);
 }
