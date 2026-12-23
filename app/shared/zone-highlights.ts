@@ -77,8 +77,9 @@ export function findSequentialZoneRuns(
 /**
  * Índices das zonas exibidas (posições no próprio path) que pertencem a algum trecho de cada padrão.
  * Usa as mesmas regras dos filtros: há posição realçada em repeated se e somente se hasRepeatedZones(path),
- * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pela spec 0033,
- * cada trecho contínuo realça no máximo as primeiras repetitions × 2 entradas (5 repetições). Pela spec 0037, em
+ * e em sequential se e somente se hasSequentialZones(path). Todos os trechos são realçados; em repeated, pela spec 0062,
+ * cada trecho contínuo realça desde o início das 5 repetições mínimas até o último selo em que a mesma dupla
+ * de zonas segue se repetindo, sem corte em 5 repetições (substitui o limite da spec 0033). Pela spec 0037, em
  * sequential cada trecho realça do início até o primeiro ponto que cobre 5 zonas contando as zonas implícitas nos
  * saltos (|zona − zona inicial| ≥ 4); trechos que não chegam a cobrir 5 zonas não são realçados, e as entradas depois
  * desse ponto ficam sem aura.
@@ -104,25 +105,27 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
 }
 
 /**
- * Spec 0033: agrupa as janelas de findRepeatedZoneRuns em trechos contínuos (janelas sobrepostas pertencem ao
- * mesmo trecho; janelas que só se encostam são trechos diferentes, com outro par de zonas) e, em cada trecho,
- * mantém apenas as primeiras repetitions × 2 entradas (5 repetições = 10 selos). O contorno não recomeça colado
- * dentro do mesmo trecho contínuo; trechos separados em regiões diferentes recebem cada um o seu limite.
- * Não altera findRepeatedZoneRuns, usado pelo filtro. Pela spec 0034, a tarja amarela da linha (activeRepeatedZones)
- * também usa este limite, para ficar acesa só enquanto a zona atual estiver dentro das 5 primeiras repetições.
+ * Spec 0062 (substitui o corte em 5 repetições da spec 0033): agrupa as janelas de findRepeatedZoneRuns em trechos
+ * contínuos (janelas sobrepostas pertencem ao mesmo trecho; janelas que só se encostam são trechos diferentes, com
+ * outro par de zonas) e devolve cada trecho mesclado completo [s, e], do início das 5 repetições mínimas até o
+ * último índice coberto pelas janelas, isto é, enquanto a mesma dupla de zonas seguir se repetindo. Cada trecho
+ * contínuo continua gerando exatamente um intervalo, então a contagem de ocorrências do filtro "Lateralização 2x"
+ * não muda. Não altera findRepeatedZoneRuns, usado pelo filtro. A tarja amarela da linha (activeRepeatedZones)
+ * também usa estes trechos completos, ficando acesa a partir de 5x e enquanto a dupla seguir se repetindo na zona
+ * atual (spec 0062, substitui a spec 0034). O parâmetro repetitions é mantido por compatibilidade.
  */
 export function limitRepeatedRuns(
   windows: ReadonlyArray<readonly [number, number]>,
   repetitions = REPEATED_ZONE_PAIRS,
 ): Array<[number, number]> {
-  const maxLen = repetitions * 2;
+
   const merged: Array<[number, number]> = [];
   for (const [s, e] of windows) {
     const last = merged[merged.length - 1];
     if (last && s <= last[1]) last[1] = Math.max(last[1], e);
     else merged.push([s, e]);
   }
-  return merged.map(([s, e]): [number, number] => [s, Math.min(e, s + maxLen - 1)]);
+  return merged;
 }
 
 /**
@@ -181,15 +184,16 @@ export function activeSequentialDirection(
 }
 
 /**
- * Specs 0030 e 0034: true quando a zona atual está dentro das 5 primeiras repetições de um trecho contínuo de
- * "Zonas Repetidas 5x", ou seja, algum trecho de limitRepeatedRuns(findRepeatedZoneRuns(...)) (janelas de
- * repetitions × 2 entradas alternando duas zonas vizinhas A/B com |A − B| = 1, após juntar repetições
- * consecutivas, agrupadas em trechos contínuos e limitadas às primeiras repetitions × 2 entradas) termina na
- * última posição do caminho juntado.
- * Se a zona atual saiu da alternância (ex.: foi para uma terceira zona) ou passou das 5 repetições válidas
- * (11ª entrada alternada em diante), o trecho limitado termina antes do fim e a resposta é false, mesmo que
- * "Zonas Repetidas 5x" tenha acontecido antes no caminho. Assim a tarja amarela fica acesa exatamente enquanto
- * o último selo do balão de "Detalhe" tiver o contorno branco de "Zonas Repetidas 5x" (spec 0033).
+ * Specs 0030 e 0062: true quando a zona atual está dentro de um trecho contínuo de "Zonas Repetidas 5x", ou seja,
+ * algum trecho de limitRepeatedRuns(findRepeatedZoneRuns(...)) (janelas de repetitions × 2 entradas alternando duas
+ * zonas vizinhas A/B com |A − B| = 1, após juntar repetições consecutivas, agrupadas em trechos contínuos completos)
+ * termina na última posição do caminho juntado.
+ * Antes de 5 repetições não há trecho. A partir da 10ª entrada alternada (5x) a resposta é true e continua true
+ * enquanto a dupla seguir se repetindo (11ª entrada alternada em diante) ou enquanto o preço permanecer em vários
+ * candles na última zona da dupla. Se a zona atual saiu da alternância (ex.: foi para uma terceira zona), o trecho
+ * termina antes do fim e a resposta é false, mesmo que "Zonas Repetidas 5x" tenha acontecido antes no caminho.
+ * Assim a tarja amarela fica acesa exatamente enquanto o último selo do balão de "Detalhe" tiver o contorno branco
+ * de "Zonas Repetidas 5x".
  */
 export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE_PAIRS): boolean {
   if (row.status !== 'ok' || repetitions < 1) return false;
