@@ -127,7 +127,7 @@ describe('spec 0030: monitoramento contínuo entre atualizações', () => {
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3], 'row-rep-5x'], // a zona atual completa "Zonas Repetidas 5x"
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 3], 'row-rep-5x'], // continua na mesma zona
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4], ''], // saiu para outra zona: fundo padrão
-      [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 8], ''], // Z3..Z8: 6 zonas sequenciais, passou da 5ª (spec 0036)
+      [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 8], 'row-seq-up'], // Z3..Z8: 6 zonas sequenciais, continua acesa depois da 5ª (spec 0065)
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7], ''], // saiu da sequência; 5 entradas alternando Z7/Z8
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 8], ''], // 7 entradas alternando Z7/Z8
       [[4, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 8, 7, 8, 7, 8, 7, 8], ''], // 9 entradas alternando Z7/Z8

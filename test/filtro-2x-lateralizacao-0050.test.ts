@@ -135,9 +135,9 @@ describe('spec 0050: termo "2x" no botão de Lateralização', () => {
     );
   });
 
-  it('CSS do "2x" igual ao dos botões de direção', () => {
+  it('CSS do "2x" com o tamanho dos percentuais da linha de status (spec 0065: os botões de direção não têm mais "2x")', () => {
     const rule = (sel: string) => css.match(new RegExp(sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}'))?.[1].trim() ?? '';
-    expect(rule('.lateral-toggle .lateral-2x')).toBe(rule('.direction-toggle .direction-2x'));
+    expect(css).not.toContain('.direction-2x');
     expect(rule('.lateral-toggle .lateral-2x')).toContain('font-size: 13px');
   });
 });

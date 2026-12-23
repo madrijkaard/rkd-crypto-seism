@@ -33,13 +33,13 @@ describe('spec 0045: direção das zonas realçadas', () => {
     expect(down.sequentialDown).toEqual(range(0, 2));
   });
 
-  it('mantém o limite no ponto que cobre 5 zonas (spec 0037), com a direção do trecho', () => {
+  it('continua além do ponto que cobre 5 zonas (spec 0065), com a direção do trecho', () => {
     const h = zoneHighlights([7, 6, 4, 3, 2]);
-    expect(h.sequential).toEqual(range(0, 3));
-    expect(h.sequentialDown).toEqual(range(0, 3));
+    expect(h.sequential).toEqual(range(0, 4));
+    expect(h.sequentialDown).toEqual(range(0, 4));
     const u = zoneHighlights([1, 2, 3, 4, 5, 6]);
-    expect(u.sequential).toEqual(range(0, 4));
-    expect(u.sequentialUp).toEqual(range(0, 4));
+    expect(u.sequential).toEqual(range(0, 5));
+    expect(u.sequentialUp).toEqual(range(0, 5));
   });
 
   it('repetições consecutivas juntadas recebem a mesma marcação', () => {

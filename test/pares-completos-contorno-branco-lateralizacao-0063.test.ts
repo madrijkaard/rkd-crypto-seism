@@ -159,8 +159,8 @@ describe('spec 0063: contorno branco apenas em pares completos na lateralizaçã
     expect(rowHighlightClass(row)).toBe('');
   });
 
-  it('Sobrecompra/Sobrevenda não mudam', () => {
-    expect(zoneHighlights([1, 2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 4));
+  it('Sobrecompra/Sobrevenda seguem a spec 0065 (contorno até o fim da sequência)', () => {
+    expect(zoneHighlights([1, 2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 6));
     expect(zoneHighlights([6, 5, 4, 3, 2]).sequentialDown).toEqual(range(0, 4));
   });
 

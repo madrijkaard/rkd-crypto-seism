@@ -84,7 +84,9 @@ describe('spec 0051: o resto continua igual', () => {
     const all = Array.from(status.matchAll(/id="(market-[a-z]+)"/g)).map((m) => m[1]);
     expect(all).toEqual(ids);
     expect(status).toContain('id="market-accumulation-pct"');
-    expect(status).toContain('id="market-overbought-2x"');
-    expect(status).toContain('id="market-oversold-2x"');
+    // Spec 0065: o "2x" foi removido dos botões de Sobrecomprado e Sobrevendido.
+    expect(status).not.toContain('id="market-overbought-2x"');
+    expect(status).not.toContain('id="market-oversold-2x"');
+    expect(status).toContain('id="market-lateral-2x"');
   });
 });

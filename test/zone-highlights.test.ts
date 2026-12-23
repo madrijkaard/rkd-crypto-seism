@@ -41,23 +41,23 @@ describe('realce de 5 Zonas Sequenciais no Detalhe', () => {
     expect(zoneHighlights([1, 2, 3, 4, 5])).toEqual({ repeated: [], sequential: range(0, 4), sequentialUp: range(0, 4), sequentialDown: [] });
   });
 
-  it('realça trechos com saltos que cobrem 5 zonas implícitas, até o primeiro ponto que cobre 5 zonas (spec 0037)', () => {
+  it('realça trechos com saltos que cobrem 5 zonas implícitas, até o fim da sequência (spec 0065)', () => {
     expect(zoneHighlights([1, 4]).sequential).toEqual([]);
     expect(zoneHighlights([1, 5]).sequential).toEqual([0, 1]);
     expect(zoneHighlights([2, 4, 6]).sequential).toEqual([0, 1, 2]);
-    expect(zoneHighlights([1, 3, 5, 7]).sequential).toEqual([0, 1, 2]); // Z1, Z3, [Z4], Z5 já cobre 5 zonas
-    expect(zoneHighlights([1, 2, 3, 5, 7]).sequential).toEqual(range(0, 3)); // para em Z5, sem Z7
+    expect(zoneHighlights([1, 3, 5, 7]).sequential).toEqual([0, 1, 2, 3]); // Z1, Z3, [Z4], Z5 já cobre 5 zonas; Z7 continua
+    expect(zoneHighlights([1, 2, 3, 5, 7]).sequential).toEqual(range(0, 4)); // continua depois de Z5, até Z7
   });
 
-  it('realça só as 5 primeiras zonas quando o trecho tem mais de 5 (spec 0036)', () => {
-    expect(zoneHighlights([2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 4));
+  it('realça todas as zonas do trecho quando ele tem mais de 5 (spec 0065)', () => {
+    expect(zoneHighlights([2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 5));
   });
 
   it('realça só o trecho válido e deixa de fora o que as inversões quebram', () => {
-    // Z1 Z3 Z2 quebra; depois Z2 Z4 Z6 cobre 5 zonas com saltos implícitos, e Z7 fica de fora (spec 0037).
-    expect(zoneHighlights([1, 3, 2, 4, 6, 7]).sequential).toEqual([2, 3, 4]);
-    // Z1 Z3 Z2 quebra; depois Z2 Z3 Z4 Z6 cobre 5 zonas, e Z7 fica de fora.
-    expect(zoneHighlights([1, 3, 2, 3, 4, 6, 7]).sequential).toEqual([2, 3, 4, 5]);
+    // Z1 Z3 Z2 quebra; depois Z2 Z4 Z6 cobre 5 zonas com saltos implícitos, e Z7 continua (spec 0065).
+    expect(zoneHighlights([1, 3, 2, 4, 6, 7]).sequential).toEqual([2, 3, 4, 5]);
+    // Z1 Z3 Z2 quebra; depois Z2 Z3 Z4 Z6 cobre 5 zonas, e Z7 continua.
+    expect(zoneHighlights([1, 3, 2, 3, 4, 6, 7]).sequential).toEqual([2, 3, 4, 5, 6]);
   });
 
   it('realça vários trechos separados', () => {
@@ -108,7 +108,7 @@ describe('os dois padrões, nenhum padrão e casos de borda', () => {
     const q = [1, 1, 3, 5];
     expect(zoneHighlights(q).sequential).toEqual(range(0, 3)); // Z1, Z3, Z5 cobre 5 zonas com implícitas (spec 0037)
     const t = [1, 1, 2, 3, 3, 4, 5, 6, 6];
-    expect(zoneHighlights(t).sequential).toEqual(range(0, 6)); // 5 entradas juntadas, todas as posições repetidas
+    expect(zoneHighlights(t).sequential).toEqual(range(0, 8)); // 6 entradas juntadas (até Z6), todas as posições repetidas (spec 0065)
   });
 
   it('é coerente com os filtros: realce de repetidas sse a linha passa no filtro; aura de sequência sse a linha passa no filtro (spec 0037)', () => {

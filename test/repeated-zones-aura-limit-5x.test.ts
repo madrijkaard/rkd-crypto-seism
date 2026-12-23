@@ -81,8 +81,8 @@ describe('spec 0033 (corte substituído pela spec 0062): contorno branco de "Zon
     const h = zoneHighlights(p);
     expect(h.repeated).toEqual(range(0, 11));
     expect(h.sequential).toEqual([10, 11, 12, 13]); // Z3, Z4, Z6, [Z7], Z8 cobre 6 zonas e para em Z8 (spec 0037)
-    // sequência longa realça só as 5 primeiras zonas (spec 0036)
-    expect(zoneHighlights([1, 2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 4));
+    // sequência longa realça todas as zonas até o fim da sequência (spec 0065)
+    expect(zoneHighlights([1, 2, 3, 4, 5, 6, 7]).sequential).toEqual(range(0, 6));
     // aura de repetidas numa região e sequência em outra
     const q = [...alt(2, 3, 14), 8, 1, 2, 3, 4, 5];
     const hq = zoneHighlights(q);

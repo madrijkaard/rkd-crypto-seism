@@ -76,9 +76,9 @@ describe('spec 0029: direção da sequência de 5 zonas ativa na zona atual', ()
   it('spec 0037: a zona atual ativa o destaque só quando é o ponto em que a sequência cobre 5 zonas, contando as implícitas', () => {
     const expected: Array<[number[], string | null]> = [
       [[2, 4, 6], 'up'], // |6 − 2| + 1 = 5
-      [[3, 1, 2, 5, 6], null], // subida 1, 2, 5 já cobriu 5 zonas; Z6 vem depois
+      [[3, 1, 2, 5, 6], 'up'], // subida 1, 2, 5 já cobriu 5 zonas; Z6 continua a sequência (spec 0065)
       [[1, 5], 'up'],
-      [[2, 3, 4, 5, 6, 7], null],
+      [[2, 3, 4, 5, 6, 7], 'up'], // spec 0065: continua depois da 5ª zona
       [[8, 6, 4], 'down'],
       [[2, 7, 5, 3], 'down'],
       [[8, 4], 'down'],

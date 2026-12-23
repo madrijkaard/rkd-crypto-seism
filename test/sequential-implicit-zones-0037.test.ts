@@ -16,37 +16,37 @@ const seq = (p: number[]) => zoneHighlights(p).sequential;
 const markedZones = (p: number[]) => seq(p).map((i) => p[i]);
 
 describe('spec 0037: aura de "Sobrecompra/Sobrevenda" conta as zonas implícitas dos saltos', () => {
-  it('caso do print AWEUSDT: Z7, Z6, Z4, Z3, Z2 destaca só Z7, Z6, Z4, Z3 (Z5 implícito), sem Z2', () => {
+  it('caso do print AWEUSDT: Z7, Z6, Z4, Z3, Z2 destaca Z7, Z6, Z4, Z3 e Z2 (spec 0065)', () => {
     const p = [8, 7, 8, 7, 8, 6, 7, 6, 4, 3, 2, 3, 2];
-    expect(markedZones(p)).toEqual([7, 6, 4, 3]);
-    expect(seq(p)).toEqual([6, 7, 8, 9]);
-    expect(seq(p)).not.toContain(10); // Z2 faria a sequência cobrir 6 zonas
+    expect(markedZones(p)).toEqual([7, 6, 4, 3, 2]);
+    expect(seq(p)).toEqual([6, 7, 8, 9, 10]);
+    expect(seq(p)).toContain(10); // Z2 continua a sequência, que cobre 6 zonas
   });
 
-  it('Z1, Z5 destaca Z1, Z5; Z1, Z5, Z6 destaca só Z1, Z5', () => {
+  it('Z1, Z5 destaca Z1, Z5; Z1, Z5, Z6 destaca Z1, Z5, Z6 (spec 0065)', () => {
     expect(seq([1, 5])).toEqual([0, 1]);
-    expect(seq([1, 5, 6])).toEqual([0, 1]);
+    expect(seq([1, 5, 6])).toEqual([0, 1, 2]);
   });
 
-  it('Z8, Z4 destaca Z8, Z4; Z8, Z4, Z3 destaca só Z8, Z4', () => {
+  it('Z8, Z4 destaca Z8, Z4; Z8, Z4, Z3 destaca Z8, Z4, Z3 (spec 0065)', () => {
     expect(seq([8, 4])).toEqual([0, 1]);
-    expect(seq([8, 4, 3])).toEqual([0, 1]);
+    expect(seq([8, 4, 3])).toEqual([0, 1, 2]);
   });
 
-  it('Z1, Z6 (salto que cobre 6 zonas) destaca Z1, Z6, sem Z7 seguinte', () => {
+  it('Z1, Z6 (salto que cobre 6 zonas) destaca Z1, Z6, e também o Z7 seguinte (spec 0065)', () => {
     expect(seq([1, 6])).toEqual([0, 1]);
-    expect(seq([1, 6, 7])).toEqual([0, 1]);
-    expect(seq([8, 3, 2])).toEqual([0, 1]);
+    expect(seq([1, 6, 7])).toEqual([0, 1, 2]);
+    expect(seq([8, 3, 2])).toEqual([0, 1, 2]);
   });
 
-  it('casos dos prints KAIAUSDT (Z1..Z6) e KITEUSDT (Z2..Z7) continuam destacando só 5 zonas', () => {
+  it('casos dos prints KAIAUSDT (Z1..Z6) e KITEUSDT (Z2..Z7) destacam a sequência inteira (spec 0065)', () => {
     const kaia = [1, 2, 3, 4, 5, 6, 5, 6, 5, 6, 5, 6, 5, 4];
-    expect(markedZones(kaia)).toEqual([1, 2, 3, 4, 5]);
+    expect(markedZones(kaia)).toEqual([1, 2, 3, 4, 5, 6]);
     const kite = [1, 2, 3, 1, 2, 3, 2, 3, 2, 3, 4, 5, 6, 7, 6, 7];
-    expect(seq(kite)).toEqual(range(8, 12));
-    expect(markedZones(kite)).toEqual([2, 3, 4, 5, 6]);
-    expect(seq([1, 2, 3, 4, 5, 6])).toEqual(range(0, 4));
-    expect(seq([2, 3, 4, 5, 6, 7])).toEqual(range(0, 4));
+    expect(seq(kite)).toEqual(range(8, 13));
+    expect(markedZones(kite)).toEqual([2, 3, 4, 5, 6, 7]);
+    expect(seq([1, 2, 3, 4, 5, 6])).toEqual(range(0, 5));
+    expect(seq([2, 3, 4, 5, 6, 7])).toEqual(range(0, 5));
   });
 
   it.each([[[1, 2, 3, 4]], [[1, 3, 4]], [[8, 6, 5]], [[4, 3, 2, 1]], [[1, 4]], [[8, 5]], [[2, 4, 5]]])(
@@ -57,11 +57,11 @@ describe('spec 0037: aura de "Sobrecompra/Sobrevenda" conta as zonas implícitas
     },
   );
 
-  it('repetições consecutivas da zona em que a sequência cobre 5 zonas recebem a aura; a seguinte não', () => {
+  it('repetições consecutivas da zona em que a sequência cobre 5 zonas recebem a aura; a seguinte também (spec 0065)', () => {
     // juntada: 7,6,4,3,3,2 → posições 0, 1, 2, 3-4, 5
-    expect(seq([7, 6, 4, 3, 3, 2])).toEqual([0, 1, 2, 3, 4]);
+    expect(seq([7, 6, 4, 3, 3, 2])).toEqual([0, 1, 2, 3, 4, 5]);
     // juntada: 1,1,5,5,6 → posições 0-1, 2-3, 4
-    expect(seq([1, 1, 5, 5, 6])).toEqual([0, 1, 2, 3]);
+    expect(seq([1, 1, 5, 5, 6])).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('limitSequentialRuns corta no primeiro índice que cobre 5 zonas contando as implícitas', () => {
@@ -75,10 +75,10 @@ describe('spec 0037: aura de "Sobrecompra/Sobrevenda" conta as zonas implícitas
 });
 
 describe('spec 0037: várias sequências separadas no mesmo caminho', () => {
-  it('cada sequência, com ou sem saltos, para no primeiro ponto que cobre 5 zonas', () => {
+  it('cada sequência, com ou sem saltos, vai até o fim da sequência (spec 0065)', () => {
     // subida 1..7 (0..6) para em Z5; descida 7..1 (6..12) para em Z3; subida 1, 3, 5 (12..14) cobre 5 com implícitas
     const p = [1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 3, 5];
-    expect(seq(p)).toEqual([...range(0, 4), ...range(6, 10), ...range(12, 14)]);
+    expect(seq(p)).toEqual(range(0, 14));
   });
 
   it('sequências separadas por saltos curtos', () => {
@@ -87,7 +87,7 @@ describe('spec 0037: várias sequências separadas no mesmo caminho', () => {
     expect(seq(p)).toEqual([...range(0, 4), ...range(5, 9)]);
     // descida 8, 3 (0..1) cobre 6; subida 3, 7 (1..2) cobre 5; descida 7, 2 (2..3) cobre 6; subida 2, 6, 7 (3..5) cobre 5 em Z6
     const q = [8, 3, 7, 2, 6, 7];
-    expect(seq(q)).toEqual([0, 1, 2, 3, 4]);
+    expect(seq(q)).toEqual([0, 1, 2, 3, 4, 5]); // spec 0065: o Z7 final continua a subida
   });
 
   it('ponto de inversão pertencente a duas sequências válidas com saltos fica marcado', () => {
@@ -107,17 +107,19 @@ describe('spec 0037: fundo verde/vermelho sincronizado com o ponto em que a sequ
     expect(activeSequentialDirection(ok([1, 6]))).toBe('up');
   });
 
-  it('apaga ao avançar além do ponto que cobriu 5 zonas', () => {
-    expect(activeSequentialDirection(ok([7, 6, 4, 3, 2]))).toBeNull();
-    expect(rowHighlightClass(ok([7, 6, 4, 3, 2]))).toBe('');
-    expect(activeSequentialDirection(ok([1, 5, 6]))).toBeNull();
-    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 6]))).toBeNull();
-    expect(activeSequentialDirection(ok([8, 4, 3]))).toBeNull();
-    expect(activeSequentialDirection(ok([1, 6, 7]))).toBeNull();
+  it('continua acesa ao avançar além do ponto que cobriu 5 zonas (spec 0065)', () => {
+    expect(activeSequentialDirection(ok([7, 6, 4, 3, 2]))).toBe('down');
+    expect(rowHighlightClass(ok([7, 6, 4, 3, 2]))).toBe('row-seq-down');
+    expect(activeSequentialDirection(ok([1, 5, 6]))).toBe('up');
+    expect(activeSequentialDirection(ok([1, 2, 3, 4, 5, 6]))).toBe('up');
+    expect(activeSequentialDirection(ok([8, 4, 3]))).toBe('down');
+    expect(activeSequentialDirection(ok([1, 6, 7]))).toBe('up');
   });
 
-  it('caso AWEUSDT: a zona atual Z2 vem depois do ponto Z3 e não acende', () => {
+  it('caso AWEUSDT: a zona atual Z2 vem depois do ponto Z3 e continua acesa; apaga ao inverter (spec 0065)', () => {
     expect(activeSequentialDirection(ok([8, 7, 8, 7, 8, 6, 7, 6, 4, 3]))).toBe('down');
+    expect(activeSequentialDirection(ok([8, 7, 8, 7, 8, 6, 7, 6, 4, 3, 2]))).toBe('down');
+    expect(activeSequentialDirection(ok([8, 7, 8, 7, 8, 6, 7, 6, 4, 3, 2, 3]))).toBeNull();
     expect(activeSequentialDirection(ok([8, 7, 8, 7, 8, 6, 7, 6, 4, 3, 2, 3, 2]))).toBeNull();
   });
 

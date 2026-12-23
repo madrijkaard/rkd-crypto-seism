@@ -104,7 +104,7 @@ describe('spec 0047: contagem de ocorrências como no Detalhe', () => {
   });
 });
 
-describe('spec 0047: filtro de pelo menos 2 ocorrências', () => {
+describe('spec 0047 (substituída pela spec 0065): filtro de pelo menos 1 ocorrência', () => {
   const rows: MonitorRow[] = [
     ok('UP1', [1, 2, 3, 4, 5, 6, 7, 8]),
     ok('UP2', [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5]),
@@ -116,28 +116,30 @@ describe('spec 0047: filtro de pelo menos 2 ocorrências', () => {
     other('UNAV', 'unavailable', [5, 1, 5, 1]),
   ];
 
-  it('o mínimo é 2', () => {
-    expect(SEQUENTIAL_OCCURRENCES_MIN).toBe(2);
+  it('o mínimo é 1 (spec 0065)', () => {
+    expect(SEQUENTIAL_OCCURRENCES_MIN).toBe(1);
   });
 
-  it('botão de sobrecompra: entra com 2 ou mais sobrecompras, não entra com 0 ou 1', () => {
-    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5]))).toBe(false);
-    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 6, 7, 8]))).toBe(false);
-    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(false);
+  it('botão de sobrecompra: entra com 1 ou mais sobrecompras, não entra com 0 (spec 0065)', () => {
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5]))).toBe(true);
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 6, 7, 8]))).toBe(true);
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4]))).toBe(false);
     expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5]))).toBe(true);
     expect(matchesOverboughtTwice(ok('A', [1, 5, 1, 5, 1, 5]))).toBe(true);
-    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP2', 'BOTH2']);
+    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP1', 'UP2', 'DOWN2', 'BOTH2']);
   });
 
-  it('botão de sobrevenda: entra com 2 ou mais sobrevendas, não entra com 0 ou 1', () => {
-    expect(matchesOversoldTwice(ok('A', [8, 7, 6, 5, 4]))).toBe(false);
-    expect(matchesOversoldTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(false);
+  it('botão de sobrevenda: entra com 1 ou mais sobrevendas, não entra com 0 (spec 0065)', () => {
+    expect(matchesOversoldTwice(ok('A', [8, 7, 6, 5, 4]))).toBe(true);
+    expect(matchesOversoldTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
+    expect(matchesOversoldTwice(ok('A', [4, 3, 2, 1]))).toBe(false);
     expect(matchesOversoldTwice(ok('A', [5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
-    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['DOWN2', 'BOTH2']);
+    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['UP2', 'DOWN1', 'DOWN2', 'BOTH2']);
   });
 
   it('os dois ligados: OU entre eles; nenhum ligado: todas as linhas', () => {
-    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP2', 'DOWN2', 'BOTH2']);
+    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP1', 'UP2', 'DOWN1', 'DOWN2', 'BOTH2']); // DOWN2 tem 1 sobrecompra e UP2 tem 1 sobrevenda
     expect(syms(filterSequentialOccurrences(rows, false, false))).toEqual(syms(rows));
   });
 
@@ -189,10 +191,12 @@ describe('spec 0047: nada fora dos dois botões muda', () => {
   });
 });
 
-describe('spec 0047: termo "2x" nos botões', () => {
-  it('cada botão tem o "2x" logo à direita da imagem', () => {
-    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-2x" class="direction-2x" aria-hidden="true">2x</span></button>');
-    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span><span id="market-oversold-2x" class="direction-2x" aria-hidden="true">2x</span></button>');
+describe('spec 0047: termo "2x" nos botões (removido pela spec 0065)', () => {
+  it('cada botão mostra só a imagem, sem o "2x" (spec 0065)', () => {
+    expect(status).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span></button>');
+    expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span></button>');
+    expect(status).not.toContain('market-overbought-2x');
+    expect(status).not.toContain('market-oversold-2x');
   });
 
   it('mantém os botões, as classes e as imagens atuais', () => {
@@ -202,14 +206,14 @@ describe('spec 0047: termo "2x" nos botões', () => {
     expect(renderer).toContain("$<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;");
   });
 
-  it('title e aria-label explicam o filtro de pelo menos 2 ocorrências', () => {
-    const up = 'Sobrecomprado 2x: pelo menos 2 ocorrências de sobrecompra no Detalhe · clique para filtrar a tabela';
-    const down = 'Sobrevendido 2x: pelo menos 2 ocorrências de sobrevenda no Detalhe · clique para filtrar a tabela';
+  it('title e aria-label explicam o filtro de pelo menos 1 ocorrência (spec 0065)', () => {
+    const up = 'Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela';
+    const down = 'Sobrevendido: pelo menos 1 ocorrência de sobrevenda no Detalhe · clique para filtrar a tabela';
     expect(status).toContain('title="' + up + '" aria-label="' + up + '"');
     expect(status).toContain('title="' + down + '" aria-label="' + down + '"');
   });
 
-  it('CSS do "2x" igual ao da prévia aprovada', () => {
-    expect(css).toMatch(/\.direction-toggle \.direction-2x\s*\{[^}]*font-size:\s*13px;[^}]*font-weight:\s*600;[^}]*color:\s*var\(--text\);[^}]*\}/);
+  it('CSS do "2x" dos botões de direção removido (spec 0065)', () => {
+    expect(css).not.toContain('direction-2x');
   });
 });
