@@ -7,6 +7,7 @@ import { filterRows, normalizeFilter } from '../shared/table-filter.js';
 // Spec 0050: o botão de Lateralização passa a filtrar pelo menos 2 ocorrências no Detalhe.
 import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
+// Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';

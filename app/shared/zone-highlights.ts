@@ -82,7 +82,8 @@ export function findSequentialZoneRuns(
  * completos (A, B) da mesma dupla, sem incluir um A parcial no fim (corrige a spec 0062). Pela spec 0037, em
  * sequential cada trecho realça do início até o primeiro ponto que cobre 5 zonas contando as zonas implícitas nos
  * saltos (|zona − zona inicial| ≥ 4); trechos que não chegam a cobrir 5 zonas não são realçados, e as entradas depois
- * desse ponto ficam sem aura.
+ * desse ponto ficam sem aura. Pela spec 0065, em sequential cada trecho válido passa a ser realçado do início até o
+ * fim do trecho monotônico, incluindo as entradas depois do ponto que cobre 5 zonas, até a sequência parar ou inverter.
  */
 export function zoneHighlights(path: readonly number[] | undefined | null): ZoneHighlights {
   const { positions } = collapseWithIndexes(path);
@@ -93,7 +94,8 @@ export function zoneHighlights(path: readonly number[] | undefined | null): Zone
   };
   // Spec 0045: separa os trechos sequenciais realçados pela direção, sem mudar quais posições são realçadas.
   const seq = collapseConsecutive(path);
-  const seqRuns = limitSequentialRuns(findSequentialZoneRuns(path), seq);
+  // Spec 0065: trechos completos, com contorno além do ponto que cobre 5 zonas até a sequência parar ou inverter.
+  const seqRuns = findSequentialZoneRuns(path);
   const upRuns = seqRuns.filter(([s, k]) => seq[k] > seq[s]);
   const downRuns = seqRuns.filter(([s, k]) => seq[k] < seq[s]);
   return {
@@ -191,14 +193,16 @@ export function limitSequentialRuns(
 export type SequentialDirection = 'up' | 'down' | null;
 
 /**
- * Specs 0029 e 0037: direção da sequência de "Sobrecompra/Sobrevenda" cujo ponto em que cobre 5 zonas (contando as
- * implícitas nos saltos) é a zona atual, ou null.
- * Usa limitSequentialRuns(findSequentialZoneRuns(...), seq): cada trecho cortado no primeiro ponto k que cobre
- * `zones` zonas. Devolve a direção somente quando um trecho cortado termina exatamente na última entrada juntada,
- * isto é, quando o último selo do balão de "Detalhe" é o ponto k e tem a aura branca. Continuar em vários candles na
- * mesma zona k mantém a direção (repetições juntadas, ex.: Z7, Z6, Z4, Z3, Z3 ou Z1, Z5, Z5). Ao avançar para k + 1 na
- * mesma direção (ex.: Z2 em Z7, Z6, Z4, Z3, Z2 ou Z6 em Z1, Z5, Z6), ou quando a zona atual inverte e sai da
- * sequência, o trecho cortado termina antes do fim e a resposta é null.
+ * Specs 0029, 0037 e 0065: direção da sequência de "Sobrecompra/Sobrevenda" que a zona atual ainda integra e que já
+ * cobriu `zones` zonas (contando as implícitas nos saltos), ou null.
+ * Pela spec 0065, usa os trechos completos de findSequentialZoneRuns(...): trechos monotônicos máximos que cobrem
+ * pelo menos `zones` zonas, do início até a última entrada antes da inversão ou do fim do caminho. Devolve a direção
+ * somente quando um desses trechos termina exatamente na última entrada juntada, isto é, quando a sequência que chega
+ * à zona atual já cobriu 5 zonas e ainda não inverteu. A tarja acende no ponto que completa 5 zonas e continua acesa
+ * enquanto a zona atual avança na mesma direção (6, 7, 8 zonas...), inclusive continuando em vários candles na mesma
+ * zona (repetições juntadas). Quando a zona atual inverte e sai da sequência, a resposta é null, a menos que a nova
+ * sequência na direção oposta já cubra 5 zonas e termine na zona atual. Assim a tarja fica acesa exatamente enquanto o
+ * último selo do balão de "Detalhe" tiver o contorno azul ou laranja da sequência.
  */
 export function activeSequentialDirection(
   row: MonitorRow,
@@ -207,7 +211,8 @@ export function activeSequentialDirection(
   if (row.status !== 'ok') return null;
   const seq = collapseConsecutive(row.path);
   if (seq.length < 2) return null;
-  const runs = limitSequentialRuns(findSequentialZoneRuns(row.path, zones), seq, zones);
+  // Spec 0065: trechos completos, para a tarja continuar acesa enquanto a sequência avança além das 5 zonas.
+  const runs = findSequentialZoneRuns(row.path, zones);
   const last = runs.find(([, e]) => e === seq.length - 1);
   if (!last) return null;
   const [start, end] = last;
