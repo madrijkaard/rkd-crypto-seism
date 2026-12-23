@@ -48,6 +48,8 @@ import {
 import { LATERAL_ICON } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
+// Spec 0067: pilha de 5 níveis na coluna "Acumulação".
+import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -222,6 +224,7 @@ function updateView(v: RowView, row: MonitorRow): void {
     const label = row.status === 'unavailable' ? 'indisponível' : row.status === 'error' ? 'erro' : '…';
     setText(v.change, row.status === 'unavailable' || row.status === 'error' ? label : '…');
     for (const td of [v.zone, v.most, v.least, v.extreme, v.since]) setText(td, row.status === 'loading' ? '…' : '—');
+    v.since.dataset.stack = '';
     v.most.dataset.zones = '';
     v.least.dataset.zones = '';
     v.most.title = '';
@@ -270,8 +273,8 @@ function updateView(v: RowView, row: MonitorRow): void {
       v.extreme.appendChild(arrow);
     }
   }
-  // Percentual desde o extremo
-  setText(v.since, row.sinceExtremePct === undefined ? '—' : fmtPct(row.sinceExtremePct, 1));
+  // Percentual desde o extremo. Spec 0067: pilha de 5 níveis à esquerda da porcentagem.
+  setAccumulationCell(v.since, row.sinceExtremePct);
   // Ícone de visualizar
   if (!v.eye.firstChild) {
     const btn = document.createElement('span');
@@ -280,6 +283,32 @@ function updateView(v: RowView, row: MonitorRow): void {
     btn.innerHTML = EYE_SVG;
     v.eye.appendChild(btn);
   }
+}
+
+/** Spec 0067: célula "Acumulação": pilha de 5 níveis preenchida conforme a porcentagem, com a porcentagem à direita; sem valor, só '—'. */
+function setAccumulationCell(td: HTMLTableCellElement, pct: number | undefined): void {
+  if (pct === undefined) {
+    if (td.dataset.stack !== 'none') {
+      td.dataset.stack = 'none';
+      setText(td, '—');
+    }
+    return;
+  }
+  const levels = accumulationStackLevels(pct);
+  const key = pct + '|' + levels;
+  if (td.dataset.stack === key) return;
+  td.dataset.stack = key;
+  const wrap = document.createElement('span');
+  wrap.className = 'accumulation-cell';
+  const stack = document.createElement('span');
+  stack.className = 'accumulation-stack';
+  stack.title = levels + ' de 5 níveis';
+  stack.innerHTML = accumulationStackIcon(levels);
+  const text = document.createElement('span');
+  text.className = 'accumulation-pct';
+  text.textContent = fmtPct(pct, 1);
+  wrap.append(stack, text);
+  td.replaceChildren(wrap);
 }
 
 /** Célula "Sinal": ícone do Urso (venda) ou do Touro (compra), ou vazia quando a linha não tem sinal. */

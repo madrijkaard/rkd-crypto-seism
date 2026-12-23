@@ -94,6 +94,11 @@ th.sorted { color: var(--text); }
 td { padding: 6px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
 tbody tr:hover { background: #2a2e3966; }
 .num { text-align: right; }
+/* Spec 0067: pilha de 5 níveis à esquerda da porcentagem na coluna "Acumulação". */
+.accumulation-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.accumulation-stack { display: inline-flex; }
+.accumulation-stack svg { width: 18px; height: 18px; display: block; }
+.accumulation-pct { font-variant-numeric: tabular-nums; }
 /* Spec 0042: coluna "#" com a numeração das linhas exibidas. */
 th.col-index, td.col-index { color: var(--muted); text-align: right; padding-right: 6px; font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; cursor: default; }
 td.col-index + td.col-symbol { padding-left: 8px; }
