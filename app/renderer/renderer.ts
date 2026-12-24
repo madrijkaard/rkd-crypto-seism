@@ -66,6 +66,7 @@ import {
   stackChartEmptyMessage,
   stackChartTopRows,
   STACK_CHART_Y_TICKS,
+  type StackChartPoint,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -1220,6 +1221,10 @@ const stackCloseBtn = $<HTMLButtonElement>('#stack-chart-close');
 const stackMetaEl = $<HTMLSpanElement>('#stack-chart-meta');
 const stackBody = $<HTMLDivElement>('#stack-chart-body');
 let stackChartOpen = false;
+// Spec 0076: paridade selecionada no plano cartesiano.
+let stackSelectedSymbol: string | undefined;
+let stackSelectionEl: HTMLDivElement | undefined;
+const STACK_SELECTION_HINT = 'Clique em um círculo para ver as zonas contabilizadas';
 let stackChart: HTMLDivElement | undefined;
 let stackPlot: HTMLDivElement | undefined;
 let stackEmpty: HTMLDivElement | undefined;
@@ -1240,7 +1245,15 @@ function buildStackChart(): void {
   empty.className = 'stack-chart-empty';
   empty.hidden = true;
   chart.append(plot, empty);
+  // Spec 0076: clique em área vazia do plano limpa a seleção.
+  chart.addEventListener('click', (ev) => {
+    if ((ev.target as HTMLElement).closest('.stack-chart-circle')) return;
+    if (stackSelectedSymbol === undefined) return;
+    stackSelectedSymbol = undefined;
+    renderStackChart();
+  });
   stackBody.append(chart);
+  stackSelectionEl = stackBody.querySelector<HTMLDivElement>('#stack-chart-selection') ?? undefined;
   stackChart = chart;
   stackPlot = plot;
   stackEmpty = empty;
@@ -1305,6 +1318,13 @@ function renderStackChart(): void {
       el = document.createElement('div');
       el.className = 'stack-chart-circle';
       el.dataset.symbol = p.symbol;
+      // Spec 0076: clique no círculo seleciona, troca ou limpa a cripto.
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const symbol = el!.dataset.symbol;
+        stackSelectedSymbol = stackSelectedSymbol === symbol ? undefined : symbol;
+        renderStackChart();
+      });
       stackCircleEls.set(p.symbol, el);
       circles.append(el);
     }
@@ -1322,10 +1342,44 @@ function renderStackChart(): void {
       stackCircleEls.delete(symbol);
     }
   }
+  // Spec 0076: se a cripto selecionada saiu dos pontos desenhados, limpa a seleção.
+  if (stackSelectedSymbol !== undefined && !seen.has(stackSelectedSymbol)) stackSelectedSymbol = undefined;
+  for (const [symbol, el] of stackCircleEls) {
+    el.classList.toggle('stack-chart-circle--selected', symbol === stackSelectedSymbol);
+  }
+  renderStackSelection(points);
+}
+
+/** Spec 0076: faixa com a paridade, a contagem e os quadrados coloridos das zonas contabilizadas. */
+function renderStackSelection(points: readonly StackChartPoint[]): void {
+  const box = stackSelectionEl;
+  if (!box) return;
+  const p = stackSelectedSymbol === undefined ? undefined : points.find((x) => x.symbol === stackSelectedSymbol);
+  if (!p) {
+    if (box.dataset.state !== 'hint') {
+      box.dataset.state = 'hint';
+      box.textContent = STACK_SELECTION_HINT;
+    }
+    return;
+  }
+  const key = p.symbol + '|' + p.countedZones.join(',');
+  if (box.dataset.state === key) return;
+  box.dataset.state = key;
+  const sym = document.createElement('span');
+  sym.className = 'stack-chart-selection-symbol';
+  sym.textContent = p.symbol;
+  const n = p.countedZones.length;
+  const count = document.createElement('span');
+  count.textContent = '· ' + n + (n === 1 ? ' zona contabilizada' : ' zonas contabilizadas');
+  const zones = document.createElement('span');
+  zones.className = 'stack-chart-selection-zones';
+  for (const z of p.countedZones) zones.append(zoneBadge(z));
+  box.replaceChildren(sym, count, zones);
 }
 
 function openStackChart(): void {
   stackChartOpen = true;
+  stackSelectedSymbol = undefined;
   stackBackdrop.hidden = false;
   buildStackChart();
   renderStackChart();
@@ -1335,6 +1389,7 @@ function openStackChart(): void {
 function closeStackChart(): void {
   if (!stackChartOpen) return;
   stackChartOpen = false;
+  stackSelectedSymbol = undefined;
   stackBackdrop.hidden = true;
   stackBtn.focus();
 }

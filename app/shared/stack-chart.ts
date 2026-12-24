@@ -23,13 +23,12 @@ export function stackChartTopRows(
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 
 /**
- * Quantidade de zonas percorridas desde o último extremo, contando cada lateralização (dupla de zonas vizinhas
- * que se repete: A, B, A, B...) apenas pela primeira dupla (= 2). Spec 0075: só as repetições completas
- * consecutivas (A, B) são ignoradas; uma zona A solta depois delas (no fim ou antes de outra zona) é contada (+1).
+ * Spec 0076: zonas contabilizadas desde o último extremo, na ordem, com as mesmas regras de contagem
+ * (specs 0073 e 0075). Fonte única: zonesTraveled(path) = countedZones(path).length.
  */
-export function zonesTraveled(path: readonly number[] | undefined | null): number {
+export function countedZones(path: readonly number[] | undefined | null): number[] {
   const seq = collapseConsecutive(path).filter(validZone);
-  let count = 0;
+  const out: number[] = [];
   let i = 0;
   while (i < seq.length) {
     const a = seq[i];
@@ -37,17 +36,26 @@ export function zonesTraveled(path: readonly number[] | undefined | null): numbe
     const lateral =
       i + 3 < seq.length && seq[i + 2] === a && seq[i + 3] === b && Math.abs(a - b) === 1;
     if (lateral) {
-      count += 2;
+      out.push(a, b);
       // Spec 0075: avança só por duplas completas (A, B); o A solto seguinte fica para a contagem normal.
       let k = 2;
       while (i + 2 * k + 1 < seq.length && seq[i + 2 * k] === a && seq[i + 2 * k + 1] === b) k++;
       i = i + 2 * k;
     } else {
-      count += 1;
+      out.push(seq[i]);
       i += 1;
     }
   }
-  return count;
+  return out;
+}
+
+/**
+ * Quantidade de zonas percorridas desde o último extremo, contando cada lateralização (dupla de zonas vizinhas
+ * que se repete: A, B, A, B...) apenas pela primeira dupla (= 2). Spec 0075: só as repetições completas
+ * consecutivas (A, B) são ignoradas; uma zona A solta depois delas (no fim ou antes de outra zona) é contada (+1).
+ */
+export function zonesTraveled(path: readonly number[] | undefined | null): number {
+  return countedZones(path).length;
 }
 
 export interface StackChartPoint {
@@ -58,6 +66,8 @@ export interface StackChartPoint {
   pct: number;
   /** Zonas percorridas contadas. */
   zones: number;
+  /** Spec 0076: zonas contabilizadas, na ordem. */
+  countedZones: number[];
 }
 
 /** Linhas ok com sinceExtremePct finito e path com pelo menos uma zona válida; todas as linhas, sem filtros. */
@@ -68,11 +78,13 @@ export function stackChartPoints(rows: readonly MonitorRow[]): StackChartPoint[]
     const pct = row.sinceExtremePct;
     if (typeof pct !== 'number' || !Number.isFinite(pct)) continue;
     if (!row.path || !collapseConsecutive(row.path).some(validZone)) continue;
+    const counted = countedZones(row.path);
     out.push({
       symbol: row.symbol,
       label: cryptoLabel(row.symbol),
       pct: Math.max(0, Math.min(100, pct)),
-      zones: zonesTraveled(row.path),
+      zones: counted.length,
+      countedZones: counted,
     });
   }
   return out;

@@ -112,7 +112,10 @@
         <span id="stack-chart-meta" class="reservoir-meta"></span>
         <button type="button" id="stack-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
-      <div id="stack-chart-body" class="reservoir-body"></div>
+      <div id="stack-chart-body" class="reservoir-body">
+        <!-- Spec 0076: faixa fixa com o label das zonas contabilizadas da cripto selecionada no plano. -->
+        <div id="stack-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
+      </div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>
