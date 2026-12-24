@@ -20,7 +20,7 @@ import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-ic
 import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
 // Spec 0049: percentual do botão de mola "Zona de Acumulação".
 import { accumulationShare, accumulationShareTooltip } from '../shared/accumulation-share.js';
-import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';
+import { rowHighlightClass, zoneHighlights, type ZoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
@@ -402,24 +402,10 @@ function renderTooltip(): void {
   // e na interseção (zona pivô) que pertence ao mesmo tempo a uma sobrecompra e a uma sobrevenda, ex.: Z5 em
   // Z1, Z2, Z3, Z4, Z5, Z4, Z3, Z2, Z1.
   const highlights = zoneHighlights(row.path);
-  const repeated = new Set(highlights.repeated);
-  const sequential = new Set(highlights.sequential);
-  const sequentialUp = new Set(highlights.sequentialUp);
-  const sequentialDown = new Set(highlights.sequentialDown);
   row.path.forEach((z, i) => {
     const badge = zoneBadge(z);
-    const isRepeated = repeated.has(i);
-    const isSequential = sequential.has(i);
-    if (isRepeated || isSequential) {
-      badge.classList.add('zone-aura');
-      const up = sequentialUp.has(i);
-      const down = sequentialDown.has(i);
-      if (up && !down) badge.classList.add('zone-aura-up');
-      else if (down && !up) badge.classList.add('zone-aura-down');
-      const patterns = [isRepeated ? 'Lateralização' : '', isSequential ? 'Sobrecompra/Sobrevenda' : ''].filter(Boolean);
-      badge.title = patterns.join(' · ');
-      badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');
-    }
+    // Spec 0077: contornos aplicados pelo mesmo auxiliar usado no label do plano cartesiano.
+    applyZoneAura(badge, i, highlights);
     path.appendChild(badge);
   });
   tooltip.replaceChildren(title, path);
@@ -1373,7 +1359,13 @@ function renderStackSelection(points: readonly StackChartPoint[]): void {
   count.textContent = '· ' + n + (n === 1 ? ' zona contabilizada' : ' zonas contabilizadas');
   const zones = document.createElement('span');
   zones.className = 'stack-chart-selection-zones';
-  for (const z of p.countedZones) zones.append(zoneBadge(z));
+  // Spec 0077: todos os quadrados com os mesmos contornos do balão do "Detalhe".
+  const highlights = zoneHighlights(p.countedZones);
+  p.countedZones.forEach((z, i) => {
+    const badge = zoneBadge(z);
+    applyZoneAura(badge, i, highlights);
+    zones.append(badge);
+  });
   box.replaceChildren(sym, count, zones);
 }
 
@@ -1408,3 +1400,18 @@ document.addEventListener('keydown', (ev) => {
 window.addEventListener('resize', () => {
   if (stackChartOpen) renderStackChart();
 });
+
+/** Spec 0077: aplica ao quadrado da posição i os contornos do "Detalhe" (branco, azul na sobrecompra, laranja na sobrevenda). */
+function applyZoneAura(badge: HTMLSpanElement, i: number, highlights: ZoneHighlights): void {
+  const isRepeated = highlights.repeated.includes(i);
+  const isSequential = highlights.sequential.includes(i);
+  if (!isRepeated && !isSequential) return;
+  badge.classList.add('zone-aura');
+  const up = highlights.sequentialUp.includes(i);
+  const down = highlights.sequentialDown.includes(i);
+  if (up && !down) badge.classList.add('zone-aura-up');
+  else if (down && !up) badge.classList.add('zone-aura-down');
+  const patterns = [isRepeated ? 'Lateralização' : '', isSequential ? 'Sobrecompra/Sobrevenda' : ''].filter(Boolean);
+  badge.title = patterns.join(' · ');
+  badge.dataset.patterns = (isRepeated ? 'repeated' : '') + (isRepeated && isSequential ? ' ' : '') + (isSequential ? 'sequential' : '');
+}

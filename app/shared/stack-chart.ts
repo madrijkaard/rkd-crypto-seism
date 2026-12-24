@@ -23,36 +23,17 @@ export function stackChartTopRows(
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 
 /**
- * Spec 0076: zonas contabilizadas desde o último extremo, na ordem, com as mesmas regras de contagem
- * (specs 0073 e 0075). Fonte única: zonesTraveled(path) = countedZones(path).length.
+ * Spec 0076: zonas contabilizadas desde o último extremo, na ordem.
+ * Spec 0077: todas as zonas percorridas, a mesma sequência do balão do "Detalhe" (sem desconto de duplas repetidas).
+ * Fonte única: zonesTraveled(path) = countedZones(path).length.
  */
 export function countedZones(path: readonly number[] | undefined | null): number[] {
-  const seq = collapseConsecutive(path).filter(validZone);
-  const out: number[] = [];
-  let i = 0;
-  while (i < seq.length) {
-    const a = seq[i];
-    const b = seq[i + 1];
-    const lateral =
-      i + 3 < seq.length && seq[i + 2] === a && seq[i + 3] === b && Math.abs(a - b) === 1;
-    if (lateral) {
-      out.push(a, b);
-      // Spec 0075: avança só por duplas completas (A, B); o A solto seguinte fica para a contagem normal.
-      let k = 2;
-      while (i + 2 * k + 1 < seq.length && seq[i + 2 * k] === a && seq[i + 2 * k + 1] === b) k++;
-      i = i + 2 * k;
-    } else {
-      out.push(seq[i]);
-      i += 1;
-    }
-  }
-  return out;
+  return collapseConsecutive(path).filter(validZone);
 }
 
 /**
- * Quantidade de zonas percorridas desde o último extremo, contando cada lateralização (dupla de zonas vizinhas
- * que se repete: A, B, A, B...) apenas pela primeira dupla (= 2). Spec 0075: só as repetições completas
- * consecutivas (A, B) são ignoradas; uma zona A solta depois delas (no fim ou antes de outra zona) é contada (+1).
+ * Quantidade de zonas percorridas desde o último extremo. Spec 0077: conta todas as zonas percorridas,
+ * como mostradas no balão do "Detalhe".
  */
 export function zonesTraveled(path: readonly number[] | undefined | null): number {
   return countedZones(path).length;
