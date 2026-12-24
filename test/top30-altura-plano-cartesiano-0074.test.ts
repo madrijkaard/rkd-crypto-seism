@@ -83,13 +83,13 @@ describe('spec 0074: top 30 por marketcap', () => {
 
 describe('spec 0074: renderer e cabeçalho', () => {
   it('o plano usa as top 30 e o contador usa as paridades desenhadas', () => {
-    expect(renderer).toContain('const points = snapshot ? stackChartPoints(stackChartTopRows(snapshot.rows, marketCaps)) : [];');
+    expect(renderer).toContain('const points = snapshot ? stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup)) : [];');
     expect(renderer).toContain('reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt)');
     expect(renderer).toContain('stackChartXScale(points.map((p) => p.zones))');
   });
 
   it('o título indica o recorte top 30', () => {
-    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 30 por marketcap</h2>');
+    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 20 por marketcap</h2>');
   });
 
   it('o plano é redesenhado quando o marketcap chega', () => {
