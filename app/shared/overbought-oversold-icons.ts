@@ -1,6 +1,7 @@
 // Ícones de Sobrecomprado e Sobrevendido (spec 0044): velocímetro em arco, 24×24, desenhado no código.
 
-const GAUGE_ARC =
+/** Arco do medidor (spec 0044), reaproveitado pela Lateralização (spec 0070). */
+export const GAUGE_ARC =
   '<path d="M3 19 A9 9 0 0 1 6.2 12.1" fill="none" stroke="#ef5350" stroke-width="3.2"/>' +
   '<path d="M7.3 11.1 A9 9 0 0 1 16.7 11.1" fill="none" stroke="#ffffff" stroke-width="3.2"/>' +
   '<path d="M17.8 12.1 A9 9 0 0 1 21 19" fill="none" stroke="#26a69a" stroke-width="3.2"/>';
