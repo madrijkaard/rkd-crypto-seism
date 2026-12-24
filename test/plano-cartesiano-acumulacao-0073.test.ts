@@ -157,7 +157,7 @@ describe('spec 0073: botão e modal', () => {
   it('modal com título, metadados, botão fechar e diálogo acessível', () => {
     expect(html).toContain('<div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('<div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">');
-    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação</h2>');
+    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 30 por marketcap</h2>');
     expect(html).toContain('id="stack-chart-close"');
     expect(html).toContain('id="stack-chart-body"');
   });
@@ -170,7 +170,8 @@ describe('spec 0073: botão e modal', () => {
   });
 
   it('desenha eixos, círculos com dica e hover para frente', () => {
-    expect(renderer).toContain('const points = snapshot ? stackChartPoints(snapshot.rows) : [];');
+    // Spec 0074: apenas as top 30 paridades por marketcap.
+    expect(renderer).toContain('const points = snapshot ? stackChartPoints(stackChartTopRows(snapshot.rows, marketCaps)) : [];');
     expect(renderer).toContain('stackChartXScale(points.map((p) => p.zones))');
     expect(renderer).toContain("'Zonas percorridas desde o último extremo'");
     expect(renderer).toContain("'Acumulação (%)'");
