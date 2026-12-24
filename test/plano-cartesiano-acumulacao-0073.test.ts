@@ -69,7 +69,7 @@ describe('spec 0073: contagem de zonas percorridas', () => {
 describe('spec 0073: pontos elegíveis', () => {
   it('mantém linhas ok com porcentagem e sequência válidas, com nome sem USDT', () => {
     const pts = stackChartPoints([row('BTCUSDT', 12.5, [3, 4])]);
-    expect(pts).toEqual([{ symbol: 'BTCUSDT', label: 'BTC', pct: 12.5, zones: 2 }]);
+    expect(pts).toEqual([{ symbol: 'BTCUSDT', label: 'BTC', pct: 12.5, zones: 2, countedZones: [3, 4] }]);
   });
 
   it('descarta linhas não ok, sem porcentagem ou sem sequência válida', () => {
@@ -90,10 +90,10 @@ describe('spec 0073: pontos elegíveis', () => {
   });
 
   it('dica do círculo', () => {
-    expect(stackChartPointTooltip({ symbol: 'BTCUSDT', label: 'BTC', pct: 12.5, zones: 4 })).toBe(
+    expect(stackChartPointTooltip({ symbol: 'BTCUSDT', label: 'BTC', pct: 12.5, zones: 4, countedZones: [1, 2, 3, 4] })).toBe(
       'BTCUSDT · Acumulação 12,5% · 4 zonas percorridas',
     );
-    expect(stackChartPointTooltip({ symbol: 'BTCUSDT', label: 'BTC', pct: 1, zones: 1 })).toContain('1 zona percorrida');
+    expect(stackChartPointTooltip({ symbol: 'BTCUSDT', label: 'BTC', pct: 1, zones: 1, countedZones: [1] })).toContain('1 zona percorrida');
   });
 });
 
