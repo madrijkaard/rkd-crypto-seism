@@ -13,12 +13,12 @@ const renderer = read('app', 'renderer', 'renderer.ts');
 
 describe('spec 0076: countedZones', () => {
   const cases: Array<[number[], number[]]> = [
-    [[8, 7, 6, 7, 6, 7], [8, 7, 6, 7]],
-    [[8, 7, 6, 7, 6, 7, 6], [8, 7, 6]],
-    [[8, 7, 6, 7, 6, 7, 8], [8, 7, 6, 7, 8]],
-    [[3, 4, 3, 4, 3], [3, 4, 3]],
-    [[3, 4, 3, 4, 3, 4], [3, 4]],
-    [[3, 4, 3, 4, 5], [3, 4, 5]],
+    [[8, 7, 6, 7, 6, 7], [8, 7, 6, 7, 6, 7]], // Spec 0077
+    [[8, 7, 6, 7, 6, 7, 6], [8, 7, 6, 7, 6, 7, 6]],
+    [[8, 7, 6, 7, 6, 7, 8], [8, 7, 6, 7, 6, 7, 8]],
+    [[3, 4, 3, 4, 3], [3, 4, 3, 4, 3]],
+    [[3, 4, 3, 4, 3, 4], [3, 4, 3, 4, 3, 4]],
+    [[3, 4, 3, 4, 5], [3, 4, 3, 4, 5]],
     [[1, 2, 3, 4], [1, 2, 3, 4]],
     [[5], [5]],
     [[], []],
@@ -37,8 +37,8 @@ describe('spec 0076: countedZones', () => {
 
   it('stackChartPoints traz countedZones coerente com zones', () => {
     const [p] = stackChartPoints([{ symbol: 'HYPEUSDT', status: 'ok', sinceExtremePct: 7.5, path: [8, 7, 6, 7, 6, 7] }]);
-    expect(p.countedZones).toEqual([8, 7, 6, 7]);
-    expect(p.zones).toBe(4);
+    expect(p.countedZones).toEqual([8, 7, 6, 7, 6, 7]);
+    expect(p.zones).toBe(6);
   });
 });
 
@@ -59,8 +59,9 @@ describe('spec 0076: faixa do label', () => {
     const fn = renderer.slice(renderer.indexOf('function renderStackSelection('), renderer.indexOf('function openStackChart'));
     expect(fn).toContain('sym.textContent = p.symbol;');
     expect(fn).toContain("(n === 1 ? ' zona contabilizada' : ' zonas contabilizadas')");
-    expect(fn).toContain('for (const z of p.countedZones) zones.append(zoneBadge(z));');
-    expect(fn).not.toContain('zone-aura');
+    // Spec 0077: todos os quadrados, com os contornos do "Detalhe".
+    expect(fn).toContain('p.countedZones.forEach((z, i) => {');
+    expect(fn).toContain('applyZoneAura(badge, i, highlights);');
   });
 });
 

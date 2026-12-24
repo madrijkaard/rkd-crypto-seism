@@ -90,10 +90,13 @@ describe('spec 0046: interseção entre sobrecompra e sobrevenda', () => {
   });
 
   it('renderer deixa a interseção só com zone-aura (branco)', () => {
+    // Spec 0077: os contornos são aplicados pelo auxiliar applyZoneAura.
     const block = renderer.slice(renderer.indexOf('zoneHighlights(row.path)'), renderer.indexOf('tooltip.replaceChildren(title, path)'));
-    expect(block).toContain("badge.classList.add('zone-aura');");
-    expect(block).toContain("if (up && !down) badge.classList.add('zone-aura-up');");
-    expect(block).toContain("else if (down && !up) badge.classList.add('zone-aura-down');");
+    expect(block).toContain('applyZoneAura(badge, i, highlights);');
+    const helper = renderer.slice(renderer.indexOf('function applyZoneAura('));
+    expect(helper).toContain("badge.classList.add('zone-aura');");
+    expect(helper).toContain("if (up && !down) badge.classList.add('zone-aura-up');");
+    expect(helper).toContain("else if (down && !up) badge.classList.add('zone-aura-down');");
     expect(block).not.toMatch(/if \(up && down\)/);
   });
 

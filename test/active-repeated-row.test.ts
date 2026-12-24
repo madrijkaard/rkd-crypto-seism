@@ -186,7 +186,7 @@ describe('spec 0030: classes na linha da tabela e estilo', () => {
   const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
 
   it('o renderer importa rowHighlightClass com sufixo .js', () => {
-    expect(renderer).toContain("import { rowHighlightClass, zoneHighlights } from '../shared/zone-highlights.js';");
+    expect(renderer).toContain("import { rowHighlightClass, zoneHighlights, type ZoneHighlights } from '../shared/zone-highlights.js';");
   });
 
   it('updateView aplica a classe de destaque e reescreve a classe a cada atualização', () => {

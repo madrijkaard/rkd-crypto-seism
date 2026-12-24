@@ -32,14 +32,14 @@ const row = (symbol: string, pct: number | undefined, p: number[] | undefined, s
 
 describe('spec 0073: contagem de zonas percorridas', () => {
   const cases: Array<[number[], number]> = [
-    [[3, 4, 3, 4, 3, 4], 2],
-    [[3, 4, 3, 4, 5], 3],
+    [[3, 4, 3, 4, 3, 4], 6], // Spec 0077: todas as zonas
+    [[3, 4, 3, 4, 5], 5],
     [[3, 4, 3], 3],
-    [[3, 4, 3, 4, 3], 3], // Spec 0075: o Z3 solto é contado
-    [[3, 4, 3, 4, 3, 5], 4], // Spec 0075: o Z3 solto é contado
+    [[3, 4, 3, 4, 3], 5],
+    [[3, 4, 3, 4, 3, 5], 6],
     [[1, 2, 3, 4], 4],
-    [[1, 2, 3, 4, 3, 4, 5], 5],
-    [[3, 4, 3, 4, 5, 6, 5, 6], 4],
+    [[1, 2, 3, 4, 3, 4, 5], 7],
+    [[3, 4, 3, 4, 5, 6, 5, 6], 8],
     [[5], 1],
     [[], 0],
   ];
@@ -53,7 +53,7 @@ describe('spec 0073: contagem de zonas percorridas', () => {
   });
 
   it('ignora repetições seguidas e zonas inválidas', () => {
-    expect(zonesTraveled([3, 3, 4, 4, 3, 4])).toBe(2);
+    expect(zonesTraveled([3, 3, 4, 4, 3, 4])).toBe(4);
     expect(zonesTraveled([1, -1, 2, 3])).toBe(3);
   });
 
@@ -62,7 +62,7 @@ describe('spec 0073: contagem de zonas percorridas', () => {
   });
 
   it('lateralização longa continua contando 2', () => {
-    expect(zonesTraveled([6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7])).toBe(2);
+    expect(zonesTraveled([6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7])).toBe(12);
   });
 });
 

@@ -79,11 +79,14 @@ describe('spec 0045: classes e cores no balão do Detalhe', () => {
   const block = renderer.slice(renderer.indexOf('zoneHighlights(row.path)'), renderer.indexOf('tooltip.replaceChildren(title, path)'));
 
   it('renderer aplica verde ou vermelho conforme a direção e mantém branco nos demais casos', () => {
-    expect(block).toContain('new Set(highlights.sequentialUp)');
-    expect(block).toContain('new Set(highlights.sequentialDown)');
-    expect(block).toContain("badge.classList.add('zone-aura')");
-    expect(block).toContain("if (up && !down) badge.classList.add('zone-aura-up');");
-    expect(block).toContain("else if (down && !up) badge.classList.add('zone-aura-down');");
+    // Spec 0077: os contornos são aplicados pelo auxiliar applyZoneAura, usado também no plano cartesiano.
+    expect(block).toContain('applyZoneAura(badge, i, highlights);');
+    const helper = renderer.slice(renderer.indexOf('function applyZoneAura('));
+    expect(helper).toContain('highlights.sequentialUp.includes(i)');
+    expect(helper).toContain('highlights.sequentialDown.includes(i)');
+    expect(helper).toContain("badge.classList.add('zone-aura')");
+    expect(helper).toContain("if (up && !down) badge.classList.add('zone-aura-up');");
+    expect(helper).toContain("else if (down && !up) badge.classList.add('zone-aura-down');");
   });
 
   it('CSS: azul #4dabff para sobrecompra e laranja #ff9f1c para sobrevenda (spec 0046), só com box-shadow', () => {
