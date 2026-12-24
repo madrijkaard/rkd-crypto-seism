@@ -12,10 +12,15 @@ const html = read('static', 'index.html');
 const renderer = read('app', 'renderer', 'renderer.ts');
 
 describe('troca das imagens', () => {
-  it('Lateralização mostra a mola', () => {
-    expect(LATERAL_ICON).toContain('#38bdf8');
-    expect(LATERAL_ICON.match(/<rect /g)).toHaveLength(4);
-    expect((LATERAL_ICON.match(/<path /g) ?? []).length).toBeGreaterThanOrEqual(5);
+  it('Lateralização mostra o medidor com agulha central (spec 0070; antes, a mola)', () => {
+    // Spec 0070: a Lateralização passa a mostrar o medidor com agulha central branca.
+    expect(LATERAL_ICON).toContain('#ef5350');
+    expect(LATERAL_ICON).toContain('#26a69a');
+    expect(LATERAL_ICON).toContain('#ffffff');
+    expect(LATERAL_ICON).not.toContain('#38bdf8');
+    expect(LATERAL_ICON).not.toContain('<rect ');
+    expect(LATERAL_ICON.match(/<path /g)).toHaveLength(3);
+    expect(LATERAL_ICON).toContain('<polygon points="11,18.6 12,10.8 13,18.6" fill="#ffffff"/>');
     expect(LATERAL_ICON).not.toContain('<polyline');
     expect(LATERAL_ICON).not.toContain('#f0b90b');
   });
