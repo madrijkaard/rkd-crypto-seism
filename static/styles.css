@@ -265,3 +265,19 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 .stack-chart-selection-zones .zone-badge.zone-aura { box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45); }
 .stack-chart-selection-zones .zone-badge.zone-aura.zone-aura-up { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
 .stack-chart-selection-zones .zone-badge.zone-aura.zone-aura-down { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
+
+/* Spec 0078: barra superior com o label e a tabela de grupos; tamanho dos círculos por grupo. */
+.stack-chart-toolbar { flex: none; display: flex; align-items: center; gap: 12px; }
+.stack-chart-toolbar #stack-chart-selection { flex: 1; min-width: 0; }
+.stack-chart-groups { flex: none; border-collapse: collapse; }
+.stack-chart-groups td { border: 1px solid var(--border); padding: 0; text-align: center; }
+.stack-chart-groups button { display: block; min-width: 44px; padding: 5px 8px; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.stack-chart-groups button:hover { background: rgba(56, 189, 248, 0.10); }
+.stack-chart-groups button[aria-pressed="true"] { background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 600; box-shadow: inset 0 0 0 1px #38bdf8; }
+.stack-chart-groups button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.stack-chart-circle { transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), top 900ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms ease, height 300ms ease, font-size 300ms ease, border-color 200ms ease; }
+.stack-chart[data-group="20"] .stack-chart-circle { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 12px; }
+.stack-chart[data-group="40"] .stack-chart-circle { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 11px; }
+.stack-chart[data-group="60"] .stack-chart-circle { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 10px; }
+.stack-chart[data-group="80"] .stack-chart-circle { width: 28px; height: 28px; margin: -14px 0 0 -14px; font-size: 9px; border-width: 1px; }
+.stack-chart[data-group="100+"] .stack-chart-circle { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 8px; border-width: 1px; }

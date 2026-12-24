@@ -20,6 +20,34 @@ export function stackChartTopRows(
   return sortByMarketCap(rows, marketCaps).slice(0, Math.max(0, count));
 }
 
+// Spec 0078: grupos de quantidade de criptos no plano cartesiano.
+export type StackChartGroup = 20 | 40 | 60 | 80 | 'all';
+
+export const STACK_CHART_GROUPS: readonly StackChartGroup[] = [20, 40, 60, 80, 'all'];
+
+/** Grupo padrão ao abrir o modal. */
+export const STACK_CHART_DEFAULT_GROUP: StackChartGroup = 20;
+
+/** Linhas do grupo ativo no ranking global por marketcap; 'all' devolve todas. */
+export function stackChartGroupRows(
+  rows: readonly MonitorRow[],
+  marketCaps: Readonly<MarketCaps>,
+  group: StackChartGroup,
+): MonitorRow[] {
+  const ordered = sortByMarketCap(rows, marketCaps);
+  return group === 'all' ? ordered : ordered.slice(0, group);
+}
+
+/** Valor do atributo data-group e do botão. */
+export function stackChartGroupKey(group: StackChartGroup): string {
+  return group === 'all' ? '100+' : String(group);
+}
+
+/** Sufixo do título do modal, ex.: "Top 20 por marketcap" ou "Todas por marketcap". */
+export function stackChartGroupTitle(group: StackChartGroup): string {
+  return group === 'all' ? 'Todas por marketcap' : 'Top ' + group + ' por marketcap';
+}
+
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 
 /**

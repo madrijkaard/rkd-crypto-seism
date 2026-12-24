@@ -108,13 +108,25 @@
   <div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>
     <div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">
       <div class="reservoir-head">
-        <h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 30 por marketcap</h2>
+        <h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 20 por marketcap</h2>
         <span id="stack-chart-meta" class="reservoir-meta"></span>
         <button type="button" id="stack-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="stack-chart-body" class="reservoir-body">
-        <!-- Spec 0076: faixa fixa com o label das zonas contabilizadas da cripto selecionada no plano. -->
-        <div id="stack-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
+        <!-- Spec 0078: barra superior com o label das zonas (spec 0076) e a tabela de grupos de criptos. -->
+        <div class="stack-chart-toolbar">
+          <!-- Spec 0076: faixa fixa com o label das zonas contabilizadas da cripto selecionada no plano. -->
+          <div id="stack-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
+          <table id="stack-chart-groups" class="stack-chart-groups" aria-label="Quantidade de criptos no gráfico">
+            <tr>
+              <td><button type="button" data-group="20" aria-pressed="true">20</button></td>
+              <td><button type="button" data-group="40" aria-pressed="false">40</button></td>
+              <td><button type="button" data-group="60" aria-pressed="false">60</button></td>
+              <td><button type="button" data-group="80" aria-pressed="false">80</button></td>
+              <td><button type="button" data-group="100+" aria-pressed="false">100+</button></td>
+            </tr>
+          </table>
+        </div>
       </div>
     </div>
   </div>

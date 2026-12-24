@@ -65,6 +65,11 @@ import {
   stackChartPointTooltip,
   stackChartEmptyMessage,
   stackChartTopRows,
+  stackChartGroupRows,
+  stackChartGroupKey,
+  stackChartGroupTitle,
+  STACK_CHART_DEFAULT_GROUP,
+  type StackChartGroup,
   STACK_CHART_Y_TICKS,
   type StackChartPoint,
 } from '../shared/stack-chart.js';
@@ -1207,6 +1212,10 @@ const stackCloseBtn = $<HTMLButtonElement>('#stack-chart-close');
 const stackMetaEl = $<HTMLSpanElement>('#stack-chart-meta');
 const stackBody = $<HTMLDivElement>('#stack-chart-body');
 let stackChartOpen = false;
+// Spec 0078: grupo de quantidade de criptos no plano cartesiano.
+let stackChartGroup: StackChartGroup = STACK_CHART_DEFAULT_GROUP;
+const stackTitleEl = $<HTMLHeadingElement>('#stack-chart-title');
+const stackGroupButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#stack-chart-groups button'));
 // Spec 0076: paridade selecionada no plano cartesiano.
 let stackSelectedSymbol: string | undefined;
 let stackSelectionEl: HTMLDivElement | undefined;
@@ -1221,6 +1230,7 @@ function buildStackChart(): void {
   if (stackChart) return;
   const chart = document.createElement('div');
   chart.id = 'stack-chart';
+  chart.dataset.group = stackChartGroupKey(stackChartGroup);
   chart.className = 'stack-chart';
   const plot = document.createElement('div');
   plot.className = 'stack-chart-plot';
@@ -1258,7 +1268,13 @@ function renderStackChart(): void {
   const plot = stackPlot!;
   const circles = plot.querySelector<HTMLDivElement>('.stack-chart-circles')!;
   // Spec 0074: apenas as top 30 paridades pelo ranking global por marketcap; a escala do X usa só esses pontos.
-  const points = snapshot ? stackChartPoints(stackChartTopRows(snapshot.rows, marketCaps)) : [];
+  // Spec 0078: linhas do grupo ativo (20, 40, 60, 80 ou todas) no ranking global por marketcap.
+  const points = snapshot ? stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup)) : [];
+  const groupKey = stackChartGroupKey(stackChartGroup);
+  if (stackChart!.dataset.group !== groupKey) stackChart!.dataset.group = groupKey;
+  const title = 'Plano cartesiano da Acumulação · ' + stackChartGroupTitle(stackChartGroup);
+  if (stackTitleEl.textContent !== title) stackTitleEl.textContent = title;
+  syncStackGroupButtons();
   const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
   if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
 
@@ -1372,6 +1388,7 @@ function renderStackSelection(points: readonly StackChartPoint[]): void {
 function openStackChart(): void {
   stackChartOpen = true;
   stackSelectedSymbol = undefined;
+  stackChartGroup = STACK_CHART_DEFAULT_GROUP;
   stackBackdrop.hidden = false;
   buildStackChart();
   renderStackChart();
@@ -1384,6 +1401,27 @@ function closeStackChart(): void {
   stackSelectedSymbol = undefined;
   stackBackdrop.hidden = true;
   stackBtn.focus();
+}
+
+/** Spec 0078: marca só o botão do grupo ativo. */
+function syncStackGroupButtons(): void {
+  const key = stackChartGroupKey(stackChartGroup);
+  for (const b of stackGroupButtons) {
+    const on = b.dataset.group === key;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('active', on);
+  }
+}
+
+// Spec 0078: clique numa célula da tabela de grupos troca o grupo ativo e redesenha o gráfico.
+for (const b of stackGroupButtons) {
+  b.addEventListener('click', () => {
+    const key = b.dataset.group;
+    const group: StackChartGroup = key === '100+' ? 'all' : (Number(key) as StackChartGroup);
+    if (group === stackChartGroup) return;
+    stackChartGroup = group;
+    renderStackChart();
+  });
 }
 
 stackBtn.addEventListener('click', () => openStackChart());
