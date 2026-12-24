@@ -24,8 +24,8 @@ const validZone = (z: unknown): z is number => typeof z === 'number' && Number.i
 
 /**
  * Quantidade de zonas percorridas desde o último extremo, contando cada lateralização (dupla de zonas vizinhas
- * que se repete: A, B, A, B...) apenas pela primeira dupla (= 2), inclusive um A solto no fim dessa alternância.
- * A contagem volta ao normal quando aparece qualquer outra zona.
+ * que se repete: A, B, A, B...) apenas pela primeira dupla (= 2). Spec 0075: só as repetições completas
+ * consecutivas (A, B) são ignoradas; uma zona A solta depois delas (no fim ou antes de outra zona) é contada (+1).
  */
 export function zonesTraveled(path: readonly number[] | undefined | null): number {
   const seq = collapseConsecutive(path).filter(validZone);
@@ -38,9 +38,10 @@ export function zonesTraveled(path: readonly number[] | undefined | null): numbe
       i + 3 < seq.length && seq[i + 2] === a && seq[i + 3] === b && Math.abs(a - b) === 1;
     if (lateral) {
       count += 2;
-      let j = i + 4;
-      while (j < seq.length && seq[j] === ((j - i) % 2 === 0 ? a : b)) j++;
-      i = j;
+      // Spec 0075: avança só por duplas completas (A, B); o A solto seguinte fica para a contagem normal.
+      let k = 2;
+      while (i + 2 * k + 1 < seq.length && seq[i + 2 * k] === a && seq[i + 2 * k + 1] === b) k++;
+      i = i + 2 * k;
     } else {
       count += 1;
       i += 1;
