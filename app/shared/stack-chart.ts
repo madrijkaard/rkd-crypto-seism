@@ -2,6 +2,23 @@
 import type { MonitorRow } from './monitor-types';
 import { collapseConsecutive } from './repeated-zones.js';
 import { cryptoLabel } from './reservoir-layout.js';
+// Spec 0074: top 30 pelo ranking global por marketcap da tabela.
+import { sortByMarketCap, MarketCaps } from './market-cap-sort.js';
+
+/** Quantidade de paridades consideradas no plano cartesiano (spec 0074). */
+export const STACK_CHART_TOP_COUNT = 30;
+
+/**
+ * As primeiras `count` linhas do ranking global por marketcap, o mesmo da ordem padrão da tabela
+ * (sortByMarketCap). A elegibilidade é avaliada depois, então uma linha não elegível não é substituída pela seguinte.
+ */
+export function stackChartTopRows(
+  rows: readonly MonitorRow[],
+  marketCaps: Readonly<MarketCaps>,
+  count: number = STACK_CHART_TOP_COUNT,
+): MonitorRow[] {
+  return sortByMarketCap(rows, marketCaps).slice(0, Math.max(0, count));
+}
 
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 

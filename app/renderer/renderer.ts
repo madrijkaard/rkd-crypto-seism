@@ -64,6 +64,7 @@ import {
   stackChartYRatio,
   stackChartPointTooltip,
   stackChartEmptyMessage,
+  stackChartTopRows,
   STACK_CHART_Y_TICKS,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -1257,7 +1258,8 @@ function renderStackChart(): void {
   buildStackChart();
   const plot = stackPlot!;
   const circles = plot.querySelector<HTMLDivElement>('.stack-chart-circles')!;
-  const points = snapshot ? stackChartPoints(snapshot.rows) : [];
+  // Spec 0074: apenas as top 30 paridades pelo ranking global por marketcap; a escala do X usa só esses pontos.
+  const points = snapshot ? stackChartPoints(stackChartTopRows(snapshot.rows, marketCaps)) : [];
   const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
   if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
 
