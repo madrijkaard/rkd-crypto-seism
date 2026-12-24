@@ -237,7 +237,9 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
     expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");
     expect(renderer).not.toContain('adjacentZonesOnly');
     expect(renderer).not.toContain('filterAdjacentTopZones');
-    expect(renderer).toContain('const visible = sequentialFiltered;');
+    // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain('const visible = srFiltered;');
   });
 
   it('os outros três filtros continuam na tabela', () => {

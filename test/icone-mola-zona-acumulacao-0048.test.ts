@@ -106,8 +106,10 @@ describe('spec 0048: função da Zona de Acumulação intacta', () => {
   const rows = [ok('ADJ', [5, 3, 4]), ok('GAP', [5, 3, 2]), ok('TOP', [8, 6, 7])];
 
   it('não filtra mais a tabela pela Zona de Acumulação; os outros filtros continuam', () => {
-    expect(renderer).toContain('const visible = sequentialFiltered;');
-    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly;");
+    // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain('const visible = srFiltered;');
+    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
     expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
     expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
   });

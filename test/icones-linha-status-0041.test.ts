@@ -47,7 +47,7 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
   });
 
   it('preserva classe, role, title e aria-label de cada ícone', () => {
-    for (const id of ['market-bull', 'market-bear', 'market-support', 'market-resistance']) {
+    for (const id of ['market-bull', 'market-bear']) {
       expect(status).toContain(
         '<span id="' + id + '" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…">',
       );
