@@ -80,6 +80,26 @@ export function supportResistanceShare(rows: readonly MonitorRow[]): SupportResi
   };
 }
 
+/**
+ * Spec 0072: filtro da tabela pelos botões de Suporte e Resistência.
+ * Usa exatamente isSupportCandidate e isResistanceCandidate, os mesmos critérios dos numeradores dos percentuais.
+ * Sem nenhum dos dois ligado, devolve as linhas sem alteração; com um ligado, mantém as paridades daquele critério;
+ * com os dois ligados, mantém as paridades que são Suporte ou Resistência (OU entre eles).
+ */
+export function filterSupportResistance(
+  rows: readonly MonitorRow[],
+  supportOnly: boolean,
+  resistanceOnly: boolean,
+): MonitorRow[] {
+  if (!supportOnly && !resistanceOnly) return [...rows];
+  return rows.filter(
+    (r) => (supportOnly && isSupportCandidate(r)) || (resistanceOnly && isResistanceCandidate(r)),
+  );
+}
+
+/** Spec 0072: sufixo da dica dos botões de filtro de Suporte e Resistência. */
+export const SR_FILTER_HINT = ' · clique para filtrar a tabela';
+
 /** Dica do Suporte, ex.: "Suporte: zona acima das 3 mais ativas sem sinal de compra: 12/136 (9%)". */
 export function supportShareTooltip(s: SupportResistanceShare): string {
   if (s.total === 0 || s.supportPct === undefined) return 'Calculando…';

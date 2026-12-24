@@ -46,6 +46,8 @@ import {
   resistanceShareTooltip,
   supportResistanceShare,
   supportShareTooltip,
+  filterSupportResistance,
+  SR_FILTER_HINT,
   SUPPORT_RESISTANCE_ICONS,
 } from '../shared/support-resistance-share.js';
 // Spec 0043: ícone clicável de Lateralização com percentual na linha de status.
@@ -103,10 +105,10 @@ const bearPct = $<HTMLSpanElement>('#market-bear-pct');
 bullIcon.innerHTML = SIGNAL_ICONS.bull;
 bearIcon.innerHTML = SIGNAL_ICONS.bear;
 // Spec 0040: percentuais de Suporte e Resistência na extrema direita da linha de status.
-const supportBox = $<HTMLSpanElement>('#market-support');
+const supportBox = $<HTMLButtonElement>('#market-support');
 const supportIcon = $<HTMLSpanElement>('#market-support-icon');
 const supportPctEl = $<HTMLSpanElement>('#market-support-pct');
-const resistanceBox = $<HTMLSpanElement>('#market-resistance');
+const resistanceBox = $<HTMLButtonElement>('#market-resistance');
 const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
@@ -148,6 +150,9 @@ let repeatedZonesOnly = false;
 // Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
 let overboughtOnly = false;
 let oversoldOnly = false;
+// Spec 0072: filtros dos botões de Suporte e Resistência.
+let supportOnly = false;
+let resistanceOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
 
@@ -480,8 +485,9 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
   setShareText(resistancePctEl, formatSignalSharePct(share.resistancePct));
   supportBox.classList.toggle('neutral', share.total === 0);
   resistanceBox.classList.toggle('neutral', share.total === 0);
-  setTip(supportBox, supportShareTooltip(share));
-  setTip(resistanceBox, resistanceShareTooltip(share));
+  const hint = share.total === 0 ? '' : SR_FILTER_HINT;
+  setTip(supportBox, supportShareTooltip(share) + hint);
+  setTip(resistanceBox, resistanceShareTooltip(share) + hint);
 }
 
 /**
@@ -655,6 +661,7 @@ function renderUnsafe(): void {
   renderLateralShare(snap.rows);
   syncLateralButton();
   syncDirectionButtons();
+  syncSupportResistanceButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
@@ -664,9 +671,11 @@ function renderUnsafe(): void {
   // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
   const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);
+  // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
+  const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
   // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
-  const visible = sequentialFiltered;
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly;
+  const visible = srFiltered;
+  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -753,6 +762,28 @@ function syncDirectionButtons(): void {
   oversoldBtn.setAttribute('aria-pressed', String(oversoldOnly));
   oversoldBtn.classList.toggle('active', oversoldOnly);
 }
+
+/** Spec 0072: deixa aria-pressed e a classe active dos botões de Suporte e Resistência coerentes com os filtros. */
+function syncSupportResistanceButtons(): void {
+  supportBox.setAttribute('aria-pressed', String(supportOnly));
+  supportBox.classList.toggle('active', supportOnly);
+  resistanceBox.setAttribute('aria-pressed', String(resistanceOnly));
+  resistanceBox.classList.toggle('active', resistanceOnly);
+}
+
+// Spec 0072: botão de Suporte: cada clique liga ou desliga o filtro das paridades em Suporte.
+supportBox.addEventListener('click', () => {
+  supportOnly = !supportOnly;
+  syncSupportResistanceButtons();
+  render();
+});
+
+// Spec 0072: botão de Resistência: cada clique liga ou desliga o filtro das paridades em Resistência.
+resistanceBox.addEventListener('click', () => {
+  resistanceOnly = !resistanceOnly;
+  syncSupportResistanceButtons();
+  render();
+});
 
 // Spec 0044: ícone clicável de Sobrecomprado: cada clique liga ou desliga o filtro das subidas.
 overboughtBtn.addEventListener('click', () => {

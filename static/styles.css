@@ -76,6 +76,13 @@ select:focus { outline: 1px solid var(--accent); }
 .overbought-toggle.active, .overbought-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: var(--green); }
 .oversold-toggle.active, .oversold-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: var(--red); }
 .direction-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+/* Spec 0072: botões de Suporte e Resistência na linha de status. */
+.sr-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.support-toggle:hover { background: rgba(38, 166, 154, 0.12); }
+.resistance-toggle:hover { background: rgba(239, 83, 80, 0.12); }
+.support-toggle.active, .support-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: #26a69a; }
+.resistance-toggle.active, .resistance-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: #ef5350; }
+.sr-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 /* Spec 0048: botão de mola "Zona de Acumulação" na linha de status, em azul-ciano #38bdf8. */
 .accumulation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; font: inherit; cursor: pointer; }
 .accumulation-toggle:hover { background: rgba(56, 189, 248, 0.12); }
