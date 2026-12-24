@@ -28,7 +28,7 @@ describe('spec 0069: percentual ao lado do ícone de Lateralização', () => {
   });
 
   it('mantém a ordem dos 9 itens da linha de status', () => {
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-overbought', 'market-oversold', 'market-lateral', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-lateral', 'market-overbought', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
   });

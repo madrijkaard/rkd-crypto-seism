@@ -54,15 +54,15 @@ describe('spec 0048: botão de mola na linha de status', () => {
     expect(html.match(/id="market-accumulation"/g)).toHaveLength(1);
   });
 
-  it('fica na ordem: Touro, Urso, Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação, tempo', () => {
+  it('fica na ordem: Touro, Urso, Suporte, Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação, tempo (spec 0071)', () => {
     const ids = [
       'market-bull',
       'market-bear',
       'market-support',
       'market-resistance',
-      'market-overbought',
       'market-oversold',
       'market-lateral',
+      'market-overbought',
       'market-accumulation',
       'market-weather',
     ];
