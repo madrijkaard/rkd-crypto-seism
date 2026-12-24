@@ -56,6 +56,16 @@ import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 // Spec 0067: pilha de 5 níveis na coluna "Acumulação".
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
+// Spec 0073: plano cartesiano da Acumulação.
+import {
+  stackChartPoints,
+  stackChartXScale,
+  stackChartXRatio,
+  stackChartYRatio,
+  stackChartPointTooltip,
+  stackChartEmptyMessage,
+  STACK_CHART_Y_TICKS,
+} from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
@@ -650,6 +660,8 @@ function renderUnsafe(): void {
   if (reservoirOpen) renderReservoir(false);
   // Spec 0058: com o modal da Zona de Acumulação aberto, o reservatório de 5 níveis acompanha cada atualização.
   if (accOpen) renderAccumulationReservoir();
+  // Spec 0073: com o modal aberto, o plano cartesiano acompanha cada atualização.
+  if (stackChartOpen) renderStackChart();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -820,6 +832,8 @@ void window.seism
     if (reservoirOpen) renderReservoir(false);
     // Spec 0058: com o modal aberto, o top 10 do Reservatório de Zona de Acumulação acompanha o marketcap.
     if (accOpen) renderAccumulationReservoir();
+  // Spec 0073: com o modal aberto, o plano cartesiano acompanha cada atualização.
+  if (stackChartOpen) renderStackChart();
     render();
   })
   .catch((err) => console.error('Falha ao obter o marketcap:', err));
@@ -1193,4 +1207,147 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (accOpen) renderAccumulationReservoir();
+});
+
+// ---------------------------------------------------------------------------
+// Spec 0073: botão da pilha e modal do plano cartesiano da Acumulação.
+
+const stackBtn = $<HTMLButtonElement>('#market-stack');
+const stackIcon = $<HTMLSpanElement>('#market-stack-icon');
+const stackBackdrop = $<HTMLDivElement>('#stack-chart-backdrop');
+const stackCloseBtn = $<HTMLButtonElement>('#stack-chart-close');
+const stackMetaEl = $<HTMLSpanElement>('#stack-chart-meta');
+const stackBody = $<HTMLDivElement>('#stack-chart-body');
+let stackChartOpen = false;
+let stackChart: HTMLDivElement | undefined;
+let stackPlot: HTMLDivElement | undefined;
+let stackEmpty: HTMLDivElement | undefined;
+const stackCircleEls = new Map<string, HTMLDivElement>();
+stackIcon.innerHTML = accumulationStackIcon(5);
+
+function buildStackChart(): void {
+  if (stackChart) return;
+  const chart = document.createElement('div');
+  chart.id = 'stack-chart';
+  chart.className = 'stack-chart';
+  const plot = document.createElement('div');
+  plot.className = 'stack-chart-plot';
+  const circles = document.createElement('div');
+  circles.className = 'stack-chart-circles';
+  plot.append(circles);
+  const empty = document.createElement('div');
+  empty.className = 'stack-chart-empty';
+  empty.hidden = true;
+  chart.append(plot, empty);
+  stackBody.append(chart);
+  stackChart = chart;
+  stackPlot = plot;
+  stackEmpty = empty;
+}
+
+function stackEl(cls: string, text?: string): HTMLDivElement {
+  const el = document.createElement('div');
+  el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+/** Redesenha o plano cartesiano com o último snapshot. */
+function renderStackChart(): void {
+  buildStackChart();
+  const plot = stackPlot!;
+  const circles = plot.querySelector<HTMLDivElement>('.stack-chart-circles')!;
+  const points = snapshot ? stackChartPoints(snapshot.rows) : [];
+  const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
+  if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
+
+  // Eixos e marcas (refeitos a cada desenho; os círculos são reaproveitados).
+  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles)'))) el.remove();
+  for (const t of STACK_CHART_Y_TICKS) {
+    const bottom = (t / 100) * 100 + '%';
+    if (t > 0) {
+      const g = stackEl('stack-chart-grid h');
+      g.style.bottom = bottom;
+      plot.append(g);
+    }
+    const tick = stackEl('stack-chart-tick y', t + '%');
+    tick.style.bottom = bottom;
+    plot.append(tick);
+  }
+  const scale = stackChartXScale(points.map((p) => p.zones));
+  for (const t of scale.ticks) {
+    const left = stackChartXRatio(t, scale) * 100 + '%';
+    if (t !== scale.start) {
+      const g = stackEl('stack-chart-grid v');
+      g.style.left = left;
+      plot.append(g);
+    }
+    const tick = stackEl('stack-chart-tick x', String(t));
+    tick.style.left = left;
+    plot.append(tick);
+  }
+  plot.append(stackEl('stack-chart-axis-label x', 'Zonas percorridas desde o último extremo'));
+  plot.append(stackEl('stack-chart-axis-label y', 'Acumulação (%)'));
+
+  const emptyMsg = points.length === 0 ? stackChartEmptyMessage(!snapshot || snapshot.loading) : undefined;
+  if (emptyMsg !== undefined) {
+    if (stackEmpty!.textContent !== emptyMsg) stackEmpty!.textContent = emptyMsg;
+  }
+  stackEmpty!.hidden = emptyMsg === undefined;
+
+  const seen = new Set<string>();
+  for (const p of points) {
+    seen.add(p.symbol);
+    let el = stackCircleEls.get(p.symbol);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'stack-chart-circle';
+      el.dataset.symbol = p.symbol;
+      stackCircleEls.set(p.symbol, el);
+      circles.append(el);
+    }
+    if (el.textContent !== p.label) el.textContent = p.label;
+    const tip = stackChartPointTooltip(p);
+    if (el.title !== tip) el.title = tip;
+    const left = (stackChartXRatio(p.zones, scale) * 100).toFixed(2) + '%';
+    const top = (stackChartYRatio(p.pct) * 100).toFixed(2) + '%';
+    if (el.style.left !== left) el.style.left = left;
+    if (el.style.top !== top) el.style.top = top;
+  }
+  for (const [symbol, el] of stackCircleEls) {
+    if (!seen.has(symbol)) {
+      el.remove();
+      stackCircleEls.delete(symbol);
+    }
+  }
+}
+
+function openStackChart(): void {
+  stackChartOpen = true;
+  stackBackdrop.hidden = false;
+  buildStackChart();
+  renderStackChart();
+  stackCloseBtn.focus();
+}
+
+function closeStackChart(): void {
+  if (!stackChartOpen) return;
+  stackChartOpen = false;
+  stackBackdrop.hidden = true;
+  stackBtn.focus();
+}
+
+stackBtn.addEventListener('click', () => openStackChart());
+stackCloseBtn.addEventListener('click', () => closeStackChart());
+stackBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === stackBackdrop) closeStackChart();
+});
+document.addEventListener('keydown', (ev) => {
+  if (stackChartOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeStackChart();
+  }
+});
+window.addEventListener('resize', () => {
+  if (stackChartOpen) renderStackChart();
 });

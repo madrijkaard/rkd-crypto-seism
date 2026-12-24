@@ -49,6 +49,8 @@
       <button type="button" id="market-overbought" class="signal-share direction-toggle overbought-toggle" aria-pressed="false" title="Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela" aria-label="Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela"><span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0048: botão de mola "Zona de Acumulação" à esquerda da previsão do tempo (spec 0049: com percentual); substitui o check-box "Zona de Acumulação". Spec 0043: a Lateralização fica à esquerda desse botão. -->
       <button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal"><span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>
+      <!-- Spec 0073: botão da pilha, à esquerda da Previsão do tempo; abre o modal do plano cartesiano da Acumulação. -->
+      <button type="button" id="market-stack" class="signal-share stack-toggle" title="Plano cartesiano da Acumulação · clique para abrir" aria-label="Plano cartesiano da Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
     </div>
   </div>
@@ -100,6 +102,17 @@
         <button type="button" id="accumulation-reservoir-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="accumulation-reservoir-body" class="reservoir-body"></div>
+    </div>
+  </div>
+  <!-- Spec 0073: modal do plano cartesiano da Acumulação (eixo Y: % da coluna "Acumulação"; eixo X: zonas percorridas desde o último extremo). -->
+  <div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>
+    <div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">
+      <div class="reservoir-head">
+        <h2 id="stack-chart-title">Plano cartesiano da Acumulação</h2>
+        <span id="stack-chart-meta" class="reservoir-meta"></span>
+        <button type="button" id="stack-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="stack-chart-body" class="reservoir-body"></div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>
