@@ -69,7 +69,7 @@ describe('spec 0051: o resto continua igual', () => {
     expect(css).toMatch(/\.lateral-toggle\[aria-pressed="true"\]\s*\{[^}]*border-color:\s*var\(--yellow\)/);
   });
 
-  it('a ordem dos 9 itens e o percentual da Zona de Acumulação continuam', () => {
+  it('a ordem dos 10 itens e o percentual da Zona de Acumulação continuam', () => {
     const ids = [
       'market-bull',
       'market-bear',
@@ -79,6 +79,7 @@ describe('spec 0051: o resto continua igual', () => {
       'market-lateral',
       'market-overbought',
       'market-accumulation',
+      'market-stack',
       'market-weather',
     ];
     const all = Array.from(status.matchAll(/id="(market-[a-z]+)"/g)).map((m) => m[1]);

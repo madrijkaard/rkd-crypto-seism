@@ -16,7 +16,7 @@ const button = (id: string) => {
 };
 
 describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () => {
-  it('os 9 itens ficam na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e tempo', () => {
+  it('os 10 itens ficam na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e tempo', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull',
@@ -27,6 +27,7 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
       'market-lateral',
       'market-overbought',
       'market-accumulation',
+      'market-stack',
       'market-weather',
     ]);
   });

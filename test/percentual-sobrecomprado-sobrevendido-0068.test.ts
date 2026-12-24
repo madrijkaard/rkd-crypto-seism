@@ -32,7 +32,7 @@ describe('spec 0068: percentual ao lado dos ícones', () => {
     expect(status).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span><span id="market-oversold-pct" class="signal-share-pct">—</span></button>');
   });
 
-  it('mantém a ordem dos 9 itens da linha de status', () => {
+  it('mantém a ordem dos 10 itens da linha de status', () => {
     const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-lateral', 'market-overbought', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
