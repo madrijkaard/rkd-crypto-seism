@@ -51,6 +51,8 @@
       <button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal"><span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0073: botão da pilha, à esquerda da Previsão do tempo; abre o modal do plano cartesiano da Acumulação. -->
       <button type="button" id="market-stack" class="signal-share stack-toggle" title="Plano cartesiano da Acumulação · clique para abrir" aria-label="Plano cartesiano da Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>
+      <!-- Spec 0082: botão de camadas, à direita do Plano Cartesiano da Acumulação; abre o Plano cartesiano de Zonas e Acumulação. -->
+      <button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
     </div>
   </div>
@@ -118,6 +120,30 @@
           <!-- Spec 0076: faixa fixa com o label das zonas contabilizadas da cripto selecionada no plano. -->
           <div id="stack-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
           <table id="stack-chart-groups" class="stack-chart-groups" aria-label="Quantidade de criptos no gráfico">
+            <tr>
+              <td><button type="button" data-group="20" aria-pressed="true">20</button></td>
+              <td><button type="button" data-group="40" aria-pressed="false">40</button></td>
+              <td><button type="button" data-group="60" aria-pressed="false">60</button></td>
+              <td><button type="button" data-group="80" aria-pressed="false">80</button></td>
+              <td><button type="button" data-group="100+" aria-pressed="false">100+</button></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Spec 0082: modal do Plano cartesiano de Zonas e Acumulação (eixo X: zona atual Z1..Z8; eixo Y: % da coluna "Acumulação"). -->
+  <div id="zone-chart-backdrop" class="reservoir-backdrop" hidden>
+    <div id="zone-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="zone-chart-title">
+      <div class="reservoir-head">
+        <h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por marketcap</h2>
+        <span id="zone-chart-meta" class="reservoir-meta"></span>
+        <button type="button" id="zone-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="zone-chart-body" class="reservoir-body">
+        <div class="stack-chart-toolbar">
+          <div id="zone-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
+          <table id="zone-chart-groups" class="stack-chart-groups" aria-label="Quantidade de criptos no gráfico">
             <tr>
               <td><button type="button" data-group="20" aria-pressed="true">20</button></td>
               <td><button type="button" data-group="40" aria-pressed="false">40</button></td>

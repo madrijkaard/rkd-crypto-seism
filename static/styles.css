@@ -290,3 +290,30 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 /* Spec 0080: painel de zonas semelhante ao "Detalhe", sobreposto na região superior central do plano cartesiano. */
 #stack-chart-detail.stack-chart-detail { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; pointer-events: auto; max-width: min(560px, calc(100% - 32px)); }
 #stack-chart-detail .tt-path .zone-badge.zone-aura { box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45); }
+
+/* Spec 0082: botão de camadas e modal do Plano cartesiano de Zonas e Acumulação. */
+.layers-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.layers-toggle:hover { background: rgba(245, 158, 11, 0.12); }
+.layers-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+#zone-chart-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; }
+#zone-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#zone-chart-close:hover { background: var(--border); }
+#zone-chart-meta { color: var(--muted); font-size: 12px; }
+.zone-chart-band { position: absolute; top: 0; bottom: 0; width: 12.5%; opacity: 0.08; pointer-events: none; }
+.zone-chart-circle { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 2px solid #9ca3af; color: #f8fafc; font-size: 11px; font-weight: 600; overflow: visible; cursor: pointer; z-index: 1; transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), top 900ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms ease, height 300ms ease, font-size 300ms ease, border-color 200ms ease; }
+.zone-chart-circle--top { border-color: #4dabff; }
+.zone-chart-circle--bottom { border-color: #ff9f1c; }
+.zone-chart-circle:hover { z-index: 10; }
+.zone-chart-circle--selected { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #38bdf8; z-index: 9; }
+.zone-chart[data-group="20"] .zone-chart-circle { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 12px; }
+.zone-chart[data-group="40"] .zone-chart-circle { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 11px; }
+.zone-chart[data-group="60"] .zone-chart-circle { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 10px; }
+.zone-chart[data-group="80"] .zone-chart-circle { width: 28px; height: 28px; margin: -14px 0 0 -14px; font-size: 9px; border-width: 1.5px; }
+.zone-chart[data-group="100+"] .zone-chart-circle { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 8px; border-width: 1.5px; }
+/* Spec 0082: isola a tabela de grupos do novo modal das regras globais (table { width: 100% } e tbody tr:hover) e mantém a instrução flexível à esquerda. */
+.stack-chart-toolbar #zone-chart-selection { flex: 1; min-width: 0; }
+#zone-chart-groups { width: auto; flex: none; border-collapse: collapse; }
+#zone-chart-groups td { padding: 0; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
+#zone-chart-groups tr:hover, #zone-chart-groups tbody tr:hover { background: none; }
+#zone-chart-detail.stack-chart-detail { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; pointer-events: auto; max-width: min(560px, calc(100% - 32px)); }
+@media (prefers-reduced-motion: reduce) { .zone-chart-circle { transition: none; } }
