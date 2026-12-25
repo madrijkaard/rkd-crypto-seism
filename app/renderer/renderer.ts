@@ -1248,7 +1248,7 @@ function buildStackChart(): void {
   const circles = document.createElement('div');
   circles.className = 'stack-chart-circles';
   plot.append(circles);
-  // Spec 0085: contorno externo neon branco de 20 a 40 zonas percorridas, entre 0% e 40% de Acumulação.
+  // Spec 0085; spec 0087: contorno externo neon laranja de 20 a 80 zonas percorridas, entre 0% e 40% de Acumulação.
   const highlight = document.createElement('div');
   highlight.className = 'stack-chart-highlight';
   highlight.setAttribute('aria-hidden', 'true');
