@@ -1537,6 +1537,11 @@ function buildZoneChart(): void {
   highlight.className = 'zone-chart-highlight';
   highlight.setAttribute('aria-hidden', 'true');
   plot.append(highlight);
+  // Spec 0084: contorno externo neon laranja de Z6 a Z8 entre 0% e 40% de Acumulação.
+  const highlightDown = document.createElement('div');
+  highlightDown.className = 'zone-chart-highlight zone-chart-highlight--down';
+  highlightDown.setAttribute('aria-hidden', 'true');
+  plot.append(highlightDown);
   const empty = document.createElement('div');
   empty.className = 'stack-chart-empty';
   empty.hidden = true;

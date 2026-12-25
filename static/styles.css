@@ -320,3 +320,5 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 
 /* Spec 0083: contorno externo neon azul (igual ao de sobrecompra, .zone-aura-up) de Z1 a Z3 entre 0% e 40% de Acumulação. */
 .zone-chart-highlight { position: absolute; left: 0%; bottom: 0%; width: 37.5%; height: 40%; box-sizing: border-box; background: transparent; pointer-events: none; z-index: 0; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
+/* Spec 0084: contorno externo neon laranja (igual ao de sobrevenda, .zone-aura-down) de Z6 a Z8 entre 0% e 40% de Acumulação. */
+.zone-chart-highlight--down { left: 62.5%; box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
