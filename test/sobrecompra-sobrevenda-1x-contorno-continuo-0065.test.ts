@@ -93,9 +93,9 @@ describe('spec 0065: filtro de pelo menos 1 ocorrência', () => {
   });
 
   it('filtra a tabela: OU entre os dois botões; nenhum ligado devolve todas as linhas', () => {
-    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP1', 'UP1LONG', 'BOTH1']);
-    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['DOWN1', 'BOTH1']);
-    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP1', 'UP1LONG', 'DOWN1', 'BOTH1']);
+    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP1', 'UP1LONG']); // Spec 0081: BOTH1 tem sobrevenda
+    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['DOWN1']); // Spec 0081: BOTH1 tem sobrecompra
+    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP1', 'UP1LONG', 'DOWN1']); // Spec 0081: BOTH1 tem as duas direções
     expect(syms(filterSequentialOccurrences(rows, false, false))).toEqual(syms(rows));
   });
 

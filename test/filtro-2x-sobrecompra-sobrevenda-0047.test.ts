@@ -123,23 +123,28 @@ describe('spec 0047 (substituída pela spec 0065): filtro de pelo menos 1 ocorr�
   it('botão de sobrecompra: entra com 1 ou mais sobrecompras, não entra com 0 (spec 0065)', () => {
     expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5]))).toBe(true);
     expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 6, 7, 8]))).toBe(true);
-    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
+    // Spec 0081: tem sobrevenda, então não entra no Sobrecomprado.
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(false);
     expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4]))).toBe(false);
-    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5]))).toBe(true);
-    expect(matchesOverboughtTwice(ok('A', [1, 5, 1, 5, 1, 5]))).toBe(true);
-    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP1', 'UP2', 'DOWN2', 'BOTH2']);
+    expect(matchesOverboughtTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1, 2, 3, 4, 5]))).toBe(false); // Spec 0081: tem as duas direções
+    expect(matchesOverboughtTwice(ok('A', [1, 5, 1, 5, 1, 5]))).toBe(false); // Spec 0081: tem as duas direções
+    // Spec 0081: UP2, DOWN2 e BOTH2 têm as duas direções e ficam de fora.
+    expect(syms(filterSequentialOccurrences(rows, true, false))).toEqual(['UP1']);
   });
 
   it('botão de sobrevenda: entra com 1 ou mais sobrevendas, não entra com 0 (spec 0065)', () => {
     expect(matchesOversoldTwice(ok('A', [8, 7, 6, 5, 4]))).toBe(true);
-    expect(matchesOversoldTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
+    // Spec 0081: tem sobrecompra, então não entra no Sobrevendido.
+    expect(matchesOversoldTwice(ok('A', [1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(false);
     expect(matchesOversoldTwice(ok('A', [4, 3, 2, 1]))).toBe(false);
-    expect(matchesOversoldTwice(ok('A', [5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(true);
-    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['UP2', 'DOWN1', 'DOWN2', 'BOTH2']);
+    expect(matchesOversoldTwice(ok('A', [5, 4, 3, 2, 1, 2, 3, 4, 5, 4, 3, 2, 1]))).toBe(false); // Spec 0081: tem as duas direções
+    // Spec 0081: UP2, DOWN2 e BOTH2 têm as duas direções e ficam de fora.
+    expect(syms(filterSequentialOccurrences(rows, false, true))).toEqual(['DOWN1']);
   });
 
   it('os dois ligados: OU entre eles; nenhum ligado: todas as linhas', () => {
-    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP1', 'UP2', 'DOWN1', 'DOWN2', 'BOTH2']); // DOWN2 tem 1 sobrecompra e UP2 tem 1 sobrevenda
+    // Spec 0081: criptos com as duas direções não entram em nenhum dos dois botões.
+    expect(syms(filterSequentialOccurrences(rows, true, true))).toEqual(['UP1', 'DOWN1']); // DOWN2 tem 1 sobrecompra e UP2 tem 1 sobrevenda
     expect(syms(filterSequentialOccurrences(rows, false, false))).toEqual(syms(rows));
   });
 

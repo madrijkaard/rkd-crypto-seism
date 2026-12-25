@@ -43,11 +43,12 @@ describe('spec 0068: cálculo do percentual', () => {
   it('conta as paridades ok que atendem a cada botão sobre o total de linhas ok', () => {
     const rows = [ok('A', UP), ok('B', DOWN), ok('C', BOTH), ok('D', NONE)];
     expect(sequentialOccurrencesShare(rows)).toEqual({
-      overboughtCount: 2,
-      oversoldCount: 2,
+      // Spec 0081: BOTH tem as duas direções e não conta em nenhum dos dois.
+      overboughtCount: 1,
+      oversoldCount: 1,
       total: 4,
-      overboughtPct: 50,
-      oversoldPct: 50,
+      overboughtPct: 25,
+      oversoldPct: 25,
     });
   });
 
@@ -86,8 +87,8 @@ describe('spec 0068: cálculo do percentual', () => {
 describe('spec 0068: dicas dos botões', () => {
   it('mostram a regra, a contagem X/Y com percentual arredondado e a ação de clique', () => {
     const s = sequentialOccurrencesShare([ok('A', UP), ok('B', DOWN), ok('C', NONE)]);
-    expect(overboughtShareTooltip(s)).toBe('Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe: 1/3 (33%) · clique para filtrar a tabela');
-    expect(oversoldShareTooltip(s)).toBe('Sobrevendido: pelo menos 1 ocorrência de sobrevenda no Detalhe: 1/3 (33%) · clique para filtrar a tabela');
+    expect(overboughtShareTooltip(s)).toBe('Sobrecomprado: pelo menos 1 ocorrência de sobrecompra e nenhuma de sobrevenda no Detalhe: 1/3 (33%) · clique para filtrar a tabela');
+    expect(oversoldShareTooltip(s)).toBe('Sobrevendido: pelo menos 1 ocorrência de sobrevenda e nenhuma de sobrecompra no Detalhe: 1/3 (33%) · clique para filtrar a tabela');
   });
 
   it('sem base, mostram "Calculando…"', () => {
