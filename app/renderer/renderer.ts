@@ -1532,6 +1532,11 @@ function buildZoneChart(): void {
   const circles = document.createElement('div');
   circles.className = 'stack-chart-circles';
   plot.append(circles);
+  // Spec 0083: contorno externo neon azul de Z1 a Z3 entre 0% e 40% de Acumulação.
+  const highlight = document.createElement('div');
+  highlight.className = 'zone-chart-highlight';
+  highlight.setAttribute('aria-hidden', 'true');
+  plot.append(highlight);
   const empty = document.createElement('div');
   empty.className = 'stack-chart-empty';
   empty.hidden = true;
@@ -1564,7 +1569,7 @@ function renderZoneChart(): void {
   const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
   if (zoneMetaEl.textContent !== meta) zoneMetaEl.textContent = meta;
 
-  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles)'))) el.remove();
+  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles):not(.zone-chart-highlight)'))) el.remove();
   for (const t of STACK_CHART_Y_TICKS) {
     const bottom = (t / 100) * 100 + '%';
     if (t > 0) {
