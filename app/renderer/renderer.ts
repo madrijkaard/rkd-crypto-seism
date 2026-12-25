@@ -54,6 +54,8 @@ import {
 import { LATERAL_ICON } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
+// Spec 0090: reservatório vertical da variação do BTCUSDT.
+import { applySnapshotToBtcReservoir, btcReservoirTooltip, createBtcReservoirState, type BtcReservoirFlash } from '../shared/btc-reservoir.js';
 // Spec 0067: pilha de 5 níveis na coluna "Acumulação".
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
@@ -178,6 +180,47 @@ let supportOnly = false;
 let resistanceOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
+// Spec 0090: estado do reservatório da variação do BTCUSDT.
+let btcReservoirState = createBtcReservoirState();
+const btcReservoirGroup = $<HTMLDivElement>('#btc-reservoir-group');
+const btcReservoirEl = $<HTMLDivElement>('#btc-reservoir');
+const btcReservoirWater = btcReservoirEl.querySelector<HTMLDivElement>('.btc-reservoir-water')!;
+const btcReservoirPct = $<HTMLSpanElement>('#btc-reservoir-pct');
+const BTC_RESERVOIR_FLASHES: BtcReservoirFlash[] = ['high', 'low', 'extreme'];
+let btcReservoirShownFlash: BtcReservoirFlash = 'none';
+let btcReservoirShownKey: string | undefined;
+
+function updateBtcReservoir(snap: MonitorSnapshot): void {
+  const next = applySnapshotToBtcReservoir(btcReservoirState, snap);
+  if (next === btcReservoirState) return;
+  btcReservoirState = next;
+  renderBtcReservoir();
+}
+
+function renderBtcReservoir(): void {
+  const st = btcReservoirState;
+  const fill = st.fillPct;
+  const h = (fill === null ? 0 : fill).toFixed(2) + '%';
+  if (btcReservoirWater.style.height !== h) btcReservoirWater.style.height = h;
+  btcReservoirWater.classList.toggle('btc-reservoir-water--empty', fill === null || fill === 0);
+  const text = fill === null ? '—' : Math.round(fill) + '%';
+  if (btcReservoirPct.textContent !== text) btcReservoirPct.textContent = text;
+  const tip = btcReservoirTooltip(st);
+  if (btcReservoirGroup.title !== tip) btcReservoirGroup.title = tip;
+  if (btcReservoirGroup.getAttribute('aria-label') !== tip) btcReservoirGroup.setAttribute('aria-label', tip);
+
+  const flash = st.flash;
+  const cls = (f: BtcReservoirFlash) => 'btc-reservoir--flash-' + f;
+  if (flash === 'none') {
+    for (const f of BTC_RESERVOIR_FLASHES) btcReservoirEl.classList.remove(cls(f));
+  } else if (flash !== btcReservoirShownFlash || st.lastUpdateKey !== btcReservoirShownKey) {
+    for (const f of BTC_RESERVOIR_FLASHES) btcReservoirEl.classList.remove(cls(f));
+    void btcReservoirEl.offsetWidth; // reinicia a animação quando o mesmo brilho se repete em novo tick
+    btcReservoirEl.classList.add(cls(flash));
+  }
+  btcReservoirShownFlash = flash;
+  btcReservoirShownKey = st.lastUpdateKey;
+}
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -616,6 +659,8 @@ function render(): void {
 function renderUnsafe(): void {
   if (!snapshot) return;
   const snap = snapshot;
+  // Spec 0090: o reservatório do BTCUSDT acompanha cada snapshot (repetições são ignoradas pela chave).
+  updateBtcReservoir(snap);
   // Combobox
   if (tfSelect.options.length !== snap.timeframes.length) {
     tfSelect.replaceChildren(
