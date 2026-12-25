@@ -54,11 +54,11 @@ describe('spec 0086: restante da spec 0085 preservado', () => {
   });
 
   it('mantém o cálculo na escala dinâmica, com recorte e ocultação', () => {
-    expect(stackChartHighlightX(scale(0, 40))).toEqual({ left: 0.5, width: 0.5 });
+    expect(stackChartHighlightX(scale(0, 80))).toEqual({ left: 0.25, width: 0.75 });
     const clipped = stackChartHighlightX(scale(0, 30))!;
     expect(clipped.left + clipped.width).toBeCloseTo(1, 10);
     expect(stackChartHighlightX(scale(0, 20))).toBeUndefined();
-    expect(stackChartHighlightX(scale(40, 60))).toBeUndefined();
+    expect(stackChartHighlightX(scale(80, 100))).toBeUndefined();
   });
 
   it('mantém um único destaque no #stack-chart, preservado e atualizado no redesenho', () => {

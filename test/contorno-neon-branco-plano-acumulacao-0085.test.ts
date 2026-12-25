@@ -25,22 +25,22 @@ const scale = (start: number, end: number) => ({ start, end, step: 1, ticks: [] 
 const NEON_ORANGE = 'box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55)';
 
 describe('spec 0085: cálculo horizontal na escala dinâmica', () => {
-  it('destaca o intervalo de 20 a 40', () => {
+  it('destaca o intervalo de 20 a 80 (spec 0087)', () => {
     expect(STACK_CHART_HIGHLIGHT_FROM).toBe(20);
-    expect(STACK_CHART_HIGHLIGHT_TO).toBe(40);
+    expect(STACK_CHART_HIGHLIGHT_TO).toBe(80);
   });
 
-  it('mostra a região inteira quando a escala vai de 0 (ou até 20) até 40 ou mais', () => {
-    expect(stackChartHighlightX(scale(0, 40))).toEqual({ left: 0.5, width: 0.5 });
-    const r = stackChartHighlightX(scale(0, 50))!;
-    expect(r.left).toBeCloseTo(0.4, 10);
-    expect(r.width).toBeCloseTo(0.4, 10);
-    const r2 = stackChartHighlightX(scale(10, 50))!;
-    expect(r2.left).toBeCloseTo(0.25, 10);
-    expect(r2.width).toBeCloseTo(0.5, 10);
+  it('mostra a região inteira quando a escala vai de 0 (ou até 20) até 80 ou mais', () => {
+    expect(stackChartHighlightX(scale(0, 80))).toEqual({ left: 0.25, width: 0.75 });
+    const r = stackChartHighlightX(scale(0, 100))!;
+    expect(r.left).toBeCloseTo(0.2, 10);
+    expect(r.width).toBeCloseTo(0.6, 10);
+    const r2 = stackChartHighlightX(scale(10, 90))!;
+    expect(r2.left).toBeCloseTo(0.125, 10);
+    expect(r2.width).toBeCloseTo(0.75, 10);
   });
 
-  it('recorta à direita quando 20 < scale.end < 40', () => {
+  it('recorta à direita quando 20 < scale.end < 80', () => {
     const r = stackChartHighlightX(scale(0, 30))!;
     expect(r.left).toBeCloseTo(20 / 30, 10);
     expect(r.left + r.width).toBeCloseTo(1, 10);
@@ -52,14 +52,15 @@ describe('spec 0085: cálculo horizontal na escala dinâmica', () => {
     expect(stackChartHighlightX(stackChartXScale([]))).toBeUndefined();
   });
 
-  it('recorta à esquerda quando scale.start > 20 e oculta quando scale.start >= 40', () => {
+  it('recorta à esquerda quando scale.start > 20 e oculta quando scale.start >= 80', () => {
     const r = stackChartHighlightX(scale(25, 50))!;
     expect(r.left).toBe(0);
-    expect(r.width).toBeCloseTo(15 / 25, 10);
+    expect(r.width).toBeCloseTo(1, 10);
     const r2 = stackChartHighlightX(scale(30, 35))!;
     expect(r2).toEqual({ left: 0, width: 1 });
-    expect(stackChartHighlightX(scale(40, 60))).toBeUndefined();
-    expect(stackChartHighlightX(scale(45, 60))).toBeUndefined();
+    expect(stackChartHighlightX(scale(40, 60))).toEqual({ left: 0, width: 1 });
+    expect(stackChartHighlightX(scale(80, 100))).toBeUndefined();
+    expect(stackChartHighlightX(scale(85, 100))).toBeUndefined();
   });
 
   it('fica oculto com escala degenerada', () => {
@@ -71,7 +72,7 @@ describe('spec 0085: cálculo horizontal na escala dinâmica', () => {
     const r = stackChartHighlightX(sc)!;
     const span = sc.end - sc.start;
     expect(r.left).toBeCloseTo((20 - sc.start) / span, 10);
-    expect(r.width).toBeCloseTo(20 / span, 10);
+    expect(r.left + r.width).toBeCloseTo(Math.min(1, (80 - sc.start) / span), 10);
   });
 });
 
@@ -136,7 +137,9 @@ describe('spec 0085: estilo', () => {
 });
 
 describe('spec 0085: documentação', () => {
-  it('o README menciona o contorno de 20 a 40, neon laranja desde a spec 0086', () => {
+  it('o README menciona o contorno de 20 a 80 (spec 0087), neon laranja desde a spec 0086', () => {
+    expect(readme).toContain('spec 0087');
+    expect(readme).toContain('from 20 to 80 zones travelled');
     expect(readme).toContain('spec 0085');
     expect(readme).toContain('spec 0086');
     expect(readme).toMatch(/neon orange/i);
