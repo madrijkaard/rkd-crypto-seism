@@ -64,6 +64,8 @@ import {
   stackChartPoints,
   stackChartXScale,
   stackChartHighlightX,
+  STACK_CHART_UP_HIGHLIGHT_FROM,
+  STACK_CHART_UP_HIGHLIGHT_TO,
   stackChartXRatio,
   stackChartYRatio,
   stackChartPointTooltip,
@@ -1235,6 +1237,7 @@ let stackPlot: HTMLDivElement | undefined;
 let stackEmpty: HTMLDivElement | undefined;
 const stackCircleEls = new Map<string, HTMLDivElement>();
 let stackHighlightEl: HTMLDivElement | undefined;
+let stackHighlightUpEl: HTMLDivElement | undefined;
 stackIcon.innerHTML = accumulationStackIcon(5);
 
 function buildStackChart(): void {
@@ -1255,6 +1258,13 @@ function buildStackChart(): void {
   highlight.hidden = true;
   plot.append(highlight);
   stackHighlightEl = highlight;
+  // Spec 0088: contorno externo neon azul de 0 a 20 zonas percorridas, entre 40% e 100% de Acumulação.
+  const highlightUp = document.createElement('div');
+  highlightUp.className = 'stack-chart-highlight stack-chart-highlight--up';
+  highlightUp.setAttribute('aria-hidden', 'true');
+  highlightUp.hidden = true;
+  plot.append(highlightUp);
+  stackHighlightUpEl = highlightUp;
   const empty = document.createElement('div');
   empty.className = 'stack-chart-empty';
   empty.hidden = true;
@@ -1323,6 +1333,19 @@ function renderStackChart(): void {
       if (stackHighlightEl.hidden) stackHighlightEl.hidden = false;
     } else if (!stackHighlightEl.hidden) {
       stackHighlightEl.hidden = true;
+    }
+  }
+  // Spec 0088: reposiciona o destaque azul (0 a 20 zonas) conforme a escala dinâmica; oculto sem pontos.
+  if (stackHighlightUpEl) {
+    const hxUp = points.length === 0 ? undefined : stackChartHighlightX(scale, STACK_CHART_UP_HIGHLIGHT_FROM, STACK_CHART_UP_HIGHLIGHT_TO);
+    if (hxUp) {
+      const hl = (hxUp.left * 100).toFixed(2) + '%';
+      const hw = (hxUp.width * 100).toFixed(2) + '%';
+      if (stackHighlightUpEl.style.left !== hl) stackHighlightUpEl.style.left = hl;
+      if (stackHighlightUpEl.style.width !== hw) stackHighlightUpEl.style.width = hw;
+      if (stackHighlightUpEl.hidden) stackHighlightUpEl.hidden = false;
+    } else if (!stackHighlightUpEl.hidden) {
+      stackHighlightUpEl.hidden = true;
     }
   }
   for (const t of scale.ticks) {

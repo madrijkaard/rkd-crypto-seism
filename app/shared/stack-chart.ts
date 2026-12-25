@@ -159,6 +159,9 @@ export function stackChartXRatio(value: number, scale: StackChartXScale): number
 // Spec 0085; spec 0086: contorno externo neon laranja; spec 0087: de 20 a 80 zonas percorridas, entre 0% e 40% de Acumulação.
 export const STACK_CHART_HIGHLIGHT_FROM = 20;
 export const STACK_CHART_HIGHLIGHT_TO = 80;
+// Spec 0088: contorno externo neon azul de 0 a 20 zonas percorridas, entre 40% e 100% de Acumulação.
+export const STACK_CHART_UP_HIGHLIGHT_FROM = 0;
+export const STACK_CHART_UP_HIGHLIGHT_TO = 20;
 
 export interface StackChartHighlightX {
   /** Posição horizontal da borda esquerda, de 0 a 1. */
