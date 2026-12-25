@@ -3,9 +3,9 @@ import type { MonitorRow } from './monitor-types';
 import { matchesOverboughtTwice, matchesOversoldTwice } from './sequential-occurrences.js';
 
 export interface SequentialOccurrencesShare {
-  /** Linhas carregadas (status ok) com pelo menos 1 ocorrência de sobrecompra no Detalhe. */
+  /** Linhas carregadas (status ok) com pelo menos 1 ocorrência de sobrecompra e nenhuma de sobrevenda no Detalhe (spec 0081). */
   overboughtCount: number;
-  /** Linhas carregadas (status ok) com pelo menos 1 ocorrência de sobrevenda no Detalhe. */
+  /** Linhas carregadas (status ok) com pelo menos 1 ocorrência de sobrevenda e nenhuma de sobrecompra no Detalhe (spec 0081). */
   oversoldCount: number;
   /** Total de criptos carregadas (linhas com status ok): equivale a 100%. */
   total: number;
@@ -40,20 +40,20 @@ export function sequentialOccurrencesShare(rows: readonly MonitorRow[]): Sequent
   };
 }
 
-/** Dica do Sobrecomprado, ex.: "Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe: 12/136 (9%) · clique para filtrar a tabela". */
+/** Dica do Sobrecomprado, ex.: "Sobrecomprado: pelo menos 1 ocorrência de sobrecompra e nenhuma de sobrevenda no Detalhe: 12/136 (9%) · clique para filtrar a tabela". */
 export function overboughtShareTooltip(s: SequentialOccurrencesShare): string {
   if (s.total === 0 || s.overboughtPct === undefined) return 'Calculando…';
   return (
-    'Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe: ' +
+    'Sobrecomprado: pelo menos 1 ocorrência de sobrecompra e nenhuma de sobrevenda no Detalhe: ' +
     s.overboughtCount + '/' + s.total + ' (' + Math.round(s.overboughtPct) + '%) · clique para filtrar a tabela'
   );
 }
 
-/** Dica do Sobrevendido, ex.: "Sobrevendido: pelo menos 1 ocorrência de sobrevenda no Detalhe: 20/136 (15%) · clique para filtrar a tabela". */
+/** Dica do Sobrevendido, ex.: "Sobrevendido: pelo menos 1 ocorrência de sobrevenda e nenhuma de sobrecompra no Detalhe: 20/136 (15%) · clique para filtrar a tabela". */
 export function oversoldShareTooltip(s: SequentialOccurrencesShare): string {
   if (s.total === 0 || s.oversoldPct === undefined) return 'Calculando…';
   return (
-    'Sobrevendido: pelo menos 1 ocorrência de sobrevenda no Detalhe: ' +
+    'Sobrevendido: pelo menos 1 ocorrência de sobrevenda e nenhuma de sobrecompra no Detalhe: ' +
     s.oversoldCount + '/' + s.total + ' (' + Math.round(s.oversoldPct) + '%) · clique para filtrar a tabela'
   );
 }

@@ -31,14 +31,18 @@ export function countSequentialOccurrences(
   return { up, down };
 }
 
-/** Sobrecomprado: linha ok com pelo menos 1 ocorrência de sobrecompra no Detalhe (spec 0065). */
+/** Sobrecomprado: linha ok com pelo menos 1 ocorrência de sobrecompra no Detalhe (spec 0065) e, pela spec 0081, nenhuma de sobrevenda. */
 export function matchesOverboughtTwice(row: MonitorRow): boolean {
-  return row.status === 'ok' && countSequentialOccurrences(row.path).up >= SEQUENTIAL_OCCURRENCES_MIN;
+  if (row.status !== 'ok') return false;
+  const c = countSequentialOccurrences(row.path);
+  return c.up >= SEQUENTIAL_OCCURRENCES_MIN && c.down === 0;
 }
 
-/** Sobrevendido: linha ok com pelo menos 1 ocorrência de sobrevenda no Detalhe (spec 0065). */
+/** Sobrevendido: linha ok com pelo menos 1 ocorrência de sobrevenda no Detalhe (spec 0065) e, pela spec 0081, nenhuma de sobrecompra. */
 export function matchesOversoldTwice(row: MonitorRow): boolean {
-  return row.status === 'ok' && countSequentialOccurrences(row.path).down >= SEQUENTIAL_OCCURRENCES_MIN;
+  if (row.status !== 'ok') return false;
+  const c = countSequentialOccurrences(row.path);
+  return c.down >= SEQUENTIAL_OCCURRENCES_MIN && c.up === 0;
 }
 
 /**
