@@ -1,0 +1,142 @@
+import { describe, it, expect } from 'vitest';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { stackChartHighlightX, stackChartXScale, STACK_CHART_HIGHLIGHT_FROM, STACK_CHART_HIGHLIGHT_TO } from '../app/shared/stack-chart';
+
+// Spec 0085: contorno externo neon branco de 20 a 40 zonas percorridas, entre 0% e 40% de Acumulação, no Plano cartesiano da Acumulação.
+
+const root = path.resolve(__dirname, '..');
+const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
+const css = read('static', 'styles.css');
+const renderer = read('app', 'renderer', 'renderer.ts');
+const readme = read('README.md');
+
+const rule = (selector: string): string => {
+  const at = css.indexOf('\n' + selector + ' {');
+  expect(at, selector).toBeGreaterThan(-1);
+  return css.slice(at, css.indexOf('}', at));
+};
+
+const build = renderer.slice(renderer.indexOf('function buildStackChart('), renderer.indexOf('function stackEl('));
+const render = renderer.slice(renderer.indexOf('function renderStackChart('), renderer.indexOf('function renderStackSelection('));
+const zoneBuild = renderer.slice(renderer.indexOf('function buildZoneChart('), renderer.indexOf('function renderZoneChart('));
+
+const scale = (start: number, end: number) => ({ start, end, step: 1, ticks: [] as number[] });
+const NEON_WHITE = 'box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45)';
+
+describe('spec 0085: cálculo horizontal na escala dinâmica', () => {
+  it('destaca o intervalo de 20 a 40', () => {
+    expect(STACK_CHART_HIGHLIGHT_FROM).toBe(20);
+    expect(STACK_CHART_HIGHLIGHT_TO).toBe(40);
+  });
+
+  it('mostra a região inteira quando a escala vai de 0 (ou até 20) até 40 ou mais', () => {
+    expect(stackChartHighlightX(scale(0, 40))).toEqual({ left: 0.5, width: 0.5 });
+    const r = stackChartHighlightX(scale(0, 50))!;
+    expect(r.left).toBeCloseTo(0.4, 10);
+    expect(r.width).toBeCloseTo(0.4, 10);
+    const r2 = stackChartHighlightX(scale(10, 50))!;
+    expect(r2.left).toBeCloseTo(0.25, 10);
+    expect(r2.width).toBeCloseTo(0.5, 10);
+  });
+
+  it('recorta à direita quando 20 < scale.end < 40', () => {
+    const r = stackChartHighlightX(scale(0, 30))!;
+    expect(r.left).toBeCloseTo(20 / 30, 10);
+    expect(r.left + r.width).toBeCloseTo(1, 10);
+  });
+
+  it('fica oculto quando scale.end <= 20, inclusive sem pontos (escala 0 a 1)', () => {
+    expect(stackChartHighlightX(scale(0, 20))).toBeUndefined();
+    expect(stackChartHighlightX(scale(0, 15))).toBeUndefined();
+    expect(stackChartHighlightX(stackChartXScale([]))).toBeUndefined();
+  });
+
+  it('recorta à esquerda quando scale.start > 20 e oculta quando scale.start >= 40', () => {
+    const r = stackChartHighlightX(scale(25, 50))!;
+    expect(r.left).toBe(0);
+    expect(r.width).toBeCloseTo(15 / 25, 10);
+    const r2 = stackChartHighlightX(scale(30, 35))!;
+    expect(r2).toEqual({ left: 0, width: 1 });
+    expect(stackChartHighlightX(scale(40, 60))).toBeUndefined();
+    expect(stackChartHighlightX(scale(45, 60))).toBeUndefined();
+  });
+
+  it('fica oculto com escala degenerada', () => {
+    expect(stackChartHighlightX(scale(30, 30))).toBeUndefined();
+  });
+
+  it('acompanha a escala real calculada a partir dos pontos', () => {
+    const sc = stackChartXScale([5, 45]);
+    const r = stackChartHighlightX(sc)!;
+    const span = sc.end - sc.start;
+    expect(r.left).toBeCloseTo((20 - sc.start) / span, 10);
+    expect(r.width).toBeCloseTo(20 / span, 10);
+  });
+});
+
+describe('spec 0085: elemento de destaque', () => {
+  it('é criado uma única vez dentro da área de plotagem do #stack-chart, decorativo', () => {
+    expect(build).toContain("highlight.className = 'stack-chart-highlight';");
+    expect(build).toContain("highlight.setAttribute('aria-hidden', 'true');");
+    expect(build).toContain('plot.append(highlight);');
+    expect(renderer.match(/highlight\.className = 'stack-chart-highlight'/g)).toHaveLength(1);
+  });
+
+  it('não aparece no plano de zonas (#zone-chart)', () => {
+    expect(zoneBuild).not.toContain('stack-chart-highlight');
+    expect(css).not.toContain('.zone-chart .stack-chart-highlight');
+  });
+
+  it('é preservado na limpeza de cada redesenho', () => {
+    expect(render).toContain("':scope > :not(.stack-chart-circles):not(.stack-chart-highlight)'");
+  });
+
+  it('atualiza left, width e visibilidade a cada redesenho conforme a escala', () => {
+    expect(render).toContain('const hx = stackChartHighlightX(scale);');
+    expect(render).toContain('stackHighlightEl.style.left = hl;');
+    expect(render).toContain('stackHighlightEl.style.width = hw;');
+    expect(render).toContain('stackHighlightEl.hidden = false;');
+    expect(render).toContain('stackHighlightEl.hidden = true;');
+  });
+
+  it('o plano é redesenhado em snapshots, marketcap, troca de grupo e resize', () => {
+    expect(renderer.match(/renderStackChart\(\)/g)!.length).toBeGreaterThanOrEqual(5);
+  });
+});
+
+describe('spec 0085: estilo', () => {
+  it('vai de 0% a 40% de Acumulação, absoluto e border-box', () => {
+    const r = rule('.stack-chart-highlight');
+    for (const d of ['position: absolute', 'bottom: 0%', 'height: 40%', 'box-sizing: border-box']) expect(r).toContain(d);
+  });
+
+  it('usa exatamente o neon branco de .zone-aura, sem inset', () => {
+    expect(rule('.tt-path .zone-badge.zone-aura')).toContain(NEON_WHITE);
+    expect(rule('.stack-chart-highlight')).toContain(NEON_WHITE);
+    expect(rule('.stack-chart-highlight')).not.toContain('inset');
+  });
+
+  it('não tem preenchimento, borda própria nem divisórias internas', () => {
+    const r = rule('.stack-chart-highlight');
+    expect(r).toContain('background: transparent');
+    expect(r).not.toMatch(/[^-]border(-[a-z]+)?:/);
+    expect(css).not.toContain('.stack-chart-highlight::');
+  });
+
+  it('não recebe eventos e fica abaixo dos círculos e do painel', () => {
+    const r = rule('.stack-chart-highlight');
+    expect(r).toContain('pointer-events: none');
+    expect(r).toContain('z-index: 0');
+    expect(rule('.stack-chart-circle')).toContain('z-index: 1');
+    expect(rule('#stack-chart-detail.stack-chart-detail')).toContain('z-index: 20');
+    expect(rule('.stack-chart-highlight[hidden]')).toContain('display: none');
+  });
+});
+
+describe('spec 0085: documentação', () => {
+  it('o README menciona o contorno neon branco de 20 a 40', () => {
+    expect(readme).toContain('spec 0085');
+    expect(readme).toMatch(/neon white/i);
+  });
+});
