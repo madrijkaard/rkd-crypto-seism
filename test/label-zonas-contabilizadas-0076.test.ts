@@ -57,8 +57,9 @@ describe('spec 0076: faixa do label', () => {
   it('sem seleção mostra a dica; com seleção mostra paridade, contagem e quadrados de zoneBadge', () => {
     expect(renderer).toContain("const STACK_SELECTION_HINT = 'Clique em um círculo para ver as zonas contabilizadas';");
     const fn = renderer.slice(renderer.indexOf('function renderStackSelection('), renderer.indexOf('function openStackChart'));
-    expect(fn).toContain('sym.textContent = p.symbol;');
-    expect(fn).toContain("(n === 1 ? ' zona contabilizada' : ' zonas contabilizadas')");
+    // Spec 0080: a barra mostra só a instrução; o detalhamento vai para o painel #stack-chart-detail.
+    const detail = renderer.slice(renderer.indexOf('function renderStackDetail('), renderer.indexOf('function openStackChart'));
+    expect(detail).toContain('strong.textContent = p.symbol + \' · \' + timeframe;');
     // Spec 0077: todos os quadrados, com os contornos do "Detalhe".
     expect(fn).toContain('p.countedZones.forEach((z, i) => {');
     expect(fn).toContain('applyZoneAura(badge, i, highlights);');
@@ -72,13 +73,15 @@ describe('spec 0076: clique e seleção', () => {
     expect(renderer).toContain("el.classList.toggle('stack-chart-circle--selected', symbol === stackSelectedSymbol);");
   });
 
-  it('clique no círculo seleciona, troca ou limpa; não chega à área vazia', () => {
-    expect(renderer).toContain('stackSelectedSymbol = stackSelectedSymbol === symbol ? undefined : symbol;');
+  it('clique no círculo abre ou troca o painel; não chega ao clique fora', () => {
+    // Spec 0080: clicar de novo na mesma cripto mantém o painel aberto.
+    expect(renderer).toContain('stackSelectedSymbol = symbol;');
     expect(renderer).toContain('ev.stopPropagation();');
   });
 
-  it('clique em área vazia limpa a seleção', () => {
-    expect(renderer).toContain("if ((ev.target as HTMLElement).closest('.stack-chart-circle')) return;");
+  it('clique fora do painel limpa a seleção', () => {
+    // Spec 0080: o clique fora é tratado no modal.
+    expect(renderer).toContain("if (target.closest('#stack-chart-detail') || target.closest('.stack-chart-circle')) return;");
   });
 
   it('abrir e fechar o modal limpam a seleção', () => {
