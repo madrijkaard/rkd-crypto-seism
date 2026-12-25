@@ -281,3 +281,8 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 .stack-chart[data-group="60"] .stack-chart-circle { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 10px; }
 .stack-chart[data-group="80"] .stack-chart-circle { width: 28px; height: 28px; margin: -14px 0 0 -14px; font-size: 9px; border-width: 1px; }
 .stack-chart[data-group="100+"] .stack-chart-circle { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 8px; border-width: 1px; }
+/* Spec 0079: isola a tabela de grupos das regras globais da tabela principal (table { width: 100% } e tbody tr:hover). */
+.stack-chart-toolbar { flex-wrap: nowrap; }
+#stack-chart-groups { width: auto; flex: none; border-collapse: collapse; }
+#stack-chart-groups td { padding: 0; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
+#stack-chart-groups tr:hover, #stack-chart-groups tbody tr:hover { background: none; }
