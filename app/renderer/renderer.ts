@@ -1219,6 +1219,8 @@ const stackGroupButtons = Array.from(document.querySelectorAll<HTMLButtonElement
 // Spec 0076: paridade selecionada no plano cartesiano.
 let stackSelectedSymbol: string | undefined;
 let stackSelectionEl: HTMLDivElement | undefined;
+// Spec 0080: painel flutuante de zonas.
+let stackDetailEl: HTMLDivElement | undefined;
 const STACK_SELECTION_HINT = 'Clique em um círculo para ver as zonas contabilizadas';
 let stackChart: HTMLDivElement | undefined;
 let stackPlot: HTMLDivElement | undefined;
@@ -1241,13 +1243,15 @@ function buildStackChart(): void {
   empty.className = 'stack-chart-empty';
   empty.hidden = true;
   chart.append(plot, empty);
-  // Spec 0076: clique em área vazia do plano limpa a seleção.
-  chart.addEventListener('click', (ev) => {
-    if ((ev.target as HTMLElement).closest('.stack-chart-circle')) return;
-    if (stackSelectedSymbol === undefined) return;
-    stackSelectedSymbol = undefined;
-    renderStackChart();
-  });
+  // Spec 0080: painel flutuante semelhante ao balão do "Detalhe", sobreposto ao plano.
+  const detail = document.createElement('div');
+  detail.id = 'stack-chart-detail';
+  detail.className = 'tooltip stack-chart-detail';
+  detail.setAttribute('role', 'dialog');
+  detail.hidden = true;
+  detail.addEventListener('click', (ev) => ev.stopPropagation());
+  chart.append(detail);
+  stackDetailEl = detail;
   stackBody.append(chart);
   stackSelectionEl = stackBody.querySelector<HTMLDivElement>('#stack-chart-selection') ?? undefined;
   stackChart = chart;
@@ -1324,7 +1328,8 @@ function renderStackChart(): void {
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
         const symbol = el!.dataset.symbol;
-        stackSelectedSymbol = stackSelectedSymbol === symbol ? undefined : symbol;
+        // Spec 0080: abre o painel da cripto ou troca para ela; clicar de novo na mesma mantém aberto.
+        stackSelectedSymbol = symbol;
         renderStackChart();
       });
       stackCircleEls.set(p.symbol, el);
@@ -1352,37 +1357,53 @@ function renderStackChart(): void {
   renderStackSelection(points);
 }
 
-/** Spec 0076: faixa com a paridade, a contagem e os quadrados coloridos das zonas contabilizadas. */
+/** Spec 0080: a barra superior mostra só a instrução; o detalhamento vai para o painel sobreposto. */
 function renderStackSelection(points: readonly StackChartPoint[]): void {
   const box = stackSelectionEl;
-  if (!box) return;
+  if (box && box.dataset.state !== 'hint') {
+    box.dataset.state = 'hint';
+    box.textContent = STACK_SELECTION_HINT;
+  }
+  renderStackDetail(points);
+}
+
+/** Spec 0080: painel semelhante ao balão do "Detalhe", com todas as zonas percorridas e seus contornos. */
+function renderStackDetail(points: readonly StackChartPoint[]): void {
+  const panel = stackDetailEl;
+  if (!panel) return;
   const p = stackSelectedSymbol === undefined ? undefined : points.find((x) => x.symbol === stackSelectedSymbol);
   if (!p) {
-    if (box.dataset.state !== 'hint') {
-      box.dataset.state = 'hint';
-      box.textContent = STACK_SELECTION_HINT;
-    }
+    if (!panel.hidden) panel.hidden = true;
     return;
   }
-  const key = p.symbol + '|' + p.countedZones.join(',');
-  if (box.dataset.state === key) return;
-  box.dataset.state = key;
-  const sym = document.createElement('span');
-  sym.className = 'stack-chart-selection-symbol';
-  sym.textContent = p.symbol;
-  const n = p.countedZones.length;
-  const count = document.createElement('span');
-  count.textContent = '· ' + n + (n === 1 ? ' zona contabilizada' : ' zonas contabilizadas');
-  const zones = document.createElement('span');
-  zones.className = 'stack-chart-selection-zones';
-  // Spec 0077: todos os quadrados com os mesmos contornos do balão do "Detalhe".
-  const highlights = zoneHighlights(p.countedZones);
-  p.countedZones.forEach((z, i) => {
-    const badge = zoneBadge(z);
-    applyZoneAura(badge, i, highlights);
-    zones.append(badge);
-  });
-  box.replaceChildren(sym, count, zones);
+  const timeframe = snapshot?.timeframe ?? '';
+  const key = [p.symbol, timeframe, p.lastExtreme ?? '', p.candlesSinceExtreme ?? '', p.countedZones.join(',')].join('|');
+  if (panel.dataset.state !== key) {
+    panel.dataset.state = key;
+    const title = document.createElement('div');
+    title.className = 'tt-title';
+    const strong = document.createElement('strong');
+    strong.textContent = p.symbol + ' · ' + timeframe;
+    title.append(strong);
+    if (p.lastExtreme !== undefined) {
+      const isTop = p.lastExtreme === 'top';
+      const count = (p.candlesSinceExtreme ?? 0) + 1;
+      const meta = document.createElement('span');
+      meta.className = isTop ? 'up' : 'down';
+      meta.textContent = (isTop ? ' ▲ desde o topo' : ' ▼ desde o fundo') + ' · ' + count + ' candle' + (count > 1 ? 's' : '');
+      title.append(meta);
+    }
+    const path = document.createElement('div');
+    path.className = 'tt-path';
+    const highlights = zoneHighlights(p.countedZones);
+    p.countedZones.forEach((z, i) => {
+      const badge = zoneBadge(z);
+      applyZoneAura(badge, i, highlights);
+      path.append(badge);
+    });
+    panel.replaceChildren(title, path);
+  }
+  if (panel.hidden) panel.hidden = false;
 }
 
 function openStackChart(): void {
@@ -1429,7 +1450,22 @@ stackCloseBtn.addEventListener('click', () => closeStackChart());
 stackBackdrop.addEventListener('click', (ev) => {
   if (ev.target === stackBackdrop) closeStackChart();
 });
+// Spec 0080: clique fora do painel (e fora dos círculos) fecha o painel.
+$<HTMLDivElement>('#stack-chart-modal').addEventListener('click', (ev) => {
+  if (stackSelectedSymbol === undefined) return;
+  const target = ev.target as HTMLElement;
+  if (target.closest('#stack-chart-detail') || target.closest('.stack-chart-circle')) return;
+  stackSelectedSymbol = undefined;
+  renderStackChart();
+});
 document.addEventListener('keydown', (ev) => {
+  // Spec 0080: com o painel aberto, Escape fecha só o painel.
+  if (stackChartOpen && ev.key === 'Escape' && stackSelectedSymbol !== undefined) {
+    ev.preventDefault();
+    stackSelectedSymbol = undefined;
+    renderStackChart();
+    return;
+  }
   if (stackChartOpen && ev.key === 'Escape') {
     ev.preventDefault();
     closeStackChart();

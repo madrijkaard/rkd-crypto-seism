@@ -286,3 +286,7 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 #stack-chart-groups { width: auto; flex: none; border-collapse: collapse; }
 #stack-chart-groups td { padding: 0; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
 #stack-chart-groups tr:hover, #stack-chart-groups tbody tr:hover { background: none; }
+
+/* Spec 0080: painel de zonas semelhante ao "Detalhe", sobreposto na região superior central do plano cartesiano. */
+#stack-chart-detail.stack-chart-detail { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; pointer-events: auto; max-width: min(560px, calc(100% - 32px)); }
+#stack-chart-detail .tt-path .zone-badge.zone-aura { box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45); }

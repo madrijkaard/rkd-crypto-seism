@@ -77,6 +77,10 @@ export interface StackChartPoint {
   zones: number;
   /** Spec 0076: zonas contabilizadas, na ordem. */
   countedZones: number[];
+  /** Spec 0080: último extremo, para o painel semelhante ao "Detalhe". */
+  lastExtreme?: MonitorRow['lastExtreme'];
+  /** Spec 0080: candles desde o último extremo. */
+  candlesSinceExtreme?: number;
 }
 
 /** Linhas ok com sinceExtremePct finito e path com pelo menos uma zona válida; todas as linhas, sem filtros. */
@@ -94,6 +98,8 @@ export function stackChartPoints(rows: readonly MonitorRow[]): StackChartPoint[]
       pct: Math.max(0, Math.min(100, pct)),
       zones: counted.length,
       countedZones: counted,
+      lastExtreme: row.lastExtreme,
+      candlesSinceExtreme: row.candlesSinceExtreme,
     });
   }
   return out;
