@@ -65,7 +65,7 @@ describe('spec 0078: grupos', () => {
 });
 
 describe('spec 0078: tabela de grupos', () => {
-  const bar = html.slice(html.indexOf('class="stack-chart-toolbar"'), html.indexOf('id="tooltip"'));
+  const bar = html.slice(html.indexOf('class="stack-chart-toolbar"'), html.indexOf('id="zone-chart-backdrop"'));
 
   it('barra com o label à esquerda e a tabela 1×5 à direita', () => {
     expect(bar).toContain('id="stack-chart-selection"');
