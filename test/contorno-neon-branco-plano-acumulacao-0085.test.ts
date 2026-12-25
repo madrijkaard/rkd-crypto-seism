@@ -22,7 +22,7 @@ const render = renderer.slice(renderer.indexOf('function renderStackChart('), re
 const zoneBuild = renderer.slice(renderer.indexOf('function buildZoneChart('), renderer.indexOf('function renderZoneChart('));
 
 const scale = (start: number, end: number) => ({ start, end, step: 1, ticks: [] as number[] });
-const NEON_WHITE = 'box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45)';
+const NEON_ORANGE = 'box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55)';
 
 describe('spec 0085: cálculo horizontal na escala dinâmica', () => {
   it('destaca o intervalo de 20 a 40', () => {
@@ -111,9 +111,10 @@ describe('spec 0085: estilo', () => {
     for (const d of ['position: absolute', 'bottom: 0%', 'height: 40%', 'box-sizing: border-box']) expect(r).toContain(d);
   });
 
-  it('usa exatamente o neon branco de .zone-aura, sem inset', () => {
-    expect(rule('.tt-path .zone-badge.zone-aura')).toContain(NEON_WHITE);
-    expect(rule('.stack-chart-highlight')).toContain(NEON_WHITE);
+  it('usa exatamente o neon laranja de .zone-aura-down (spec 0086), sem inset', () => {
+    expect(rule('.tt-path .zone-badge.zone-aura.zone-aura-down')).toContain(NEON_ORANGE);
+    expect(rule('.stack-chart-highlight')).toContain(NEON_ORANGE);
+    expect(rule('.stack-chart-highlight')).not.toContain('#fff');
     expect(rule('.stack-chart-highlight')).not.toContain('inset');
   });
 
@@ -135,8 +136,9 @@ describe('spec 0085: estilo', () => {
 });
 
 describe('spec 0085: documentação', () => {
-  it('o README menciona o contorno neon branco de 20 a 40', () => {
+  it('o README menciona o contorno de 20 a 40, neon laranja desde a spec 0086', () => {
     expect(readme).toContain('spec 0085');
-    expect(readme).toMatch(/neon white/i);
+    expect(readme).toContain('spec 0086');
+    expect(readme).toMatch(/neon orange/i);
   });
 });
