@@ -63,6 +63,7 @@ import { zoneChartPoints, zoneChartXRatio, zoneChartPointTooltip, ZONE_CHART_ZON
 import {
   stackChartPoints,
   stackChartXScale,
+  stackChartHighlightX,
   stackChartXRatio,
   stackChartYRatio,
   stackChartPointTooltip,
@@ -1233,6 +1234,7 @@ let stackChart: HTMLDivElement | undefined;
 let stackPlot: HTMLDivElement | undefined;
 let stackEmpty: HTMLDivElement | undefined;
 const stackCircleEls = new Map<string, HTMLDivElement>();
+let stackHighlightEl: HTMLDivElement | undefined;
 stackIcon.innerHTML = accumulationStackIcon(5);
 
 function buildStackChart(): void {
@@ -1246,6 +1248,13 @@ function buildStackChart(): void {
   const circles = document.createElement('div');
   circles.className = 'stack-chart-circles';
   plot.append(circles);
+  // Spec 0085: contorno externo neon branco de 20 a 40 zonas percorridas, entre 0% e 40% de Acumulação.
+  const highlight = document.createElement('div');
+  highlight.className = 'stack-chart-highlight';
+  highlight.setAttribute('aria-hidden', 'true');
+  highlight.hidden = true;
+  plot.append(highlight);
+  stackHighlightEl = highlight;
   const empty = document.createElement('div');
   empty.className = 'stack-chart-empty';
   empty.hidden = true;
@@ -1290,7 +1299,7 @@ function renderStackChart(): void {
   if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
 
   // Eixos e marcas (refeitos a cada desenho; os círculos são reaproveitados).
-  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles)'))) el.remove();
+  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles):not(.stack-chart-highlight)'))) el.remove();
   for (const t of STACK_CHART_Y_TICKS) {
     const bottom = (t / 100) * 100 + '%';
     if (t > 0) {
@@ -1303,6 +1312,19 @@ function renderStackChart(): void {
     plot.append(tick);
   }
   const scale = stackChartXScale(points.map((p) => p.zones));
+  // Spec 0085: reposiciona o destaque conforme a escala dinâmica atual do eixo X.
+  if (stackHighlightEl) {
+    const hx = stackChartHighlightX(scale);
+    if (hx) {
+      const hl = (hx.left * 100).toFixed(2) + '%';
+      const hw = (hx.width * 100).toFixed(2) + '%';
+      if (stackHighlightEl.style.left !== hl) stackHighlightEl.style.left = hl;
+      if (stackHighlightEl.style.width !== hw) stackHighlightEl.style.width = hw;
+      if (stackHighlightEl.hidden) stackHighlightEl.hidden = false;
+    } else if (!stackHighlightEl.hidden) {
+      stackHighlightEl.hidden = true;
+    }
+  }
   for (const t of scale.ticks) {
     const left = stackChartXRatio(t, scale) * 100 + '%';
     if (t !== scale.start) {

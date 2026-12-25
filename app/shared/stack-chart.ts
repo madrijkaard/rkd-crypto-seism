@@ -156,6 +156,34 @@ export function stackChartXRatio(value: number, scale: StackChartXScale): number
   return Math.max(0, Math.min(1, (value - scale.start) / (scale.end - scale.start)));
 }
 
+// Spec 0085: contorno externo neon branco de 20 a 40 zonas percorridas, entre 0% e 40% de Acumulação.
+export const STACK_CHART_HIGHLIGHT_FROM = 20;
+export const STACK_CHART_HIGHLIGHT_TO = 40;
+
+export interface StackChartHighlightX {
+  /** Posição horizontal da borda esquerda, de 0 a 1. */
+  left: number;
+  /** Largura, de 0 a 1. */
+  width: number;
+}
+
+/**
+ * Posição horizontal recortada do intervalo [20, 40] na escala dinâmica do eixo X.
+ * Devolve undefined quando nenhuma parte do intervalo está visível.
+ */
+export function stackChartHighlightX(
+  scale: StackChartXScale,
+  from: number = STACK_CHART_HIGHLIGHT_FROM,
+  to: number = STACK_CHART_HIGHLIGHT_TO,
+): StackChartHighlightX | undefined {
+  const span = scale.end - scale.start;
+  if (!(span > 0)) return undefined;
+  const left = Math.max(0, (from - scale.start) / span);
+  const right = Math.min(1, (to - scale.start) / span);
+  if (right <= left) return undefined;
+  return { left, width: right - left };
+}
+
 /** Dica do círculo, ex.: "BTCUSDT · Acumulação 12,5% · 4 zonas percorridas". */
 export function stackChartPointTooltip(p: StackChartPoint): string {
   const pct = p.pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
