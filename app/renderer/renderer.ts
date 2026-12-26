@@ -54,8 +54,8 @@ import {
 import { LATERAL_ICON } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
-// Spec 0090: reservatório vertical da variação do BTCUSDT.
-import { applySnapshotToBtcReservoir, btcReservoirTooltip, createBtcReservoirState, type BtcReservoirFlash } from '../shared/btc-reservoir.js';
+// Spec 0091: coluna "Variação Extremo" com reservatório por paridade.
+import { applySnapshotToExtremeVariationMap, createExtremeVariationMapState, extremeVariationFillMap, extremeVariationTooltip, type ExtremeVariationFlash } from '../shared/extreme-variation-reservoir.js';
 // Spec 0067: pilha de 5 níveis na coluna "Acumulação".
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
@@ -101,6 +101,13 @@ interface RowView {
   most: HTMLTableCellElement;
   least: HTMLTableCellElement;
   extreme: HTMLTableCellElement;
+  /** Spec 0091: célula da coluna "Variação Extremo". */
+  extremeVar: HTMLTableCellElement;
+  extremeVarBox: HTMLDivElement;
+  extremeVarWater: HTMLDivElement;
+  extremeVarPct: HTMLSpanElement;
+  extremeVarShownFlash: ExtremeVariationFlash;
+  extremeVarShownKey: string | undefined;
   since: HTMLTableCellElement;
   signal: HTMLTableCellElement;
   eye: HTMLTableCellElement;
@@ -180,53 +187,15 @@ let supportOnly = false;
 let resistanceOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
-// Spec 0090: estado do reservatório da variação do BTCUSDT.
-let btcReservoirState = createBtcReservoirState();
-const btcReservoirGroup = $<HTMLDivElement>('#btc-reservoir-group');
-const btcReservoirEl = $<HTMLDivElement>('#btc-reservoir');
-const btcReservoirWater = btcReservoirEl.querySelector<HTMLDivElement>('.btc-reservoir-water')!;
-const btcReservoirPct = $<HTMLSpanElement>('#btc-reservoir-pct');
-const BTC_RESERVOIR_FLASHES: BtcReservoirFlash[] = ['high', 'low', 'extreme'];
-let btcReservoirShownFlash: BtcReservoirFlash = 'none';
-let btcReservoirShownKey: string | undefined;
-
-function updateBtcReservoir(snap: MonitorSnapshot): void {
-  const next = applySnapshotToBtcReservoir(btcReservoirState, snap);
-  if (next === btcReservoirState) return;
-  btcReservoirState = next;
-  renderBtcReservoir();
-}
-
-function renderBtcReservoir(): void {
-  const st = btcReservoirState;
-  const fill = st.fillPct;
-  const h = (fill === null ? 0 : fill).toFixed(2) + '%';
-  if (btcReservoirWater.style.height !== h) btcReservoirWater.style.height = h;
-  btcReservoirWater.classList.toggle('btc-reservoir-water--empty', fill === null || fill === 0);
-  const text = fill === null ? '—' : Math.round(fill) + '%';
-  if (btcReservoirPct.textContent !== text) btcReservoirPct.textContent = text;
-  const tip = btcReservoirTooltip(st);
-  if (btcReservoirGroup.title !== tip) btcReservoirGroup.title = tip;
-  if (btcReservoirGroup.getAttribute('aria-label') !== tip) btcReservoirGroup.setAttribute('aria-label', tip);
-
-  const flash = st.flash;
-  const cls = (f: BtcReservoirFlash) => 'btc-reservoir--flash-' + f;
-  if (flash === 'none') {
-    for (const f of BTC_RESERVOIR_FLASHES) btcReservoirEl.classList.remove(cls(f));
-  } else if (flash !== btcReservoirShownFlash || st.lastUpdateKey !== btcReservoirShownKey) {
-    for (const f of BTC_RESERVOIR_FLASHES) btcReservoirEl.classList.remove(cls(f));
-    void btcReservoirEl.offsetWidth; // reinicia a animação quando o mesmo brilho se repete em novo tick
-    btcReservoirEl.classList.add(cls(flash));
-  }
-  btcReservoirShownFlash = flash;
-  btcReservoirShownKey = st.lastUpdateKey;
-}
+// Spec 0091: estado do reservatório "Variação Extremo" de cada paridade.
+let extremeVariationState = createExtremeVariationMapState();
+const EXTREME_VAR_FLASHES: ExtremeVariationFlash[] = ['high', 'low', 'extreme'];
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 11;
+  td.colSpan = 12;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -251,10 +220,26 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  // Spec 0042: 11 células; a primeira é a numeração "#", à esquerda de "Par".
-  const cells = Array.from({ length: 11 }, () => document.createElement('td'));
+  // Spec 0042: a primeira célula é a numeração "#", à esquerda de "Par". Spec 0091: 12 células, com "Variação Extremo".
+  const cells = Array.from({ length: 12 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [idx, sym, change, btc, zone, most, least, extreme, since, signal, eye] = cells;
+  const [idx, sym, change, btc, zone, most, least, extreme, extremeVar, since, signal, eye] = cells;
+  extremeVar.className = 'num extreme-var';
+  const extremeVarBox = document.createElement('div');
+  extremeVarBox.className = 'extreme-reservoir';
+  const extremeVarChamber = document.createElement('div');
+  extremeVarChamber.className = 'extreme-reservoir-chamber';
+  const extremeVarWater = document.createElement('div');
+  extremeVarWater.className = 'extreme-reservoir-water extreme-reservoir-water--empty';
+  extremeVarChamber.appendChild(extremeVarWater);
+  extremeVarBox.appendChild(extremeVarChamber);
+  const extremeVarPct = document.createElement('span');
+  extremeVarPct.className = 'extreme-reservoir-pct';
+  extremeVarPct.textContent = '—';
+  const extremeVarWrap = document.createElement('span');
+  extremeVarWrap.className = 'extreme-reservoir-cell';
+  extremeVarWrap.append(extremeVarBox, extremeVarPct);
+  extremeVar.appendChild(extremeVarWrap);
   idx.className = 'col-index num';
   sym.className = 'col-symbol';
   sym.textContent = symbol;
@@ -267,7 +252,7 @@ function createView(symbol: string): RowView {
   since.className = 'num';
   signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, since, signal, eye };
+  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, extremeVar, extremeVarBox, extremeVarWater, extremeVarPct, extremeVarShownFlash: 'none', extremeVarShownKey: undefined, since, signal, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -290,7 +275,34 @@ function setZoneList(td: HTMLTableCellElement, zones: readonly number[] | undefi
   td.replaceChildren(wrap);
 }
 
+/** Spec 0091: atualiza o reservatório da coluna "Variação Extremo" da linha. */
+function updateExtremeVariationCell(v: RowView, row: MonitorRow): void {
+  const entry = row.status === 'ok' ? extremeVariationState.entries[row.symbol] : undefined;
+  const fill = entry ? entry.fillPct : null;
+  const h = (fill === null ? 0 : fill).toFixed(2) + '%';
+  if (v.extremeVarWater.style.height !== h) v.extremeVarWater.style.height = h;
+  v.extremeVarWater.classList.toggle('extreme-reservoir-water--empty', fill === null || fill === 0);
+  const text = fill === null ? '—' : Math.round(fill) + '%';
+  if (v.extremeVarPct.textContent !== text) v.extremeVarPct.textContent = text;
+  const tip = extremeVariationTooltip(row.symbol, entry);
+  if (v.extremeVar.title !== tip) v.extremeVar.title = tip;
+
+  const flash: ExtremeVariationFlash = entry ? entry.flash : 'none';
+  const key = extremeVariationState.lastUpdateKey;
+  const cls = (f: ExtremeVariationFlash) => 'extreme-reservoir--flash-' + f;
+  if (flash === 'none') {
+    for (const f of EXTREME_VAR_FLASHES) v.extremeVarBox.classList.remove(cls(f));
+  } else if (flash !== v.extremeVarShownFlash || key !== v.extremeVarShownKey) {
+    for (const f of EXTREME_VAR_FLASHES) v.extremeVarBox.classList.remove(cls(f));
+    void v.extremeVarBox.offsetWidth; // reinicia a animação quando o mesmo brilho se repete em novo tick
+    v.extremeVarBox.classList.add(cls(flash));
+  }
+  v.extremeVarShownFlash = flash;
+  v.extremeVarShownKey = key;
+}
+
 function updateView(v: RowView, row: MonitorRow): void {
+  updateExtremeVariationCell(v, row);
   // Coluna "Sinal" (entre "Acumulação" e "Detalhe"): sem sinal quando a linha não está ok.
   setSignal(v.signal, marketSignal(row));
   // Spec 0029: fundo da linha verde (sequência subindo) ou vermelho (descendo) enquanto a zona atual integra
@@ -659,8 +671,8 @@ function render(): void {
 function renderUnsafe(): void {
   if (!snapshot) return;
   const snap = snapshot;
-  // Spec 0090: o reservatório do BTCUSDT acompanha cada snapshot (repetições são ignoradas pela chave).
-  updateBtcReservoir(snap);
+  // Spec 0091: o reservatório "Variação Extremo" de cada paridade acompanha cada atualização concluída.
+  extremeVariationState = applySnapshotToExtremeVariationMap(extremeVariationState, snap);
   // Combobox
   if (tfSelect.options.length !== snap.timeframes.length) {
     tfSelect.replaceChildren(
@@ -722,7 +734,7 @@ function renderUnsafe(): void {
   syncSupportResistanceButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
-  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir) : sortByMarketCap(snap.rows, marketCaps);
+  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, extremeVariationFillMap(extremeVariationState)) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
   // Combina com o checkbox "Zonas Repetidas 5x" com lógica E.
   const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);
