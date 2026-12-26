@@ -121,10 +121,10 @@ describe('spec 0029: classes na linha da tabela e estilo', () => {
     expect(body).not.toContain('sequentialZonesOnly');
   });
 
-  it('o CSS pinta o fundo em verde e vermelho translúcidos, com hover mais forte', () => {
-    expect(css).toMatch(/tbody tr\.row-seq-up \{ background: rgba\(38, 166, 154, 0\.16\);/);
-    expect(css).toMatch(/tbody tr\.row-seq-down \{ background: rgba\(239, 83, 80, 0\.16\);/);
-    expect(css).toMatch(/tbody tr\.row-seq-up:hover \{ background: rgba\(38, 166, 154, 0\.26\); \}/);
-    expect(css).toMatch(/tbody tr\.row-seq-down:hover \{ background: rgba\(239, 83, 80, 0\.26\); \}/);
+  it('o CSS pinta o fundo em azul e laranja translúcidos, com hover mais forte', () => {
+    expect(css).toMatch(/tbody tr\.row-seq-up \{ background: rgba\(77, 171, 255, 0\.16\); box-shadow: inset 3px 0 0 #4dabff; \}/);
+    expect(css).toMatch(/tbody tr\.row-seq-down \{ background: rgba\(255, 159, 28, 0\.16\); box-shadow: inset 3px 0 0 #ff9f1c; \}/);
+    expect(css).toMatch(/tbody tr\.row-seq-up:hover \{ background: rgba\(77, 171, 255, 0\.26\); \}/);
+    expect(css).toMatch(/tbody tr\.row-seq-down:hover \{ background: rgba\(255, 159, 28, 0\.26\); \}/);
   });
 });

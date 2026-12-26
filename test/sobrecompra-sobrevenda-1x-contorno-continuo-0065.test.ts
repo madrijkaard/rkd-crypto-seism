@@ -19,7 +19,7 @@ import { collapseConsecutive } from '../app/shared/repeated-zones';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
 // Spec 0065: botões de Sobrecomprado e Sobrevendido sem "2x" e com filtro de pelo menos 1 ocorrência;
-// contorno azul/laranja do Detalhe e tarja verde/vermelha da linha contínuos além de 5 zonas.
+// contorno azul/laranja do Detalhe e tarja azul/laranja da linha contínuos além de 5 zonas.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -169,7 +169,7 @@ describe('spec 0065: contorno contínuo de sobrecompra e sobrevenda no Detalhe',
   });
 });
 
-describe('spec 0065: tarja verde/vermelha contínua da linha', () => {
+describe('spec 0065: tarja azul/laranja contínua da linha', () => {
   it('acende no ponto que completa 5 zonas', () => {
     expect(activeSequentialDirection(ok([1, 2, 3, 4]))).toBeNull();
     expect(activeSequentialDirection(ok([1, 2, 3, 4, 5]))).toBe('up');
