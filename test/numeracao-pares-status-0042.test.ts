@@ -23,23 +23,23 @@ describe('spec 0042: coluna de numeração "#"', () => {
     expect(head).toMatch(/<th class="col-index num"[^>]*>#<\/th>/);
   });
 
-  it('o cabeçalho passa a ter 11 colunas e as chaves de ordenação não mudam', () => {
-    expect(head.match(/<th[ >]/g)).toHaveLength(11);
+  it('o cabeçalho passa a ter 12 colunas e as chaves de ordenação não mudam', () => {
+    expect(head.match(/<th[ >]/g)).toHaveLength(12);
     const keys = Array.from(head.matchAll(/data-key="([^"]+)"/g)).map((m) => m[1]);
-    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'sinceExtreme', 'signal']);
+    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'extremeVariation', 'sinceExtreme', 'signal']);
   });
 
-  it('cada linha tem 11 células, com a numeração como primeira', () => {
-    expect(renderer).toContain('Array.from({ length: 11 }');
-    expect(renderer).toContain('const [idx, sym, change, btc, zone, most, least, extreme, since, signal, eye] = cells;');
+  it('cada linha tem 12 células, com a numeração como primeira', () => {
+    expect(renderer).toContain('Array.from({ length: 12 }');
+    expect(renderer).toContain('const [idx, sym, change, btc, zone, most, least, extreme, extremeVar, since, signal, eye] = cells;');
     expect(renderer).toContain("idx.className = 'col-index num';");
     expect(renderer).toContain('return { tr, index: idx, symbol: sym,');
     expect(renderer).toContain('index: HTMLTableCellElement;');
   });
 
-  it('a linha "Nenhuma paridade encontrada" ocupa as 11 colunas', () => {
-    expect(renderer).toContain('td.colSpan = 11;');
-    expect(renderer).not.toContain('td.colSpan = 10;');
+  it('a linha "Nenhuma paridade encontrada" ocupa as 12 colunas', () => {
+    expect(renderer).toContain('td.colSpan = 12;');
+    expect(renderer).not.toContain('td.colSpan = 11;');
   });
 
   it('CSS estiliza a coluna "#" de forma discreta', () => {

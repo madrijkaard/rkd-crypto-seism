@@ -192,46 +192,22 @@ describe('spec 0090: tooltip', () => {
   });
 });
 
-describe('spec 0090: estrutura, estilo e integração', () => {
+describe('spec 0090: estrutura, estilo e integração (spec 0091: reservatório do topo removido)', () => {
   const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexOf('</header>'));
 
-  it('HTML: grupo logo após a fila BTCUSDT, com câmara, água e percentual', () => {
-    expect(toolbar).toContain('id="btc-reservoir-group"');
-    expect(toolbar.indexOf('id="btc-reservoir-group"')).toBeGreaterThan(toolbar.indexOf('class="btc-queue-group"'));
-    expect(toolbar).toContain('id="btc-reservoir"');
-    expect(toolbar).toContain('class="btc-reservoir-chamber"');
-    expect(toolbar).toContain('class="btc-reservoir-water"');
-    expect(toolbar).toContain('id="btc-reservoir-pct"');
+  it('HTML: o reservatório do topo foi removido e a fila BTCUSDT continua', () => {
+    expect(toolbar).not.toContain('btc-reservoir');
+    expect(toolbar).toContain('class="btc-queue-group"');
+    expect(toolbar).toContain('id="btc-variation-queue"');
   });
 
-  it('CSS: reservatório em pé, água azul com linha de superfície e transição', () => {
-    expect(css).toMatch(/\.btc-reservoir \{[^}]*width: 18px;[^}]*height: 30px/);
-    const water = css.slice(css.indexOf('.btc-reservoir-water {'), css.indexOf('}', css.indexOf('.btc-reservoir-water {')));
-    expect(water).toContain('linear-gradient(to top, #1d4ed8, #38bdf8)');
-    expect(water).toContain('border-top: 2px solid #93c5fd');
-    expect(water).toContain('transition: height 450ms ease');
-    expect(css).toContain('.btc-reservoir-water--empty { border-top-color: transparent; }');
-    expect(css).toMatch(/\.btc-reservoir-pct \{[^}]*tabular-nums/);
+  it('CSS: sem regras do reservatório do topo', () => {
+    expect(css).not.toMatch(/\.btc-reservoir/);
+    expect(css).not.toContain('btc-reservoir-flash');
   });
 
-  it('CSS: três contornos neon e reduced motion', () => {
-    expect(css).toMatch(/@keyframes btc-reservoir-flash-high \{[^@]*#4dabff/);
-    expect(css).toMatch(/@keyframes btc-reservoir-flash-low \{[^@]*#ff9f1c/);
-    expect(css).toMatch(/@keyframes btc-reservoir-flash-extreme \{[^@]*#ffffff/);
-    const rm = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(rm).toContain('.btc-reservoir--flash-high { animation: none;');
-  });
-
-  it('renderer: atualiza em render, altura, texto, tooltip e classes de brilho com reflow', () => {
-    expect(renderer).toContain('let btcReservoirState = createBtcReservoirState();');
-    const ru = renderer.slice(renderer.indexOf('function renderUnsafe('), renderer.indexOf('function renderUnsafe(') + 400);
-    expect(ru).toContain('updateBtcReservoir(snap);');
-    expect(renderer).toContain('btcReservoirWater.style.height = h;');
-    expect(renderer).toContain("btcReservoirWater.classList.toggle('btc-reservoir-water--empty', fill === null || fill === 0);");
-    expect(renderer).toContain("const text = fill === null ? '—' : Math.round(fill) + '%';");
-    expect(renderer).toContain('btcReservoirGroup.title = tip;');
-    expect(renderer).toContain("btcReservoirGroup.setAttribute('aria-label', tip);");
-    expect(renderer).toContain('void btcReservoirEl.offsetWidth;');
-    expect(renderer).toContain('st.lastUpdateKey !== btcReservoirShownKey');
+  it('renderer: sem ligações do reservatório do topo', () => {
+    expect(renderer).not.toContain('btcReservoir');
+    expect(renderer).not.toContain('#btc-reservoir');
   });
 });
