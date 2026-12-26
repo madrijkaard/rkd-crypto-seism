@@ -102,7 +102,7 @@ describe('coluna "Sinal" na tela', () => {
   });
   it('cada linha tem 12 células (com "#" da spec 0042), com o sinal entre "Acumulação" e "Detalhe"', () => {
     expect(renderer).toContain('Array.from({ length: 12 }');
-    expect(renderer).toContain('const [idx, sym, change, btc, zone, most, least, extreme, zoneVar, since, signal, eye] = cells;');
+    expect(renderer).toContain('const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye] = cells;');
     expect(renderer).toContain('td.colSpan = 12;');
     expect(renderer).toContain('setSignal(v.signal, marketSignal(row))');
   });

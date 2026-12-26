@@ -231,11 +231,11 @@ describe('spec 0093: tooltip', () => {
 describe('spec 0093: coluna na tabela', () => {
   const head = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));
 
-  it('cabeçalho "Variação Zona" logo após "Extremo" e antes de "Acumulação", com 12 colunas', () => {
+  it('cabeçalho "Variação Zona" logo após "Zona" e antes de "3 Mais Ativas", com 12 colunas', () => {
     expect(head).toContain('<th data-key="zoneVariation" class="sortable num" title="Posição do preço dentro da zona atual (0% = fundo da zona, 100% = topo da zona)">Variação Zona <span class="sort-ind"></span></th>');
     const labels = Array.from(head.matchAll(/<th(?:\s[^>]*)?>([^<]*)/g)).map((m) => m[1].trim());
-    expect(labels.indexOf('Variação Zona')).toBe(labels.indexOf('Extremo') + 1);
-    expect(labels.indexOf('Acumulação')).toBe(labels.indexOf('Variação Zona') + 1);
+    expect(labels.indexOf('Variação Zona')).toBe(labels.indexOf('Zona') + 1);
+    expect(labels.indexOf('3 Mais Ativas')).toBe(labels.indexOf('Variação Zona') + 1);
     expect(head.match(/<th[ >]/g)).toHaveLength(12);
     expect(html).not.toContain('Variação Extremo');
     expect(html).not.toContain('extremeVariation');
