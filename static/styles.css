@@ -88,7 +88,7 @@ tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; 
 tr.no-results:hover { background: transparent; }
 .table-wrap { flex: 1; overflow: auto; }
 table { width: 100%; border-collapse: collapse; }
-thead th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 500; text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border); user-select: none; white-space: nowrap; }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-weight: 500; text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border); user-select: none; white-space: nowrap; }
 th.sortable { cursor: pointer; }
 th.sortable:hover { color: var(--text); }
 th.sorted { color: var(--text); }
