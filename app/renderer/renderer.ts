@@ -4,16 +4,11 @@ import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
-// Spec 0050: o botão de Lateralização passa a filtrar pelo menos 2 ocorrências no Detalhe.
-// Spec 0066: o botão de Lateralização passa a filtrar pelo menos 1 ocorrência no Detalhe.
-import { filterLateralTwice } from '../shared/lateral-occurrences.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
 // Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
 // Spec 0068: percentuais dos botões de Sobrecomprado e Sobrevendido.
 import { overboughtShareTooltip, oversoldShareTooltip, sequentialOccurrencesShare } from '../shared/sequential-share.js';
-// Spec 0069: percentual do botão de Lateralização.
-import { lateralOccurrencesShare, lateralOccurrencesShareTooltip } from '../shared/lateral-occurrences-share.js';
 // Spec 0044: ícones de Sobrecomprado e Sobrevendido.
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
@@ -50,8 +45,6 @@ import {
   SR_FILTER_HINT,
   SUPPORT_RESISTANCE_ICONS,
 } from '../shared/support-resistance-share.js';
-// Spec 0043: ícone clicável de Lateralização com percentual na linha de status.
-import { LATERAL_ICON } from '../shared/lateral-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
 // Spec 0091: coluna "Variação Extremo" com reservatório por paridade.
@@ -145,11 +138,7 @@ const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
 resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
-// Spec 0043: botão de Lateralização (ícone + percentual). Spec 0051: sem percentual, só ícone + "2x". Spec 0066: só ícone.
-const lateralBtn = $<HTMLButtonElement>('#market-lateral');
-const lateralIcon = $<HTMLSpanElement>('#market-lateral-icon');
-lateralIcon.innerHTML = LATERAL_ICON;
-// Spec 0044: botões de Sobrecomprado e Sobrevendido, entre a Lateralização e a previsão do tempo.
+// Spec 0044: botões de Sobrecomprado e Sobrevendido, entre Resistência e a Zona de Acumulação.
 const overboughtBtn = $<HTMLButtonElement>('#market-overbought');
 const oversoldBtn = $<HTMLButtonElement>('#market-oversold');
 $<HTMLSpanElement>('#market-overbought-icon').innerHTML = OVERBOUGHT_ICON;
@@ -161,8 +150,6 @@ const accumulationPctEl = $<HTMLSpanElement>('#market-accumulation-pct');
 // Spec 0068: percentuais à direita dos ícones de Sobrecomprado e Sobrevendido.
 const overboughtPctEl = $<HTMLSpanElement>('#market-overbought-pct');
 const oversoldPctEl = $<HTMLSpanElement>('#market-oversold-pct');
-// Spec 0069: percentual à direita do ícone de Lateralização.
-const lateralPctEl = $<HTMLSpanElement>('#market-lateral-pct');
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -178,7 +165,6 @@ let hoveredAnchor: HTMLElement | undefined;
 const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
 let filterQuery = '';
-let repeatedZonesOnly = false;
 // Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
 let overboughtOnly = false;
 let oversoldOnly = false;
@@ -556,17 +542,9 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
 
 /**
  * Spec 0049: percentual da Zona de Acumulação, calculado sobre todas as linhas do snapshot,
- * sem considerar os filtros da tabela, como o percentual de Lateralização.
+ * sem considerar os filtros da tabela.
  */
 /** Spec 0068: percentuais de Sobrecomprado e Sobrevendido, calculados sobre todas as linhas ok do snapshot. */
-/** Spec 0069: percentual de Lateralização, calculado sobre todas as linhas ok do snapshot. */
-function renderLateralShare(rows: readonly MonitorRow[]): void {
-  const share = lateralOccurrencesShare(rows);
-  setShareText(lateralPctEl, formatSignalSharePct(share.lateralPct));
-  lateralBtn.classList.toggle('neutral', share.total === 0);
-  setTip(lateralBtn, lateralOccurrencesShareTooltip(share));
-}
-
 function renderDirectionShare(rows: readonly MonitorRow[]): void {
   const share = sequentialOccurrencesShare(rows);
   setShareText(overboughtPctEl, formatSignalSharePct(share.overboughtPct));
@@ -582,12 +560,6 @@ function renderAccumulation(rows: readonly MonitorRow[]): void {
   setShareText(accumulationPctEl, formatSignalSharePct(share.accumulationPct));
   accumulationBtn.classList.toggle('neutral', share.total === 0);
   setTip(accumulationBtn, accumulationShareTooltip(share));
-}
-
-/** Spec 0043: deixa aria-pressed e a classe active do botão coerentes com o estado do filtro. */
-function syncLateralButton(): void {
-  lateralBtn.setAttribute('aria-pressed', String(repeatedZonesOnly));
-  lateralBtn.classList.toggle('active', repeatedZonesOnly);
 }
 
 /** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
@@ -727,25 +699,20 @@ function renderUnsafe(): void {
   renderAccumulation(snap.rows);
   // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
   renderDirectionShare(snap.rows);
-  // Lateralização na linha de status (todas as paridades, independente dos filtros).
-  renderLateralShare(snap.rows);
-  syncLateralButton();
   syncDirectionButtons();
   syncSupportResistanceButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, extremeVariationFillMap(extremeVariationState)) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
-  // Combina com o checkbox "Zonas Repetidas 5x" com lógica E.
-  const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);
-  // Interseção com "5 Zonas Sequenciais" (lógica E; a ordem de marcação não importa).
+  // Spec 0092: a etapa de filtragem da Lateralização foi removida junto com o botão.
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
-  const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);
+  const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);
   // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
   const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
   // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
   const visible = srFiltered;
-  const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
+  const filterActive = normalizeFilter(filterQuery) !== '' || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -815,13 +782,6 @@ window.addEventListener('scroll', positionTooltip, true);
 // Filtro por paridade: aplica a cada digitação, sem debounce.
 symbolFilter.addEventListener('input', () => {
   filterQuery = symbolFilter.value;
-  render();
-});
-
-// Spec 0043: ícone clicável de Lateralização: cada clique liga ou desliga o filtro "Lateralização".
-lateralBtn.addEventListener('click', () => {
-  repeatedZonesOnly = !repeatedZonesOnly;
-  syncLateralButton();
   render();
 });
 

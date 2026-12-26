@@ -64,11 +64,6 @@ select:focus { outline: 1px solid var(--accent); }
 .signal-share-icon svg { display: block; }
 .signal-share-pct { min-width: 34px; text-align: left; }
 .signal-share.neutral .signal-share-pct { color: var(--muted); }
-/* Spec 0043: botão de Lateralização na linha de status. A margem negativa compensa o padding, mantendo os 16 px entre os ícones. */
-.lateral-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
-.lateral-toggle:hover { background: rgba(240, 185, 11, 0.10); }
-.lateral-toggle.active, .lateral-toggle[aria-pressed="true"] { background: rgba(240, 185, 11, 0.16); border-color: var(--yellow); }
-.lateral-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 /* Spec 0044: botões de Sobrecomprado e Sobrevendido na linha de status. */
 .direction-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .overbought-toggle:hover { background: rgba(38, 166, 154, 0.12); }
