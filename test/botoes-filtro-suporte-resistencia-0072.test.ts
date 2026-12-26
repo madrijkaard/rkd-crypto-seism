@@ -59,7 +59,7 @@ describe('spec 0072: botões clicáveis de Suporte e Resistência', () => {
   });
 
   it('mantêm as posições 3 e 4 na linha de status', () => {
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-lateral', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
   });

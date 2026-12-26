@@ -6,7 +6,7 @@ import {
   zoneHighlights,
 } from '../app/shared/zone-highlights.js';
 import { collapseConsecutive } from '../app/shared/repeated-zones.js';
-import { countRepeatedOccurrences, matchesLateralTwice } from '../app/shared/lateral-occurrences.js';
+import { countRepeatedOccurrences } from '../app/shared/lateral-occurrences.js';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types.js';
 
 const ok = (p: number[] | undefined, symbol = 'AAAUSDT'): MonitorRow => ({ symbol, status: 'ok', zone: p?.[p.length - 1], path: p });
@@ -119,7 +119,7 @@ describe('spec 0063: contorno branco apenas em pares completos na lateralizaçã
     it('bloco longo com ou sem A parcial no fim conta 1 ocorrência', () => {
       for (const n of [10, 11, 12, 13, 20, 21]) {
         expect(countRepeatedOccurrences(alt(3, 4, n)), String(n)).toBe(1);
-        expect(matchesLateralTwice(ok(alt(3, 4, n))), String(n)).toBe(true); // spec 0066: 1 ocorrência já entra
+        expect(ok(alt(3, 4, n)).status === 'ok' && countRepeatedOccurrences(ok(alt(3, 4, n)).path) >= 1, String(n)).toBe(true); // spec 0066: 1 ocorrência já entra
       }
       expect(countRepeatedOccurrences(algo)).toBe(1);
     });
@@ -127,12 +127,12 @@ describe('spec 0063: contorno branco apenas em pares completos na lateralizaçã
     it('dois blocos separados contam 2 ocorrências', () => {
       const p = [...alt(1, 2, 13), 8, ...alt(5, 6, 10)];
       expect(countRepeatedOccurrences(p)).toBe(2);
-      expect(matchesLateralTwice(ok(p))).toBe(true);
+      expect(ok(p).status === 'ok' && countRepeatedOccurrences(ok(p).path) >= 1).toBe(true);
     });
 
     it('duplas diferentes encostadas na zona compartilhada contam 2 ocorrências (antes da spec 0063 contavam 1)', () => {
       expect(countRepeatedOccurrences([...alt(3, 4, 10), ...alt(4, 5, 10)])).toBe(2);
-      expect(matchesLateralTwice(ok([...alt(3, 4, 10), ...alt(4, 5, 10)]))).toBe(true);
+      expect(ok([...alt(3, 4, 10), ...alt(4, 5, 10)]).status === 'ok' && countRepeatedOccurrences(ok([...alt(3, 4, 10), ...alt(4, 5, 10)]).path) >= 1).toBe(true);
     });
   });
 

@@ -187,10 +187,11 @@ describe('spec 0047: nada fora dos dois botões muda', () => {
   });
 
   it('o renderer usa o filtro "2x" só na etapa dos dois botões', () => {
-    expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
+    expect(renderer).toContain('filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly)');
     expect(renderer).not.toContain('filterSequentialDirection(');
     // Spec 0050: a etapa da Lateralização passou a usar o filtro de pelo menos 2 ocorrências.
-    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
+    // Spec 0092: o filtro da Lateralização foi removido junto com o botão.
+    expect(renderer).not.toContain('filterLateralTwice');
     // Spec 0058: a Zona de Acumulação não filtra mais a tabela.
     // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');

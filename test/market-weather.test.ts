@@ -111,7 +111,7 @@ describe('tela (HTML)', () => {
     expect(toolbar).not.toContain('id="market-weather"');
     expect(status).toContain('id="market-weather"');
     expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-resistance"'));
-    expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-lateral"'));
+    expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-overbought"'));
     expect(toolbar).not.toContain('<div class="progress">');
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(filter).not.toContain('id="market-weather"');

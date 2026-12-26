@@ -76,12 +76,11 @@ describe('spec 0032: textos e classes na tela', () => {
   const css = read('static', 'styles.css');
   const renderer = read('app', 'renderer', 'renderer.ts');
 
-  it('o check-box "Lateralização" saiu e virou o botão #market-lateral na linha de status (spec 0043)', () => {
+  it('o check-box "Lateralização" saiu, e o botão #market-lateral que o substituiu também foi removido (spec 0092)', () => {
     expect(html).not.toContain('repeated-zones-filter');
     const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
-    expect(status).toContain('<button type="button" id="market-lateral"');
-    expect(status.indexOf('id="market-lateral"')).toBeGreaterThan(status.indexOf('id="market-resistance"'));
-    expect(status.indexOf('id="market-weather"')).toBeGreaterThan(status.indexOf('id="market-lateral"'));
+    expect(status).not.toContain('market-lateral');
+    expect(status.indexOf('id="market-overbought"')).toBeGreaterThan(status.indexOf('id="market-oversold"'));
   });
 
   it('"Zonas Repetidas 4x" não aparece mais no HTML, no renderer nem no CSS', () => {

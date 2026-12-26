@@ -61,7 +61,6 @@ describe('spec 0048: botão de mola na linha de status', () => {
       'market-support',
       'market-resistance',
       'market-oversold',
-      'market-lateral',
       'market-overbought',
       'market-accumulation',
       'market-stack',
@@ -111,9 +110,8 @@ describe('spec 0048: função da Zona de Acumulação intacta', () => {
     // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
     expect(renderer).toContain('const visible = srFiltered;');
-    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || repeatedZonesOnly || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
-    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
-    expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
+    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
+    expect(renderer).toContain('filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly)');
   });
 
   it('a regra das 3 mais ativas vizinhas continua igual', () => {

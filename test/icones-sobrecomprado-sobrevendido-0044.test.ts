@@ -115,7 +115,7 @@ describe('spec 0044: botões na linha de status', () => {
   it('são botões com aria-pressed="false", entre a Lateralização e a previsão do tempo', () => {
     expect(status).toContain('<button type="button" id="market-overbought" class="signal-share direction-toggle overbought-toggle" aria-pressed="false"');
     expect(status).toContain('<button type="button" id="market-oversold" class="signal-share direction-toggle oversold-toggle" aria-pressed="false"');
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-lateral', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
@@ -136,7 +136,7 @@ describe('spec 0044: botões na linha de status', () => {
     expect(renderer).not.toContain('sequential-zones-filter');
     expect(renderer).not.toContain('sequentialZonesOnly');
     // Spec 0047: os botões passaram a usar o filtro de pelo menos 2 ocorrências.
-    expect(renderer).toContain('filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly)');
+    expect(renderer).toContain('filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly)');
     expect(renderer).toContain('overboughtOnly = !overboughtOnly;');
     expect(renderer).toContain('oversoldOnly = !oversoldOnly;');
     expect(renderer).toContain("overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));");

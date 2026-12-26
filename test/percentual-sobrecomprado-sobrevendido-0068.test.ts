@@ -33,7 +33,7 @@ describe('spec 0068: percentual ao lado dos ícones', () => {
   });
 
   it('mantém a ordem dos 10 itens da linha de status', () => {
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-lateral', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
   });
@@ -113,7 +113,7 @@ describe('spec 0068: atualização no renderer', () => {
   });
 
   it('os filtros dos dois botões continuam iguais', () => {
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);');
+    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
     expect(renderer).toContain('overboughtOnly = !overboughtOnly;');
     expect(renderer).toContain('oversoldOnly = !oversoldOnly;');
     expect(renderer).toContain("overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));");

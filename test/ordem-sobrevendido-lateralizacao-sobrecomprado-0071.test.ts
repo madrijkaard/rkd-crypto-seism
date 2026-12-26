@@ -24,7 +24,6 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
       'market-support',
       'market-resistance',
       'market-oversold',
-      'market-lateral',
       'market-overbought',
       'market-accumulation',
       'market-stack',
@@ -33,12 +32,10 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
     ]);
   });
 
-  it('a Lateralização fica entre Sobrevendido e Sobrecomprado', () => {
-    const oversold = status.indexOf('id="market-oversold"');
-    const lateral = status.indexOf('id="market-lateral"');
-    const overbought = status.indexOf('id="market-overbought"');
-    expect(lateral).toBeGreaterThan(oversold);
-    expect(overbought).toBeGreaterThan(lateral);
+  it('a Lateralização saiu (spec 0092) e Sobrecomprado fica logo depois de Sobrevendido', () => {
+    expect(status).not.toContain('market-lateral');
+    const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
+    expect(ids.indexOf('market-overbought')).toBe(ids.indexOf('market-oversold') + 1);
   });
 
   it('cada botão mantém classes, estado, ícone, percentual e textos', () => {
@@ -47,19 +44,14 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
     expect(oversold).toContain('title="Sobrevendido: pelo menos 1 ocorrência de sobrevenda no Detalhe · clique para filtrar a tabela"');
     expect(oversold).toContain('<span id="market-oversold-icon" class="signal-share-icon"></span><span id="market-oversold-pct" class="signal-share-pct">—</span>');
 
-    const lateral = button('market-lateral');
-    expect(lateral).toContain('class="signal-share lateral-toggle" aria-pressed="false"');
-    expect(lateral).toContain('title="Lateralização: pelo menos 1 ocorrência de caminho alternando 5 vezes entre 2 zonas vizinhas · clique para filtrar a tabela"');
-    expect(lateral).toContain('<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span>');
-
     const overbought = button('market-overbought');
     expect(overbought).toContain('class="signal-share direction-toggle overbought-toggle" aria-pressed="false"');
     expect(overbought).toContain('title="Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela"');
     expect(overbought).toContain('<span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-pct" class="signal-share-pct">—</span>');
   });
 
-  it('o renderer continua encontrando os três botões por id', () => {
-    expect(renderer).toContain("$<HTMLButtonElement>('#market-lateral')");
+  it('o renderer continua encontrando os botões de direção por id, sem o de Lateralização', () => {
+    expect(renderer).not.toContain('#market-lateral');
     expect(renderer).toContain("$<HTMLButtonElement>('#market-overbought')");
     expect(renderer).toContain("$<HTMLButtonElement>('#market-oversold')");
   });

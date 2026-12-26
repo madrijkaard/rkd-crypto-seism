@@ -244,9 +244,10 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
 
   it('os outros três filtros continuam na tabela', () => {
     expect(renderer).toContain('const textFiltered = filterRows(ordered, filterQuery);');
-    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);');
-    expect(renderer).toContain("lateralBtn.addEventListener('click'");
+    // Spec 0092: o filtro da Lateralização foi removido junto com o botão.
+    expect(renderer).not.toContain('filterLateralTwice');
+    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
+    expect(renderer).not.toContain('lateralBtn');
     expect(renderer).toContain("overboughtBtn.addEventListener('click'");
     expect(renderer).toContain("oversoldBtn.addEventListener('click'");
   });

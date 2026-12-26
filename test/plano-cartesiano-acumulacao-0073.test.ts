@@ -142,7 +142,7 @@ describe('spec 0073: botão e modal', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-lateral', 'market-overbought', 'market-accumulation', 'market-stack', 'market-layers', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-stack', 'market-layers', 'market-weather',
     ]);
     expect(renderer).toContain('stackIcon.innerHTML = accumulationStackIcon(5);');
     expect(accumulationStackIcon(5)).not.toContain('data-level="5" fill="#374151"');

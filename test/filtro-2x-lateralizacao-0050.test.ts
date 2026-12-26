@@ -1,12 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import {
-  LATERAL_OCCURRENCES_MIN,
-  countRepeatedOccurrences,
-  filterLateralTwice,
-  matchesLateralTwice,
-} from '../app/shared/lateral-occurrences';
+import { countRepeatedOccurrences } from '../app/shared/lateral-occurrences';
 import { filterRepeatedZones, hasRepeatedZones } from '../app/shared/repeated-zones';
 import { zoneHighlights, rowHighlightClass } from '../app/shared/zone-highlights';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
@@ -73,32 +68,35 @@ describe('spec 0050 (substituída pela spec 0066): filtro de pelo menos 1 ocorr�
     other('LOAD', 'loading', TWO_DIFF),
   ];
 
-  it('o mínimo é 1 (spec 0066)', () => {
-    expect(LATERAL_OCCURRENCES_MIN).toBe(1);
+  it('o mínimo do antigo filtro era 1 (spec 0066); o filtro saiu na spec 0092', () => {
+    expect(read('app', 'shared', 'lateral-occurrences.ts')).not.toContain('LATERAL_OCCURRENCES_MIN');
   });
 
   it('botão ligado: entra com 1 ou mais ocorrências, não entra com 0 (spec 0066)', () => {
-    expect(matchesLateralTwice(ok('A', ONE))).toBe(true);
-    expect(matchesLateralTwice(ok('A', alt(3, 4, 20)))).toBe(true);
-    expect(matchesLateralTwice(ok('A', alt(3, 4, 8)))).toBe(false);
-    expect(matchesLateralTwice(ok('A', TWO_DIFF))).toBe(true);
-    expect(matchesLateralTwice(ok('A', THREE))).toBe(true);
-    expect(syms(filterLateralTwice(rows, true))).toEqual(['ONE', 'LONG', 'TWO', 'THREE']);
+    const has = (r: MonitorRow) => r.status === 'ok' && countRepeatedOccurrences(r.path) >= 1;
+    expect(has(ok('A', ONE))).toBe(true);
+    expect(has(ok('A', alt(3, 4, 20)))).toBe(true);
+    expect(has(ok('A', alt(3, 4, 8)))).toBe(false);
+    expect(has(ok('A', TWO_DIFF))).toBe(true);
+    expect(has(ok('A', THREE))).toBe(true);
+    expect(syms(rows.filter(has))).toEqual(['ONE', 'LONG', 'TWO', 'THREE']);
   });
 
-  it('botão desligado devolve todas as linhas', () => {
-    expect(syms(filterLateralTwice(rows, false))).toEqual(syms(rows));
+  it('sem o botão (spec 0092), a tabela não filtra mais pela Lateralização', () => {
+    expect(renderer).not.toContain('filterLateralTwice');
+    expect(syms(rows)).toEqual(['ONE', 'LONG', 'TWO', 'THREE', 'NONE', 'LOAD']);
   });
 
   it('linhas não ok não entram', () => {
     for (const st of ['loading', 'unavailable', 'error'] as RowStatus[]) {
-      expect(matchesLateralTwice(other('X', st, TWO_DIFF))).toBe(false);
+      const r = other('X', st, TWO_DIFF);
+      expect(r.status === 'ok' && countRepeatedOccurrences(r.path) >= 1).toBe(false);
     }
   });
 
   it('não altera as linhas recebidas', () => {
     const copy = JSON.stringify(rows);
-    filterLateralTwice(rows, true);
+    rows.forEach((r) => countRepeatedOccurrences(r.path));
     expect(JSON.stringify(rows)).toBe(copy);
   });
 
@@ -122,18 +120,16 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
     expect(rowHighlightClass(ok('A', ONE))).toBe('row-rep-5x');
   });
 
-  it('renderer usa o filtro "2x" só na etapa da Lateralização', () => {
-    expect(renderer).toContain('const repeatedFiltered = filterLateralTwice(textFiltered, repeatedZonesOnly);');
+  it('renderer não usa mais a etapa da Lateralização (spec 0092)', () => {
+    expect(renderer).not.toContain('filterLateralTwice');
     expect(renderer).not.toContain('filterRepeatedZones(');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(repeatedFiltered, overboughtOnly, oversoldOnly);');
+    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
   });
 });
 
 describe('spec 0050: termo "2x" no botão de Lateralização (removido pela spec 0066)', () => {
-  it('o botão mostra só o ícone, sem o "2x" (spec 0066)', () => {
-    expect(status).toContain(
-      '<span id="market-lateral-icon" class="signal-share-icon"></span><span id="market-lateral-pct" class="signal-share-pct">—</span></button>', // spec 0069: percentual
-    );
+  it('o botão foi removido pela spec 0092, sem o "2x"', () => {
+    expect(status).not.toContain('market-lateral');
     expect(status).not.toContain('market-lateral-2x');
   });
 
