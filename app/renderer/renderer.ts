@@ -209,7 +209,7 @@ function createView(symbol: string): RowView {
   // Spec 0042: a primeira célula é a numeração "#", à esquerda de "Par". Spec 0093: 12 células, com "Variação Zona".
   const cells = Array.from({ length: 12 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [idx, sym, change, btc, zone, most, least, extreme, zoneVar, since, signal, eye] = cells;
+  const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye] = cells;
   zoneVar.className = 'num extreme-var';
   const zoneVarBox = document.createElement('div');
   zoneVarBox.className = 'extreme-reservoir';
