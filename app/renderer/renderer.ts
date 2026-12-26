@@ -47,8 +47,8 @@ import {
 } from '../shared/support-resistance-share.js';
 import { BTC_ASSET, splitUsdSymbol } from '../shared/btc-relative.js';
 import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSlotValue, BTC_VARIATION_QUEUE_SIZE, createBtcVariationQueueState } from '../shared/btc-variation-queue.js';
-// Spec 0091: coluna "Variação Extremo" com reservatório por paridade.
-import { applySnapshotToExtremeVariationMap, createExtremeVariationMapState, extremeVariationFillMap, extremeVariationTooltip, type ExtremeVariationFlash } from '../shared/extreme-variation-reservoir.js';
+// Spec 0093: coluna "Variação Zona" com reservatório por paridade.
+import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVariationFillMap, zoneVariationTooltip, type ZoneVariationFlash } from '../shared/zone-variation-reservoir.js';
 // Spec 0067: pilha de 5 níveis na coluna "Acumulação".
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
@@ -94,13 +94,13 @@ interface RowView {
   most: HTMLTableCellElement;
   least: HTMLTableCellElement;
   extreme: HTMLTableCellElement;
-  /** Spec 0091: célula da coluna "Variação Extremo". */
-  extremeVar: HTMLTableCellElement;
-  extremeVarBox: HTMLDivElement;
-  extremeVarWater: HTMLDivElement;
-  extremeVarPct: HTMLSpanElement;
-  extremeVarShownFlash: ExtremeVariationFlash;
-  extremeVarShownKey: string | undefined;
+  /** Spec 0093: célula da coluna "Variação Zona". */
+  zoneVar: HTMLTableCellElement;
+  zoneVarBox: HTMLDivElement;
+  zoneVarWater: HTMLDivElement;
+  zoneVarPct: HTMLSpanElement;
+  zoneVarShownFlash: ZoneVariationFlash;
+  zoneVarShownKey: string | undefined;
   since: HTMLTableCellElement;
   signal: HTMLTableCellElement;
   eye: HTMLTableCellElement;
@@ -173,9 +173,9 @@ let supportOnly = false;
 let resistanceOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
-// Spec 0091: estado do reservatório "Variação Extremo" de cada paridade.
-let extremeVariationState = createExtremeVariationMapState();
-const EXTREME_VAR_FLASHES: ExtremeVariationFlash[] = ['high', 'low', 'extreme'];
+// Spec 0093: estado da coluna "Variação Zona" de cada paridade.
+let zoneVariationState = createZoneVariationMapState();
+const ZONE_VAR_FLASHES: ZoneVariationFlash[] = ['high', 'low', 'extreme'];
 
 const noResultsRow = (() => {
   const tr = document.createElement('tr');
@@ -206,26 +206,26 @@ function zoneBadge(zone: number): HTMLSpanElement {
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
-  // Spec 0042: a primeira célula é a numeração "#", à esquerda de "Par". Spec 0091: 12 células, com "Variação Extremo".
+  // Spec 0042: a primeira célula é a numeração "#", à esquerda de "Par". Spec 0093: 12 células, com "Variação Zona".
   const cells = Array.from({ length: 12 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [idx, sym, change, btc, zone, most, least, extreme, extremeVar, since, signal, eye] = cells;
-  extremeVar.className = 'num extreme-var';
-  const extremeVarBox = document.createElement('div');
-  extremeVarBox.className = 'extreme-reservoir';
-  const extremeVarChamber = document.createElement('div');
-  extremeVarChamber.className = 'extreme-reservoir-chamber';
-  const extremeVarWater = document.createElement('div');
-  extremeVarWater.className = 'extreme-reservoir-water extreme-reservoir-water--empty';
-  extremeVarChamber.appendChild(extremeVarWater);
-  extremeVarBox.appendChild(extremeVarChamber);
-  const extremeVarPct = document.createElement('span');
-  extremeVarPct.className = 'extreme-reservoir-pct';
-  extremeVarPct.textContent = '—';
-  const extremeVarWrap = document.createElement('span');
-  extremeVarWrap.className = 'extreme-reservoir-cell';
-  extremeVarWrap.append(extremeVarBox, extremeVarPct);
-  extremeVar.appendChild(extremeVarWrap);
+  const [idx, sym, change, btc, zone, most, least, extreme, zoneVar, since, signal, eye] = cells;
+  zoneVar.className = 'num extreme-var';
+  const zoneVarBox = document.createElement('div');
+  zoneVarBox.className = 'extreme-reservoir';
+  const zoneVarChamber = document.createElement('div');
+  zoneVarChamber.className = 'extreme-reservoir-chamber';
+  const zoneVarWater = document.createElement('div');
+  zoneVarWater.className = 'extreme-reservoir-water extreme-reservoir-water--empty';
+  zoneVarChamber.appendChild(zoneVarWater);
+  zoneVarBox.appendChild(zoneVarChamber);
+  const zoneVarPct = document.createElement('span');
+  zoneVarPct.className = 'extreme-reservoir-pct';
+  zoneVarPct.textContent = '—';
+  const zoneVarWrap = document.createElement('span');
+  zoneVarWrap.className = 'extreme-reservoir-cell';
+  zoneVarWrap.append(zoneVarBox, zoneVarPct);
+  zoneVar.appendChild(zoneVarWrap);
   idx.className = 'col-index num';
   sym.className = 'col-symbol';
   sym.textContent = symbol;
@@ -238,7 +238,7 @@ function createView(symbol: string): RowView {
   since.className = 'num';
   signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, extremeVar, extremeVarBox, extremeVarWater, extremeVarPct, extremeVarShownFlash: 'none', extremeVarShownKey: undefined, since, signal, eye };
+  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, zoneVar, zoneVarBox, zoneVarWater, zoneVarPct, zoneVarShownFlash: 'none', zoneVarShownKey: undefined, since, signal, eye };
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -261,34 +261,34 @@ function setZoneList(td: HTMLTableCellElement, zones: readonly number[] | undefi
   td.replaceChildren(wrap);
 }
 
-/** Spec 0091: atualiza o reservatório da coluna "Variação Extremo" da linha. */
-function updateExtremeVariationCell(v: RowView, row: MonitorRow): void {
-  const entry = row.status === 'ok' ? extremeVariationState.entries[row.symbol] : undefined;
-  const fill = entry ? entry.fillPct : null;
+/** Spec 0093: atualiza o reservatório da coluna "Variação Zona" da linha. */
+function updateZoneVariationCell(v: RowView, row: MonitorRow): void {
+  const entry = row.status === 'ok' ? zoneVariationState.entries[row.symbol] : undefined;
+  const fill = entry ? entry.positionPct : null;
   const h = (fill === null ? 0 : fill).toFixed(2) + '%';
-  if (v.extremeVarWater.style.height !== h) v.extremeVarWater.style.height = h;
-  v.extremeVarWater.classList.toggle('extreme-reservoir-water--empty', fill === null || fill === 0);
+  if (v.zoneVarWater.style.height !== h) v.zoneVarWater.style.height = h;
+  v.zoneVarWater.classList.toggle('extreme-reservoir-water--empty', fill === null || fill === 0);
   const text = fill === null ? '—' : Math.round(fill) + '%';
-  if (v.extremeVarPct.textContent !== text) v.extremeVarPct.textContent = text;
-  const tip = extremeVariationTooltip(row.symbol, entry);
-  if (v.extremeVar.title !== tip) v.extremeVar.title = tip;
+  if (v.zoneVarPct.textContent !== text) v.zoneVarPct.textContent = text;
+  const tip = zoneVariationTooltip(row.symbol, entry);
+  if (v.zoneVar.title !== tip) v.zoneVar.title = tip;
 
-  const flash: ExtremeVariationFlash = entry ? entry.flash : 'none';
-  const key = extremeVariationState.lastUpdateKey;
-  const cls = (f: ExtremeVariationFlash) => 'extreme-reservoir--flash-' + f;
+  const flash: ZoneVariationFlash = entry ? entry.flash : 'none';
+  const key = zoneVariationState.lastUpdateKey;
+  const cls = (f: ZoneVariationFlash) => 'extreme-reservoir--flash-' + f;
   if (flash === 'none') {
-    for (const f of EXTREME_VAR_FLASHES) v.extremeVarBox.classList.remove(cls(f));
-  } else if (flash !== v.extremeVarShownFlash || key !== v.extremeVarShownKey) {
-    for (const f of EXTREME_VAR_FLASHES) v.extremeVarBox.classList.remove(cls(f));
-    void v.extremeVarBox.offsetWidth; // reinicia a animação quando o mesmo brilho se repete em novo tick
-    v.extremeVarBox.classList.add(cls(flash));
+    for (const f of ZONE_VAR_FLASHES) v.zoneVarBox.classList.remove(cls(f));
+  } else if (flash !== v.zoneVarShownFlash || key !== v.zoneVarShownKey) {
+    for (const f of ZONE_VAR_FLASHES) v.zoneVarBox.classList.remove(cls(f));
+    void v.zoneVarBox.offsetWidth; // reinicia a animação quando o mesmo brilho se repete em novo tick
+    v.zoneVarBox.classList.add(cls(flash));
   }
-  v.extremeVarShownFlash = flash;
-  v.extremeVarShownKey = key;
+  v.zoneVarShownFlash = flash;
+  v.zoneVarShownKey = key;
 }
 
 function updateView(v: RowView, row: MonitorRow): void {
-  updateExtremeVariationCell(v, row);
+  updateZoneVariationCell(v, row);
   // Coluna "Sinal" (entre "Acumulação" e "Detalhe"): sem sinal quando a linha não está ok.
   setSignal(v.signal, marketSignal(row));
   // Spec 0029: fundo da linha verde (sequência subindo) ou vermelho (descendo) enquanto a zona atual integra
@@ -643,8 +643,8 @@ function render(): void {
 function renderUnsafe(): void {
   if (!snapshot) return;
   const snap = snapshot;
-  // Spec 0091: o reservatório "Variação Extremo" de cada paridade acompanha cada atualização concluída.
-  extremeVariationState = applySnapshotToExtremeVariationMap(extremeVariationState, snap);
+  // Spec 0093: a coluna "Variação Zona" de cada paridade acompanha cada atualização concluída.
+  zoneVariationState = applySnapshotToZoneVariationMap(zoneVariationState, snap);
   // Combobox
   if (tfSelect.options.length !== snap.timeframes.length) {
     tfSelect.replaceChildren(
@@ -703,7 +703,7 @@ function renderUnsafe(): void {
   syncSupportResistanceButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
-  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, extremeVariationFillMap(extremeVariationState)) : sortByMarketCap(snap.rows, marketCaps);
+  const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, zoneVariationFillMap(zoneVariationState)) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
   // Spec 0092: a etapa de filtragem da Lateralização foi removida junto com o botão.
   // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.

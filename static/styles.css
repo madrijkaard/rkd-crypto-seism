@@ -323,7 +323,7 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
 /* Spec 0088: contorno externo neon azul (igual ao de sobrecompra, .zone-aura-up) de 0 a 20 zonas percorridas, entre 40% e 100% de Acumulação, no Plano cartesiano da Acumulação. */
 .stack-chart-highlight--up { bottom: 40%; height: 60%; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
 
-/* Spec 0091: coluna "Variação Extremo" com reservatório compacto por paridade. */
+/* Spec 0091; spec 0093: coluna "Variação Zona" com reservatório compacto por paridade. */
 .extreme-reservoir-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: visible; }
 td.extreme-var { overflow: visible; }
 .extreme-reservoir { position: relative; width: 14px; height: 22px; border: 1.5px solid var(--border); border-radius: 3px; background: var(--bg); box-sizing: border-box; flex: none; overflow: visible; }
