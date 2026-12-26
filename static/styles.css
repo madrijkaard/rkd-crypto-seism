@@ -132,12 +132,12 @@ tr.row-loading td { color: var(--muted); }
 .tt-path .zone-badge.zone-aura.zone-aura-up { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
 .tt-path .zone-badge.zone-aura.zone-aura-down { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
 /* Spec 0029: fundo da linha enquanto a zona atual integra uma sequência de "5 Zonas Sequenciais".
-   Verde translúcido (subindo) e vermelho translúcido (descendo) sobre o fundo escuro #131722, discretos o
+   Azul translúcido (subindo) e laranja translúcido (descendo) sobre o fundo escuro #131722, discretos o
    bastante para manter legíveis os textos verdes/vermelhos de "Variação" e "vs BTC", os selos de zona e os ícones. */
-tbody tr.row-seq-up { background: rgba(38, 166, 154, 0.16); box-shadow: inset 3px 0 0 var(--green); }
-tbody tr.row-seq-down { background: rgba(239, 83, 80, 0.16); box-shadow: inset 3px 0 0 var(--red); }
-tbody tr.row-seq-up:hover { background: rgba(38, 166, 154, 0.26); }
-tbody tr.row-seq-down:hover { background: rgba(239, 83, 80, 0.26); }
+tbody tr.row-seq-up { background: rgba(77, 171, 255, 0.16); box-shadow: inset 3px 0 0 #4dabff; }
+tbody tr.row-seq-down { background: rgba(255, 159, 28, 0.16); box-shadow: inset 3px 0 0 #ff9f1c; }
+tbody tr.row-seq-up:hover { background: rgba(77, 171, 255, 0.26); }
+tbody tr.row-seq-down:hover { background: rgba(255, 159, 28, 0.26); }
 /* Spec 0030: fundo da linha enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
    Amarelo translúcido sobre o fundo escuro #131722, no mesmo peso visual do verde e do vermelho da spec 0029. */
 tbody tr.row-rep-5x { background: rgba(240, 185, 11, 0.16); box-shadow: inset 3px 0 0 var(--yellow); }
