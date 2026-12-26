@@ -26,12 +26,12 @@ describe('spec 0042: coluna de numeração "#"', () => {
   it('o cabeçalho passa a ter 12 colunas e as chaves de ordenação não mudam', () => {
     expect(head.match(/<th[ >]/g)).toHaveLength(12);
     const keys = Array.from(head.matchAll(/data-key="([^"]+)"/g)).map((m) => m[1]);
-    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'extremeVariation', 'sinceExtreme', 'signal']);
+    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'zoneVariation', 'sinceExtreme', 'signal']);
   });
 
   it('cada linha tem 12 células, com a numeração como primeira', () => {
     expect(renderer).toContain('Array.from({ length: 12 }');
-    expect(renderer).toContain('const [idx, sym, change, btc, zone, most, least, extreme, extremeVar, since, signal, eye] = cells;');
+    expect(renderer).toContain('const [idx, sym, change, btc, zone, most, least, extreme, zoneVar, since, signal, eye] = cells;');
     expect(renderer).toContain("idx.className = 'col-index num';");
     expect(renderer).toContain('return { tr, index: idx, symbol: sym,');
     expect(renderer).toContain('index: HTMLTableCellElement;');

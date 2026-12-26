@@ -8,7 +8,7 @@ describe('cabeçalhos da tabela', () => {
   const labels = Array.from(head.matchAll(/<th(?:\s[^>]*)?>([^<]*)/g)).map((m) => m[1].trim());
 
   it('usa os nomes curtos, na ordem das colunas', () => {
-    expect(labels).toEqual(['#', 'Par', 'Variação', 'vs BTC', 'Zona', '3 Mais Ativas', '2 Menos Ativas', 'Extremo', 'Variação Extremo', 'Acumulação', 'Sinal', 'Detalhe']);
+    expect(labels).toEqual(['#', 'Par', 'Variação', 'vs BTC', 'Zona', '3 Mais Ativas', '2 Menos Ativas', 'Extremo', 'Variação Zona', 'Acumulação', 'Sinal', 'Detalhe']);
   });
 
   it('não mostra mais os nomes antigos', () => {
@@ -19,7 +19,7 @@ describe('cabeçalhos da tabela', () => {
 
   it('mantém as chaves de ordenação e as 12 colunas (spec 0091)', () => {
     const keys = Array.from(head.matchAll(/data-key="([^"]+)"/g)).map((m) => m[1]);
-    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'extremeVariation', 'sinceExtreme', 'signal']);
+    expect(keys).toEqual(['symbol', 'dailyChange', 'btcChange', 'zone', 'mostActive', 'leastActive', 'lastExtreme', 'zoneVariation', 'sinceExtreme', 'signal']);
     expect(head.match(/<th[ >]/g)).toHaveLength(12);
   });
 });
