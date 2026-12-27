@@ -1,9 +1,10 @@
 // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo).
 // Spec 0102: recorte das Top 50 criptos por marketcap antes do ranking por valorização positiva na coluna "vs BTC".
+// Spec 0103: exibe todas as barras do recorte das Top 50 por marketcap (positivas, zero e negativas), ordenadas por vs BTC decrescente.
 // Spec 0100: gráfico de barras dinâmico das criptos com maior valorização positiva na coluna "vs BTC".
 import type { ExtremeKind, MonitorRow } from './monitor-types';
 import { cryptoLabel } from './reservoir-layout.js';
-import { marketCapOf, sortByMarketCap, type MarketCaps } from './market-cap-sort.js';
+import { marketCapOf, marketCapRankMap, sortByMarketCap, type MarketCaps } from './market-cap-sort.js';
 
 /** Spec 0102: tamanho do recorte das maiores criptos por marketcap consideradas no gráfico. */
 export const VS_BTC_MARKETCAP_LIMIT = 50;
@@ -14,7 +15,7 @@ export interface VsBtcBarEntry {
   symbol: string;
   /** Nome da cripto sem "USDT" (eixo X). */
   label: string;
-  /** Variação do dia contra o BTC em % (> 0). */
+  /** Variação do dia contra o BTC em % (spec 0103: pode ser positiva, zero ou negativa). */
   pct: number;
   /** true quando o valor foi calculado de forma sintética (marcado com "*"). */
   synthetic: boolean;
@@ -22,19 +23,21 @@ export interface VsBtcBarEntry {
   zone?: number;
   /** Último extremo da cripto (mesma origem da coluna "Extremo" da tabela principal). */
   lastExtreme?: ExtremeKind;
-  /** Spec 0102: posição (1..50) da cripto no ranking por marketcap do snapshot completo. */
+  /** Spec 0102: posição da cripto no ranking por marketcap do snapshot completo (inclui o BTC quando ele é o #1). */
   marketCapRank?: number;
 }
 
 export interface VsBtcTopResult {
   entries: VsBtcBarEntry[];
-  /** Quantas criptos do recorte das Top 50 por marketcap estão positivas contra o BTC. */
+  /** Quantas barras exibidas estão positivas contra o BTC. */
   positiveCount: number;
-  /** Spec 0102: quantidade efetiva de criptos no recorte por marketcap (até 50). */
+  /** Spec 0103: quantidade de barras exibidas (até 50). */
   universeCount: number;
 }
 
 export interface VsBtcYAxis {
+  /** Spec 0103: limite inferior da escala (<= 0). */
+  yMin: number;
   yMax: number;
   ticks: number[];
 }
@@ -42,11 +45,13 @@ export interface VsBtcYAxis {
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /**
- * Spec 0102: primeiro seleciona as `limit` (padrão 50) maiores criptos do snapshot por marketcap (mesma regra de
- * sortByMarketCap: maior para menor, sem marketcap válido no fim em ordem estável). Depois, somente dentro desse
- * recorte, mantém as criptos com maior btcChangePct > 0. Considera apenas status ok, exclui a referência BTC e
- * valores ausentes, não finitos, zero ou negativos. Criptos fora do recorte nunca aparecem, mesmo com btcChangePct alto.
- * Ordem: btcChangePct decrescente; empate por marketcap decrescente (sem marketcap válido por último) e depois symbol crescente.
+ * Spec 0103: ordena o snapshot por marketcap decrescente (mesma regra de sortByMarketCap), exclui a referência BTC e
+ * pega as `limit` (padrão 50) maiores criptos restantes, de modo que existam 50 barras quando há pelo menos 50 criptos
+ * além do BTC. Dentro desse recorte, mantém todas as linhas com status ok e btcChangePct finito, inclusive zero e
+ * negativas. Criptos fora do recorte nunca aparecem, mesmo com btcChangePct alto.
+ * Ordem: btcChangePct decrescente (maior positiva, zero, mais negativa); empate por marketcap decrescente
+ * (sem marketcap válido por último) e depois symbol crescente.
+ * marketCapRank é a posição original no ranking por marketcap do snapshot completo (marketCapRankMap).
  */
 export function topVsBtcEntries(
   rows: readonly MonitorRow[],
@@ -55,18 +60,10 @@ export function topVsBtcEntries(
 ): VsBtcTopResult {
   const caps = marketCaps ?? {};
   const max = Math.max(0, Math.floor(limit));
-  const topByCap = sortByMarketCap(rows, caps).slice(0, max);
-  const ranks = new Map<string, number>();
-  topByCap.forEach((row, index) => {
-    if (!ranks.has(row.symbol)) ranks.set(row.symbol, index + 1);
-  });
-  const eligible = topByCap.filter(
-    (row) =>
-      row.status === 'ok' &&
-      row.btcChangeSource !== 'reference' &&
-      finite(row.btcChangePct) &&
-      row.btcChangePct > 0,
-  );
+  const ranked = sortByMarketCap(rows, caps);
+  const ranks = marketCapRankMap(rows, caps);
+  const topByCap = ranked.filter((row) => row.btcChangeSource !== 'reference').slice(0, max);
+  const eligible = topByCap.filter((row) => row.status === 'ok' && finite(row.btcChangePct));
   const sorted = eligible.slice().sort((a, b) => {
     const pa = a.btcChangePct as number;
     const pb = b.btcChangePct as number;
@@ -91,7 +88,7 @@ export function topVsBtcEntries(
     if (rank !== undefined) e.marketCapRank = rank;
     return e;
   });
-  return { entries, positiveCount: entries.length, universeCount: topByCap.length };
+  return { entries, positiveCount: entries.filter((e) => e.pct > 0).length, universeCount: entries.length };
 }
 
 /** Arredonda para evitar ruído de ponto flutuante (ex.: 0.30000000000000004). */
@@ -100,13 +97,10 @@ const clean = (v: number): number => Number(v.toPrecision(12));
 const NICE_MULTIPLIERS = [1, 2, 2.5, 5, 10];
 
 /**
- * Escala proporcional do eixo Y: de 0 até yMax, com folga de ~15% acima de maxPct (para o valor no topo da
- * barra mais alta nunca ser cortado), arredondada para um passo "bonito" (1, 2, 2,5 ou 5 × 10^n) que gera
- * de 4 a 6 marcações. Sempre yMax > maxPct quando maxPct > 0; ticks[0] === 0 e o último tick é yMax.
+ * Escolhe yMax e um passo bonito para uma escala de 0 até acima de max (> 0), com folga de ~15%.
+ * Prefere 5 marcações (4 a 6) e, em seguida, a menor folga acima do alvo.
  */
-export function computeVsBtcYAxis(maxPct: number): VsBtcYAxis {
-  const max = finite(maxPct) && maxPct > 0 ? maxPct : 0;
-  if (max === 0) return { yMax: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
+function positiveScale(max: number): { yMax: number; step: number; intervals: number } {
   const target = max * 1.15;
   const exp = Math.floor(Math.log10(target / 4));
   let best: { yMax: number; step: number; intervals: number; score: number } | undefined;
@@ -122,7 +116,6 @@ export function computeVsBtcYAxis(maxPct: number): VsBtcYAxis {
       }
       const count = intervals + 1;
       if (count < 4 || count > 6) continue;
-      // Prefere 5 marcações e, em seguida, a menor folga acima do alvo.
       const score = Math.abs(count - 5) * 10 + (yMax - target) / target;
       if (!best || score < best.score) best = { yMax, step, intervals, score };
     }
@@ -130,35 +123,112 @@ export function computeVsBtcYAxis(maxPct: number): VsBtcYAxis {
   if (!best) {
     // Salvaguarda: passo igual a um quarto do alvo arredondado para cima.
     const step = clean(target / 4);
-    best = { yMax: clean(step * 4), step, intervals: 4, score: 0 };
-    if (best.yMax <= max) best.yMax = clean(max * 1.15);
+    let yMax = clean(step * 4);
+    if (yMax <= max) yMax = clean(max * 1.15);
+    best = { yMax, step, intervals: 4, score: 0 };
   }
+  return { yMax: best.yMax, step: best.step, intervals: best.intervals };
+}
+
+/**
+ * Spec 0103: escala do eixo Y que sempre inclui o 0 (yMin <= 0 <= yMax).
+ * - Chamada com um único argumento: tratada como minPct = 0 e maxPct = argumento (compatível com a spec 0100).
+ * - Todos >= 0: yMin = 0 e yMax > maxPct (folga ~15%, 4 a 6 marcações).
+ * - Todos <= 0: yMax = 0 e yMin < minPct (espelho da regra acima).
+ * - Positivos e negativos: um único passo bonito (1, 2, 2,5 ou 5 × 10^n), yMin = -negIntervals × step e
+ *   yMax = posIntervals × step, com 4 a 8 marcações e o 0 como marcação exata.
+ * - Todos zero ou inválidos: { yMin: 0, yMax: 1, ticks: [0, 0.25, 0.5, 0.75, 1] }.
+ */
+export function computeVsBtcYAxis(minPct: number, maxPct?: number): VsBtcYAxis {
+  let lo: number;
+  let hi: number;
+  if (maxPct === undefined) {
+    lo = 0;
+    hi = minPct;
+  } else {
+    lo = minPct;
+    hi = maxPct;
+  }
+  const max = finite(hi) && hi > 0 ? hi : 0;
+  const min = finite(lo) && lo < 0 ? lo : 0;
+  if (max === 0 && min === 0) return { yMin: 0, yMax: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
+  if (min === 0) {
+    const { yMax, step, intervals } = positiveScale(max);
+    const ticks: number[] = [];
+    for (let i = 0; i <= intervals; i++) ticks.push(i === intervals ? yMax : clean(i * step));
+    return { yMin: 0, yMax, ticks };
+  }
+  if (max === 0) {
+    const { yMax, step, intervals } = positiveScale(-min);
+    const ticks: number[] = [];
+    for (let i = intervals; i >= 0; i--) ticks.push(i === intervals ? clean(-yMax) : i === 0 ? 0 : clean(-i * step));
+    return { yMin: clean(-yMax), yMax: 0, ticks };
+  }
+  // Misto: passo único para os dois lados.
+  const posTarget = max * 1.15;
+  const negTarget = -min * 1.15;
+  const spanTarget = posTarget + negTarget;
+  const exp = Math.floor(Math.log10(spanTarget / 5));
+  let best: { step: number; pos: number; neg: number; score: number } | undefined;
+  for (let e = exp - 2; e <= exp + 3; e++) {
+    for (const m of NICE_MULTIPLIERS) {
+      const step = clean(m * Math.pow(10, e));
+      if (!(step > 0)) continue;
+      let pos = Math.max(1, Math.ceil(clean(posTarget / step) - 1e-9));
+      if (clean(pos * step) <= max) pos += 1;
+      let neg = Math.max(1, Math.ceil(clean(negTarget / step) - 1e-9));
+      if (clean(neg * step) <= -min) neg += 1;
+      const count = pos + neg + 1;
+      if (count < 4 || count > 8) continue;
+      const slack = (clean(pos * step) - posTarget + clean(neg * step) - negTarget) / spanTarget;
+      const score = Math.abs(count - 6) * 10 + slack;
+      if (!best || score < best.score) best = { step, pos, neg, score };
+    }
+  }
+  if (!best) {
+    const step = clean(spanTarget / 5);
+    let pos = Math.max(1, Math.ceil(clean(posTarget / step) - 1e-9));
+    if (clean(pos * step) <= max) pos += 1;
+    let neg = Math.max(1, Math.ceil(clean(negTarget / step) - 1e-9));
+    if (clean(neg * step) <= -min) neg += 1;
+    best = { step, pos, neg, score: 0 };
+  }
+  const { step, pos, neg } = best;
+  const yMax = clean(pos * step);
+  const yMin = clean(-neg * step);
   const ticks: number[] = [];
-  for (let i = 0; i <= best.intervals; i++) ticks.push(i === best.intervals ? best.yMax : clean(i * best.step));
-  return { yMax: best.yMax, ticks };
+  for (let i = -neg; i <= pos; i++) ticks.push(i === pos ? yMax : i === -neg ? yMin : i === 0 ? 0 : clean(i * step));
+  return { yMin, yMax, ticks };
 }
 
-/** Percentual no topo da barra, no padrão da coluna "vs BTC": "+4.25%" ou "+4.25%*". */
+/** Percentual junto da barra, no padrão da coluna "vs BTC": "+4.25%", "0.00%", "-1.30%" (com "*" quando sintético). Nunca "-0.00%". */
 export function formatVsBtcBarPct(pct: number, synthetic = false): string {
-  const s = pct.toFixed(2);
-  return (pct > 0 ? '+' + s : s) + '%' + (synthetic ? '*' : '');
+  const rounded = Number(pct.toFixed(2));
+  const zero = !Number.isFinite(rounded) || Math.abs(rounded) < 0.005;
+  const s = zero ? '0.00' : Math.abs(pct).toFixed(2);
+  const sign = zero ? '' : pct > 0 ? '+' : '-';
+  return sign + s + '%' + (synthetic ? '*' : '');
 }
 
-/** Rótulo limpo de uma marcação do eixo Y: "0%", "2%", "0.5%", "1.5%". */
+/** Rótulo limpo de uma marcação do eixo Y: "-4%", "-2%", "0%", "2%", "0.5%", "1.5%". */
 export function formatVsBtcAxisTick(tick: number): string {
   if (!finite(tick)) return '';
-  const s = Number(tick.toFixed(6)).toString();
-  return s + '%';
+  let v = Number(tick.toFixed(6));
+  if (v === 0) v = 0; // evita "-0"
+  return v.toString() + '%';
 }
 
 /** Mensagem do estado vazio do gráfico. */
 export function vsBtcChartEmptyMessage(loading: boolean): string {
-  return loading ? 'Carregando…' : 'Nenhuma das Top 50 por marketcap valorizando acima do BTC no momento';
+  // Spec 0103: o gráfico só fica vazio quando nenhuma cripto do recorte tem variação vs BTC disponível.
+  return loading ? 'Carregando…' : 'Nenhuma cripto com variação vs BTC disponível no momento';
 }
 
-/** Subtítulo do modal: "28 das Top 50 por marketcap acima do BTC · 15m" (universeCount < 50 quando o snapshot tem menos criptos). */
-export function vsBtcChartMeta(positiveCount: number, universeCount: number, timeframe: string): string {
-  const head = positiveCount + ' das Top ' + universeCount + ' por marketcap acima do BTC';
+/** Subtítulo do modal (spec 0103): "50 maiores por marketcap · 7 acima do BTC · 15m". */
+export function vsBtcChartMeta(shownCount: number, positiveCount: number, timeframe: string): string {
+  const shown = finite(shownCount) && shownCount > 0 ? Math.floor(shownCount) : 0;
+  const pos = finite(positiveCount) && positiveCount > 0 ? Math.floor(positiveCount) : 0;
+  const head = shown + ' maiores por marketcap · ' + pos + ' acima do BTC';
   return timeframe ? head + ' · ' + timeframe : head;
 }
 

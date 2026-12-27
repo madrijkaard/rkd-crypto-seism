@@ -1931,10 +1931,11 @@ function buildVsBtcChart(): void {
 
 function renderVsBtcChart(): void {
   buildVsBtcChart();
-  const { entries, positiveCount, universeCount } = snapshot
+  const { entries, positiveCount } = snapshot
     ? topVsBtcEntries(snapshot.rows, marketCaps)
-    : { entries: [], positiveCount: 0, universeCount: 0 };
-  const meta = snapshot ? vsBtcChartMeta(positiveCount, universeCount, snapshot.timeframe) : '';
+    : { entries: [], positiveCount: 0 };
+  // Spec 0103: subtítulo "50 maiores por marketcap · 7 acima do BTC · 15m".
+  const meta = snapshot ? vsBtcChartMeta(entries.length, positiveCount, snapshot.timeframe) : '';
   if (vsBtcMetaEl.textContent !== meta) vsBtcMetaEl.textContent = meta;
 
   const empty = entries.length === 0;
@@ -1943,18 +1944,25 @@ function renderVsBtcChart(): void {
   vsBtcEmptyEl!.hidden = !empty;
   vsBtcChartEl!.hidden = empty;
 
+  // Spec 0103: escala que cruza o 0%, com barras positivas para cima e negativas para baixo.
+  const minPct = entries.reduce((m, e) => Math.min(m, e.pct), 0);
   const maxPct = entries.reduce((m, e) => Math.max(m, e.pct), 0);
-  const axis = computeVsBtcYAxis(maxPct);
-  const yMax = axis.yMax > 0 ? axis.yMax : 1;
+  const axis = computeVsBtcYAxis(minPct, maxPct);
+  const rawSpan = axis.yMax - axis.yMin;
+  const span = rawSpan > 0 ? rawSpan : 1;
+  const zeroPct = ((0 - axis.yMin) / span) * 100;
+  const hasNegative = axis.yMin < 0;
+  // Margem inferior extra quando há barras negativas, para o rótulo abaixo da barra mais negativa não ser cortado.
+  vsBtcChartEl!.classList.toggle('vs-btc-chart--neg', hasNegative);
 
   vsBtcYAxisEl!.replaceChildren();
   for (const g of Array.from(vsBtcPlotEl!.querySelectorAll<HTMLElement>(':scope > .vs-btc-grid'))) g.remove();
   for (const t of axis.ticks) {
-    const bottom = ((t / yMax) * 100).toFixed(3) + '%';
-    const tick = vsBtcEl('span', 'vs-btc-tick', formatVsBtcAxisTick(t));
+    const bottom = (((t - axis.yMin) / span) * 100).toFixed(3) + '%';
+    const tick = vsBtcEl('span', t === 0 && hasNegative ? 'vs-btc-tick zero' : 'vs-btc-tick', formatVsBtcAxisTick(t));
     tick.style.bottom = bottom;
     vsBtcYAxisEl!.append(tick);
-    const g = vsBtcEl('div', t === 0 ? 'vs-btc-grid base' : 'vs-btc-grid');
+    const g = vsBtcEl('div', t === 0 ? (hasNegative ? 'vs-btc-grid zero' : 'vs-btc-grid base') : 'vs-btc-grid');
     g.style.bottom = bottom;
     vsBtcPlotEl!.insertBefore(g, vsBtcBarsEl!);
   }
@@ -1977,11 +1985,16 @@ function renderVsBtcChart(): void {
     }
     // Mantém a ordem decrescente: reposiciona só quando necessário.
     if (vsBtcBarsEl!.children[i] !== v.col) vsBtcBarsEl!.insertBefore(v.col, vsBtcBarsEl!.children[i] ?? null);
-    const height = (Math.max(0, Math.min(1, e.pct / yMax)) * 100).toFixed(3) + '%';
+    // Spec 0103: altura proporcional ao módulo; positivas sobem a partir do 0%, negativas descem a partir dele.
+    const barHeightPct = (Math.abs(e.pct) / span) * 100;
+    const negative = e.pct < 0;
+    const height = barHeightPct.toFixed(3) + '%';
+    const bottom = (negative ? zeroPct - barHeightPct : zeroPct).toFixed(3) + '%';
     if (v.bar.style.height !== height) v.bar.style.height = height;
+    if (v.bar.style.bottom !== bottom) v.bar.style.bottom = bottom;
     // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo), atualizada a cada ciclo.
     const barCls = vsBtcBarExtremeClass(e.lastExtreme);
-    const cls = barCls ? 'vs-btc-bar ' + barCls : 'vs-btc-bar';
+    const cls = 'vs-btc-bar' + (barCls ? ' ' + barCls : '') + (negative ? ' vs-btc-bar--neg' : '');
     if (v.bar.className !== cls) v.bar.className = cls;
     v.bar.dataset.extreme = e.lastExtreme ?? '';
     const text = formatVsBtcBarPct(e.pct, e.synthetic);
