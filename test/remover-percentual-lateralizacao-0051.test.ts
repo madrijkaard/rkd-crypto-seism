@@ -65,6 +65,7 @@ describe('spec 0051: o resto continua igual', () => {
       'market-stack',
       'market-layers',
       'market-weather',
+      'market-expectation',
     ];
     const all = Array.from(status.matchAll(/id="(market-[a-z]+)"/g)).map((m) => m[1]);
     expect(all).toEqual(ids);

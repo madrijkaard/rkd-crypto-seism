@@ -41,8 +41,9 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-stack',
       'market-layers',
       'market-weather',
+      'market-expectation',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(11);
   });
 
   it('o CSS não tem mais as regras do botão', () => {

@@ -187,7 +187,9 @@ describe('spec 0100: ícone, botão, modal e integração', () => {
     const status = html.slice(start, html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
     expect(ids[ids.indexOf('market-weather') + 1]).toBe('market-vs-btc');
-    expect(ids[ids.length - 1]).toBe('market-vs-btc');
+    // Spec 0105: o botão "Expectativa de Mercado" fica imediatamente à direita do "Top 50 Marketcap vs BTC".
+    expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
+    expect(ids[ids.length - 1]).toBe('market-expectation');
   });
 
   it('modal segue a estrutura dos demais modais', () => {
