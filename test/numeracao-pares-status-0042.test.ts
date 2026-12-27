@@ -52,11 +52,12 @@ describe('spec 0042: numeração das linhas exibidas', () => {
   const start = renderer.indexOf('if (!noResults) {');
   const block = renderer.slice(start, renderer.indexOf('}', renderer.indexOf('});', start)) + 1);
 
-  it('numera a partir de visible, na ordem exibida, começando em 1', () => {
+  it('preenche a coluna "#" das linhas visíveis (spec 0098: posição original por marketcap)', () => {
     expect(start).toBeGreaterThan(-1);
     expect(block).toContain('visible.forEach((row, i) => {');
     expect(block).toContain('views.get(row.symbol)!.index');
-    expect(block).toContain('String(i + 1)');
+    expect(block).toContain('String(marketCapRanks.get(row.symbol) ?? i + 1)');
+    expect(block).not.toContain('const text = String(i + 1);');
   });
 
   it('roda depois de montar visible e a cada desenho, fora do bloco que só roda quando a ordem muda', () => {
