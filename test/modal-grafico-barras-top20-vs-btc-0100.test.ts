@@ -45,7 +45,8 @@ describe('spec 0100: seleção Top 20 vs BTC', () => {
     expect(entries[49].symbol).toBe('C50USDT');
   });
 
-  it('ignora a referência BTC, valores <= 0, ausentes, não finitos e linhas não ok', () => {
+  // Spec 0103: valores zero e negativos passam a ser exibidos.
+  it('ignora a referência BTC, valores ausentes, não finitos e linhas não ok, mas mantém zero e negativos', () => {
     const rows: MonitorRow[] = [
       row('BTCUSDT', 50, { btcChangeSource: 'reference' }),
       row('AAAUSDT', 0),
@@ -60,7 +61,7 @@ describe('spec 0100: seleção Top 20 vs BTC', () => {
       row('ETHUSDT', 1.2, { btcChangeSource: 'synthetic' }),
     ];
     const { entries, positiveCount } = topVsBtcEntries(rows);
-    expect(entries.map((e) => e.symbol)).toEqual(['SOLUSDT', 'ETHUSDT']);
+    expect(entries.map((e) => e.symbol)).toEqual(['SOLUSDT', 'ETHUSDT', 'AAAUSDT', 'BBBUSDT']);
     expect(positiveCount).toBe(2);
     expect(entries[1].synthetic).toBe(true);
     expect(entries[0].synthetic).toBe(false);
@@ -85,11 +86,13 @@ describe('spec 0100: seleção Top 20 vs BTC', () => {
     expect(second[0]).toBe('C01USDT');
   });
 
-  it('remove do gráfico a cripto do recorte que deixa de ficar positiva', () => {
+  // Spec 0103: a cripto do recorte que fica negativa continua no gráfico, agora no fim da ordem.
+  it('mantém no gráfico a cripto do recorte que fica negativa, posicionada no fim', () => {
     const rows = many(51).map((r) => (r.symbol === 'C05USDT' ? { ...r, btcChangePct: -1 } : r));
     const syms = topVsBtcEntries(rows).entries.map((e) => e.symbol);
-    expect(syms).not.toContain('C05USDT');
-    expect(syms).toHaveLength(49);
+    expect(syms).toContain('C05USDT');
+    expect(syms[syms.length - 1]).toBe('C05USDT');
+    expect(syms).toHaveLength(50);
   });
 
   it('usa o nome sem USDT e leva variação do dia e zona para a dica', () => {
@@ -126,9 +129,10 @@ describe('spec 0100: formatação e mensagens', () => {
 
   it('mensagens do estado vazio e subtítulo', () => {
     expect(vsBtcChartEmptyMessage(true)).toBe('Carregando…');
-    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma das Top 50 por marketcap valorizando acima do BTC no momento');
-    expect(vsBtcChartMeta(28, 50, '15m')).toBe('28 das Top 50 por marketcap acima do BTC · 15m');
-    expect(vsBtcChartMeta(12, 40, '15m')).toBe('12 das Top 40 por marketcap acima do BTC · 15m');
+    // Spec 0103: novas mensagens, pois todas as barras do recorte são exibidas.
+    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma cripto com variação vs BTC disponível no momento');
+    expect(vsBtcChartMeta(50, 28, '15m')).toBe('50 maiores por marketcap · 28 acima do BTC · 15m');
+    expect(vsBtcChartMeta(40, 12, '15m')).toBe('40 maiores por marketcap · 12 acima do BTC · 15m');
   });
 });
 
@@ -213,6 +217,6 @@ describe('spec 0100: ícone, botão, modal e integração', () => {
     const unsafe = renderer.slice(renderer.indexOf('function renderUnsafe()'), renderer.indexOf('function renderUnsafe()') + 6000);
     expect(unsafe).toContain('if (vsBtcChartOpen) renderVsBtcChart();');
     expect(renderer).toContain('topVsBtcEntries(snapshot.rows, marketCaps)');
-    expect(renderer).toContain('computeVsBtcYAxis(maxPct)');
+    expect(renderer).toContain('computeVsBtcYAxis(minPct, maxPct)');
   });
 });

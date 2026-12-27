@@ -53,28 +53,31 @@ describe('spec 0102: limites', () => {
 });
 
 describe('spec 0102: recorte das Top 50 por marketcap antes do ranking vs BTC', () => {
+  // Spec 0103: o BTC (#1) é retirado antes do recorte, então as 50 maiores restantes são M01..M50 (ranks 2..51).
   it('exclui cripto fora das 50 maiores por marketcap mesmo com vs BTC muito alto', () => {
     const { rows, caps } = fixture();
-    const boosted = rows.map((r) => (r.symbol === 'M55USDT' || r.symbol === 'M50USDT' ? { ...r, btcChangePct: 90 } : r));
+    const boosted = rows.map((r) => (r.symbol === 'M55USDT' || r.symbol === 'M51USDT' ? { ...r, btcChangePct: 90 } : r));
     const { entries } = topVsBtcEntries(boosted, caps);
     const syms = entries.map((e) => e.symbol);
     expect(syms).not.toContain('M55USDT');
-    expect(syms).not.toContain('M50USDT');
-    expect(entries.every((e) => (e.marketCapRank ?? 99) <= 50)).toBe(true);
+    expect(syms).not.toContain('M51USDT');
+    expect(syms).toContain('M50USDT');
+    expect(entries.every((e) => (e.marketCapRank ?? 99) <= 51)).toBe(true);
   });
 
-  it('inclui apenas as do recorte com vs BTC > 0, em ordem decrescente de vs BTC', () => {
+  // Spec 0103: todas as barras do recorte aparecem, inclusive zero e negativas.
+  it('inclui todas as do recorte, inclusive vs BTC zero e negativo, em ordem decrescente de vs BTC', () => {
     const { rows, caps } = fixture();
     const mixed = rows.map((r) => (r.symbol === 'M10USDT' ? { ...r, btcChangePct: -2 } : r.symbol === 'M20USDT' ? { ...r, btcChangePct: 0 } : r));
     const { entries, positiveCount, universeCount } = topVsBtcEntries(mixed, caps);
-    // M01..M49 estão no recorte (ranks 2..50); M10 negativa e M20 zero saem.
-    expect(entries).toHaveLength(47);
-    expect(positiveCount).toBe(47);
+    // M01..M50 estão no recorte (ranks 2..51); M10 negativa e M20 zero continuam.
+    expect(entries).toHaveLength(50);
+    expect(positiveCount).toBe(48);
     expect(universeCount).toBe(50);
     for (let i = 1; i < entries.length; i++) expect(entries[i - 1].pct).toBeGreaterThanOrEqual(entries[i].pct);
-    expect(entries[0].symbol).toBe('M49USDT');
-    expect(entries.map((e) => e.symbol)).not.toContain('M10USDT');
-    expect(entries.map((e) => e.symbol)).not.toContain('M20USDT');
+    expect(entries[0].symbol).toBe('M50USDT');
+    expect(entries[48].symbol).toBe('M20USDT');
+    expect(entries[49].symbol).toBe('M10USDT');
   });
 
   it('exclui a referência BTC (#1 em marketcap) sem erro', () => {
@@ -105,7 +108,8 @@ describe('spec 0102: recorte das Top 50 por marketcap antes do ranking vs BTC', 
     const { rows, caps } = fixture();
     const small = rows.slice(0, 11);
     const res = topVsBtcEntries(small, caps);
-    expect(res.universeCount).toBe(11);
+    // Spec 0103: universeCount é a quantidade de barras exibidas (BTC referência fora).
+    expect(res.universeCount).toBe(10);
     expect(res.positiveCount).toBe(10);
   });
 
@@ -133,31 +137,37 @@ describe('spec 0102: atualização dinâmica', () => {
     const after = topVsBtcEntries(boosted, newCaps);
     expect(after.entries[0].symbol).toBe('M55USDT');
     expect(after.entries[0].marketCapRank).toBe(2);
-    // Quem foi empurrado para fora das 50 maiores sai do gráfico.
-    expect(after.entries.map((e) => e.symbol)).not.toContain('M49USDT');
+    // Quem foi empurrado para fora das 50 maiores (sem contar o BTC) sai do gráfico.
+    expect(after.entries.map((e) => e.symbol)).not.toContain('M50USDT');
+    expect(after.entries).toHaveLength(50);
   });
 
-  it('inclui/remove a cripto do recorte quando ela passa a ficar positiva/negativa vs BTC', () => {
+  // Spec 0103: a cripto negativa continua no gráfico e muda de posição conforme o valor.
+  it('reposiciona a cripto do recorte quando ela passa a ficar negativa/positiva vs BTC', () => {
     const { rows, caps } = fixture();
     const neg = rows.map((r) => (r.symbol === 'M30USDT' ? { ...r, btcChangePct: -1 } : r));
-    expect(topVsBtcEntries(neg, caps).entries.map((e) => e.symbol)).not.toContain('M30USDT');
+    const negRes = topVsBtcEntries(neg, caps);
+    expect(negRes.entries.map((e) => e.symbol)).toContain('M30USDT');
+    expect(negRes.entries[negRes.entries.length - 1].symbol).toBe('M30USDT');
+    expect(negRes.positiveCount).toBe(49);
     const pos = neg.map((r) => (r.symbol === 'M30USDT' ? { ...r, btcChangePct: 50 } : r));
     const res = topVsBtcEntries(pos, caps);
     expect(res.entries[0].symbol).toBe('M30USDT');
-    expect(res.positiveCount).toBe(49);
+    expect(res.positiveCount).toBe(50);
   });
 });
 
 describe('spec 0102: subtítulo, estado vazio e tooltip', () => {
   it('subtítulo usa positiveCount e universeCount', () => {
-    expect(vsBtcChartMeta(28, 50, '15m')).toBe('28 das Top 50 por marketcap acima do BTC · 15m');
-    expect(vsBtcChartMeta(5, 32, '1h')).toBe('5 das Top 32 por marketcap acima do BTC · 1h');
-    expect(vsBtcChartMeta(28, 50, '')).toBe('28 das Top 50 por marketcap acima do BTC');
+    // Spec 0103: "50 maiores por marketcap · 7 acima do BTC · 15m".
+    expect(vsBtcChartMeta(50, 28, '15m')).toBe('50 maiores por marketcap · 28 acima do BTC · 15m');
+    expect(vsBtcChartMeta(32, 5, '1h')).toBe('32 maiores por marketcap · 5 acima do BTC · 1h');
+    expect(vsBtcChartMeta(50, 28, '')).toBe('50 maiores por marketcap · 28 acima do BTC');
   });
 
   it('mensagem do estado vazio', () => {
     expect(vsBtcChartEmptyMessage(true)).toBe('Carregando…');
-    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma das Top 50 por marketcap valorizando acima do BTC no momento');
+    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma cripto com variação vs BTC disponível no momento');
   });
 
   it('tooltip inclui Mcap #N junto de símbolo, vs BTC, variação do dia, zona e extremo', () => {
@@ -210,12 +220,12 @@ describe('spec 0102: HTML, CSS e renderer', () => {
     expect(rule('.vs-btc-bar--bottom')).toContain('#ff9f1c');
   });
 
-  it('renderer monta .vs-btc-scroll e passa positiveCount e universeCount ao subtítulo', () => {
+  it('renderer monta .vs-btc-scroll e passa a quantidade de barras e positiveCount ao subtítulo', () => {
     expect(renderer).toContain("vsBtcEl('div', 'vs-btc-scroll')");
     expect(renderer).toContain("vsBtcEl('div', 'vs-btc-scroll-inner')");
     expect(renderer).toContain('inner.append(plot, xlabels)');
     expect(renderer).toContain('chart.append(yaxis, scroll)');
-    expect(renderer).toContain('vsBtcChartMeta(positiveCount, universeCount, snapshot.timeframe)');
+    expect(renderer).toContain('vsBtcChartMeta(entries.length, positiveCount, snapshot.timeframe)');
     expect(renderer).toContain('vsBtcBarExtremeClass(e.lastExtreme)');
   });
 });
