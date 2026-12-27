@@ -29,18 +29,20 @@ const many = (n: number, start = 1): MonitorRow[] =>
   Array.from({ length: n }, (_, i) => row('C' + String(i + 1).padStart(2, '0') + 'USDT', start + (n - i)));
 
 describe('spec 0100: seleção Top 20 vs BTC', () => {
-  it('limite padrão é 20', () => {
-    expect(VS_BTC_TOP_LIMIT).toBe(20);
+  // Spec 0102: o limite passou a ser o recorte das 50 maiores por marketcap.
+  it('limite padrão é 50 (Top 50 por marketcap, spec 0102)', () => {
+    expect(VS_BTC_TOP_LIMIT).toBe(50);
   });
 
-  it('seleciona as 20 maiores positivas, em ordem decrescente', () => {
-    const rows = many(30);
-    const { entries, positiveCount } = topVsBtcEntries(rows);
-    expect(entries).toHaveLength(20);
-    expect(positiveCount).toBe(30);
+  it('seleciona as positivas dentre as 50 maiores por marketcap, em ordem decrescente', () => {
+    const rows = many(60);
+    const { entries, positiveCount, universeCount } = topVsBtcEntries(rows);
+    expect(entries).toHaveLength(50);
+    expect(positiveCount).toBe(50);
+    expect(universeCount).toBe(50);
     for (let i = 1; i < entries.length; i++) expect(entries[i - 1].pct).toBeGreaterThanOrEqual(entries[i].pct);
     expect(entries[0].symbol).toBe('C01USDT');
-    expect(entries[19].symbol).toBe('C20USDT');
+    expect(entries[49].symbol).toBe('C50USDT');
   });
 
   it('ignora a referência BTC, valores <= 0, ausentes, não finitos e linhas não ok', () => {
@@ -71,23 +73,23 @@ describe('spec 0100: seleção Top 20 vs BTC', () => {
     expect(topVsBtcEntries(rows).entries.map((e) => e.symbol)).toEqual(['AAAUSDT', 'BBBUSDT', 'MMMUSDT', 'ZZZUSDT']);
   });
 
-  it('substitui dinamicamente a cripto que perde o posto para a 21ª', () => {
-    const before = many(21);
+  it('nunca inclui a cripto fora das 50 maiores por marketcap, mesmo com vs BTC muito alto', () => {
+    const before = many(51);
     const first = topVsBtcEntries(before).entries.map((e) => e.symbol);
-    expect(first).toContain('C20USDT');
-    expect(first).not.toContain('C21USDT');
-    const after = before.map((r) => (r.symbol === 'C20USDT' ? { ...r, btcChangePct: 0.5 } : r.symbol === 'C21USDT' ? { ...r, btcChangePct: 100 } : r));
+    expect(first).toContain('C50USDT');
+    expect(first).not.toContain('C51USDT');
+    const after = before.map((r) => (r.symbol === 'C50USDT' ? { ...r, btcChangePct: 0.5 } : r.symbol === 'C51USDT' ? { ...r, btcChangePct: 100 } : r));
     const second = topVsBtcEntries(after).entries.map((e) => e.symbol);
-    expect(second).toHaveLength(20);
-    expect(second).not.toContain('C20USDT');
-    expect(second[0]).toBe('C21USDT');
+    expect(second).toHaveLength(50);
+    expect(second).not.toContain('C51USDT');
+    expect(second[0]).toBe('C01USDT');
   });
 
-  it('remove do Top 20 a cripto que deixa de ficar positiva', () => {
-    const rows = many(21).map((r) => (r.symbol === 'C05USDT' ? { ...r, btcChangePct: -1 } : r));
+  it('remove do gráfico a cripto do recorte que deixa de ficar positiva', () => {
+    const rows = many(51).map((r) => (r.symbol === 'C05USDT' ? { ...r, btcChangePct: -1 } : r));
     const syms = topVsBtcEntries(rows).entries.map((e) => e.symbol);
     expect(syms).not.toContain('C05USDT');
-    expect(syms).toContain('C21USDT');
+    expect(syms).toHaveLength(49);
   });
 
   it('usa o nome sem USDT e leva variação do dia e zona para a dica', () => {
@@ -96,7 +98,7 @@ describe('spec 0100: seleção Top 20 vs BTC', () => {
     expect(entries.every((e) => !e.label.includes('USDT'))).toBe(true);
     expect(entries[1].dailyChangePct).toBe(2.345);
     expect(entries[1].zone).toBe(5);
-    expect(vsBtcBarTooltip(entries[1])).toBe('ETHUSDT · vs BTC +1.00% · Variação do dia +2.35% · Zona Z5');
+    expect(vsBtcBarTooltip(entries[1])).toBe('ETHUSDT · Mcap #1 · vs BTC +1.00% · Variação do dia +2.35% · Zona Z5');
   });
 
   it('não altera as linhas recebidas', () => {
@@ -124,9 +126,9 @@ describe('spec 0100: formatação e mensagens', () => {
 
   it('mensagens do estado vazio e subtítulo', () => {
     expect(vsBtcChartEmptyMessage(true)).toBe('Carregando…');
-    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma cripto valorizando acima do BTC no momento');
-    expect(vsBtcChartMeta(20, 48, '15m')).toBe('Top 20 de 48 acima do BTC · 15m');
-    expect(vsBtcChartMeta(12, 12, '15m')).toBe('12 acima do BTC · 15m');
+    expect(vsBtcChartEmptyMessage(false)).toBe('Nenhuma das Top 50 por marketcap valorizando acima do BTC no momento');
+    expect(vsBtcChartMeta(28, 50, '15m')).toBe('28 das Top 50 por marketcap acima do BTC · 15m');
+    expect(vsBtcChartMeta(12, 40, '15m')).toBe('12 das Top 40 por marketcap acima do BTC · 15m');
   });
 });
 
@@ -175,7 +177,7 @@ describe('spec 0100: ícone, botão, modal e integração', () => {
   });
 
   it('botão #market-vs-btc imediatamente à direita de #market-weather', () => {
-    const btn = '<button type="button" id="market-vs-btc" class="signal-share vs-btc-toggle" title="Top 20 vs BTC · clique para abrir" aria-label="Top 20 vs BTC · clique para abrir" aria-haspopup="dialog" aria-controls="vs-btc-chart-modal"><span id="market-vs-btc-icon" class="signal-share-icon"></span></button>';
+    const btn = '<button type="button" id="market-vs-btc" class="signal-share vs-btc-toggle" title="Top 50 Marketcap vs BTC · clique para abrir" aria-label="Top 50 Marketcap vs BTC · clique para abrir" aria-haspopup="dialog" aria-controls="vs-btc-chart-modal"><span id="market-vs-btc-icon" class="signal-share-icon"></span></button>';
     expect(html).toContain(btn);
     const start = html.indexOf('id="status-levels"');
     const status = html.slice(start, html.indexOf('<div class="filter">'));
@@ -187,7 +189,7 @@ describe('spec 0100: ícone, botão, modal e integração', () => {
   it('modal segue a estrutura dos demais modais', () => {
     expect(html).toContain('<div id="vs-btc-chart-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('id="vs-btc-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="vs-btc-chart-title"');
-    expect(html).toContain('<h2 id="vs-btc-chart-title">Top 20 vs BTC</h2>');
+    expect(html).toContain('<h2 id="vs-btc-chart-title">Top 50 Marketcap vs BTC</h2>');
     expect(html).toContain('id="vs-btc-chart-meta"');
     expect(html).toContain('id="vs-btc-chart-close"');
     expect(html).toContain('id="vs-btc-chart-body"');

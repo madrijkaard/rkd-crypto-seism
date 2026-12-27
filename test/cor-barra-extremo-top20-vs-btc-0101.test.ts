@@ -52,12 +52,13 @@ describe('spec 0101: lastExtreme em topVsBtcEntries', () => {
     expect(topVsBtcEntries(rows).entries[0].lastExtreme).toBeUndefined();
   });
 
-  it('mantém a seleção e a ordem do Top 20 da spec 0100', () => {
-    const rows = Array.from({ length: 25 }, (_, i) =>
-      row('C' + String(i + 1).padStart(2, '0') + 'USDT', 25 - i, { lastExtreme: i % 2 ? 'bottom' : 'top' }),
+  it('mantém a seleção e a ordem dentro do recorte das Top 50 por marketcap (spec 0102)', () => {
+    const rows = Array.from({ length: 55 }, (_, i) =>
+      row('C' + String(i + 1).padStart(2, '0') + 'USDT', 55 - i, { lastExtreme: i % 2 ? 'bottom' : 'top' }),
     );
     const { entries } = topVsBtcEntries(rows);
-    expect(entries).toHaveLength(20);
+    expect(entries).toHaveLength(50);
+    expect(entries.map((e) => e.symbol)).not.toContain('C51USDT');
     expect(entries[0].symbol).toBe('C01USDT');
     expect(entries[0].lastExtreme).toBe('top');
     expect(entries[1].lastExtreme).toBe('bottom');
