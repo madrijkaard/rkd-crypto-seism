@@ -1,0 +1,157 @@
+// Spec 0100: gráfico de barras dinâmico das Top 20 criptos com maior valorização positiva na coluna "vs BTC".
+import type { MonitorRow } from './monitor-types';
+import { cryptoLabel } from './reservoir-layout.js';
+import { marketCapOf, type MarketCaps } from './market-cap-sort.js';
+
+/** Quantidade máxima de criptos exibidas no gráfico. */
+export const VS_BTC_TOP_LIMIT = 20;
+
+export interface VsBtcBarEntry {
+  symbol: string;
+  /** Nome da cripto sem "USDT" (eixo X). */
+  label: string;
+  /** Variação do dia contra o BTC em % (> 0). */
+  pct: number;
+  /** true quando o valor foi calculado de forma sintética (marcado com "*"). */
+  synthetic: boolean;
+  dailyChangePct?: number;
+  zone?: number;
+}
+
+export interface VsBtcTopResult {
+  entries: VsBtcBarEntry[];
+  /** Quantas criptos do snapshot estão positivas contra o BTC (antes do limite). */
+  positiveCount: number;
+}
+
+export interface VsBtcYAxis {
+  yMax: number;
+  ticks: number[];
+}
+
+const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+
+/**
+ * Até `limit` criptos com maior btcChangePct > 0, sobre todas as linhas do snapshot (sem filtros da tabela).
+ * Considera apenas status ok, exclui a referência BTC e valores ausentes, não finitos, zero ou negativos.
+ * Ordem: btcChangePct decrescente; empate por marketcap decrescente (sem marketcap válido por último) e depois symbol crescente.
+ */
+export function topVsBtcEntries(
+  rows: readonly MonitorRow[],
+  marketCaps?: Readonly<MarketCaps>,
+  limit = VS_BTC_TOP_LIMIT,
+): VsBtcTopResult {
+  const eligible = rows.filter(
+    (row) =>
+      row.status === 'ok' &&
+      row.btcChangeSource !== 'reference' &&
+      finite(row.btcChangePct) &&
+      row.btcChangePct > 0,
+  );
+  const caps = marketCaps ?? {};
+  const sorted = eligible.slice().sort((a, b) => {
+    const pa = a.btcChangePct as number;
+    const pb = b.btcChangePct as number;
+    if (pa !== pb) return pb - pa;
+    const ca = marketCapOf(caps, a.symbol);
+    const cb = marketCapOf(caps, b.symbol);
+    if ((ca === undefined) !== (cb === undefined)) return ca === undefined ? 1 : -1;
+    if (ca !== undefined && cb !== undefined && ca !== cb) return cb - ca;
+    return a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0;
+  });
+  const max = Math.max(0, Math.floor(limit));
+  const entries = sorted.slice(0, max).map((row) => {
+    const e: VsBtcBarEntry = {
+      symbol: row.symbol,
+      label: cryptoLabel(row.symbol),
+      pct: row.btcChangePct as number,
+      synthetic: row.btcChangeSource === 'synthetic',
+    };
+    if (finite(row.dailyChangePct)) e.dailyChangePct = row.dailyChangePct;
+    if (finite(row.zone)) e.zone = row.zone;
+    return e;
+  });
+  return { entries, positiveCount: sorted.length };
+}
+
+/** Arredonda para evitar ruído de ponto flutuante (ex.: 0.30000000000000004). */
+const clean = (v: number): number => Number(v.toPrecision(12));
+
+const NICE_MULTIPLIERS = [1, 2, 2.5, 5, 10];
+
+/**
+ * Escala proporcional do eixo Y: de 0 até yMax, com folga de ~15% acima de maxPct (para o valor no topo da
+ * barra mais alta nunca ser cortado), arredondada para um passo "bonito" (1, 2, 2,5 ou 5 × 10^n) que gera
+ * de 4 a 6 marcações. Sempre yMax > maxPct quando maxPct > 0; ticks[0] === 0 e o último tick é yMax.
+ */
+export function computeVsBtcYAxis(maxPct: number): VsBtcYAxis {
+  const max = finite(maxPct) && maxPct > 0 ? maxPct : 0;
+  if (max === 0) return { yMax: 1, ticks: [0, 0.25, 0.5, 0.75, 1] };
+  const target = max * 1.15;
+  const exp = Math.floor(Math.log10(target / 4));
+  let best: { yMax: number; step: number; intervals: number; score: number } | undefined;
+  for (let e = exp - 2; e <= exp + 2; e++) {
+    for (const m of NICE_MULTIPLIERS) {
+      const step = clean(m * Math.pow(10, e));
+      if (!(step > 0)) continue;
+      let intervals = Math.ceil(clean(target / step) - 1e-9);
+      let yMax = clean(intervals * step);
+      if (yMax <= max) {
+        intervals += 1;
+        yMax = clean(intervals * step);
+      }
+      const count = intervals + 1;
+      if (count < 4 || count > 6) continue;
+      // Prefere 5 marcações e, em seguida, a menor folga acima do alvo.
+      const score = Math.abs(count - 5) * 10 + (yMax - target) / target;
+      if (!best || score < best.score) best = { yMax, step, intervals, score };
+    }
+  }
+  if (!best) {
+    // Salvaguarda: passo igual a um quarto do alvo arredondado para cima.
+    const step = clean(target / 4);
+    best = { yMax: clean(step * 4), step, intervals: 4, score: 0 };
+    if (best.yMax <= max) best.yMax = clean(max * 1.15);
+  }
+  const ticks: number[] = [];
+  for (let i = 0; i <= best.intervals; i++) ticks.push(i === best.intervals ? best.yMax : clean(i * best.step));
+  return { yMax: best.yMax, ticks };
+}
+
+/** Percentual no topo da barra, no padrão da coluna "vs BTC": "+4.25%" ou "+4.25%*". */
+export function formatVsBtcBarPct(pct: number, synthetic = false): string {
+  const s = pct.toFixed(2);
+  return (pct > 0 ? '+' + s : s) + '%' + (synthetic ? '*' : '');
+}
+
+/** Rótulo limpo de uma marcação do eixo Y: "0%", "2%", "0.5%", "1.5%". */
+export function formatVsBtcAxisTick(tick: number): string {
+  if (!finite(tick)) return '';
+  const s = Number(tick.toFixed(6)).toString();
+  return s + '%';
+}
+
+/** Mensagem do estado vazio do gráfico. */
+export function vsBtcChartEmptyMessage(loading: boolean): string {
+  return loading ? 'Carregando…' : 'Nenhuma cripto valorizando acima do BTC no momento';
+}
+
+/** Subtítulo do modal: "Top 20 de 48 acima do BTC · 15m" ou "12 acima do BTC · 15m". */
+export function vsBtcChartMeta(shown: number, positiveCount: number, timeframe: string): string {
+  const head =
+    positiveCount > shown
+      ? 'Top ' + shown + ' de ' + positiveCount + ' acima do BTC'
+      : positiveCount + ' acima do BTC';
+  return timeframe ? head + ' · ' + timeframe : head;
+}
+
+/** Dica nativa da barra: "SOLUSDT · vs BTC +4.25% · Variação do dia +6.10% · Zona Z5". */
+export function vsBtcBarTooltip(e: VsBtcBarEntry): string {
+  const parts = [e.symbol, 'vs BTC ' + formatVsBtcBarPct(e.pct, e.synthetic)];
+  if (e.dailyChangePct !== undefined) {
+    const d = e.dailyChangePct;
+    parts.push('Variação do dia ' + (d > 0 ? '+' : '') + d.toFixed(2) + '%');
+  }
+  if (e.zone !== undefined) parts.push('Zona Z' + e.zone);
+  return parts.join(' · ');
+}

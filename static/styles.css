@@ -337,9 +337,35 @@ td.extreme-var { overflow: visible; }
 @keyframes extreme-reservoir-flash-high { 0% { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(77, 171, 255, 0.6), 0 0 6px 2px rgba(77, 171, 255, 0.35); } }
 @keyframes extreme-reservoir-flash-low { 0% { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.6), 0 0 6px 2px rgba(255, 159, 28, 0.35); } }
 @keyframes extreme-reservoir-flash-extreme { 0% { box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); } 100% { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 0 6px 2px rgba(255, 255, 255, 0.35); } }
+/* Spec 0100: botão "Top 20 vs BTC" à direita da previsão do tempo e modal com o gráfico de barras dinâmico. */
+.vs-btc-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.vs-btc-toggle:hover { background: rgba(38, 166, 154, 0.14); }
+.vs-btc-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+#vs-btc-chart-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 22px 16px 14px; }
+#vs-btc-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#vs-btc-chart-close:hover { background: var(--border); }
+#vs-btc-chart-meta { color: var(--muted); font-size: 12px; }
+.vs-btc-chart { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 52px 1fr; grid-template-rows: 1fr auto; column-gap: 8px; }
+.vs-btc-yaxis { position: relative; grid-column: 1; grid-row: 1; margin-top: 22px; }
+.vs-btc-tick { position: absolute; right: 0; transform: translateY(50%); color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vs-btc-plot { position: relative; grid-column: 2; grid-row: 1; margin-top: 22px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.vs-btc-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(255, 255, 255, 0.10); pointer-events: none; }
+.vs-btc-grid.base { border-top: 0; }
+.vs-btc-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-around; gap: 4px; padding: 0 6px; }
+.vs-btc-col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.vs-btc-bar { position: relative; width: 70%; max-width: 56px; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #2dd4bf 0%, #26a69a 55%, #1b7f76 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: height .35s ease; }
+.vs-btc-col:hover .vs-btc-bar { filter: brightness(1.18); box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.6), 0 0 10px 2px rgba(45, 212, 191, 0.35); }
+.vs-btc-value { position: absolute; left: 50%; transform: translate(-50%, -4px); bottom: 100%; color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; transition: bottom .35s ease; }
+.vs-btc-xlabels { grid-column: 2; grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; }
+.vs-btc-xlabel { flex: 1 1 0; min-width: 0; text-align: center; color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vs-btc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
+.vs-btc-empty[hidden] { display: none; }
+.vs-btc-chart[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .extreme-reservoir-water { transition: none; }
+  .vs-btc-bar, .vs-btc-value { transition: none; }
   .extreme-reservoir--flash-high { animation: none; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
   .extreme-reservoir--flash-low { animation: none; box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
   .extreme-reservoir--flash-extreme { animation: none; box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); }
 }
+
