@@ -53,7 +53,7 @@ import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVaria
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
 import { LAYERS_ICON } from '../shared/layers-icon.js';
-// Spec 0100: gráfico de barras das Top 20 criptos vs BTC.
+// Spec 0100: gráfico de barras das criptos vs BTC (desde a spec 0102, recortado às Top 50 por marketcap).
 import { VS_BTC_CHART_ICON } from '../shared/vs-btc-chart-icon.js';
 import {
   topVsBtcEntries,
@@ -711,7 +711,7 @@ function renderUnsafe(): void {
   if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 20 vs BTC acompanha cada atualização.
+  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
@@ -911,7 +911,7 @@ void window.seism
   if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 20 vs BTC acompanha cada atualização.
+  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
     render();
   })
@@ -1603,7 +1603,7 @@ window.addEventListener('resize', () => {
   if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 20 vs BTC acompanha cada atualização.
+  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
 });
 
@@ -1871,13 +1871,13 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 20 vs BTC acompanha cada atualização.
+  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
 });
 
 
 // ---------------------------------------------------------------------------
-// Spec 0100: botão "Top 20 vs BTC" e modal com o gráfico de barras dinâmico.
+// Spec 0100: botão "Top 50 Marketcap vs BTC" e modal com o gráfico de barras dinâmico.
 
 const vsBtcBtn = $<HTMLButtonElement>('#market-vs-btc');
 const vsBtcIcon = $<HTMLSpanElement>('#market-vs-btc-icon');
@@ -1912,7 +1912,12 @@ function buildVsBtcChart(): void {
   const bars = vsBtcEl('div', 'vs-btc-bars');
   plot.append(bars);
   const xlabels = vsBtcEl('div', 'vs-btc-xlabels');
-  chart.append(yaxis, plot, xlabels);
+  // Spec 0102: eixo Y fixo à esquerda; barras e rótulos do eixo X dentro de uma área com rolagem horizontal (até 50 barras).
+  const scroll = vsBtcEl('div', 'vs-btc-scroll');
+  const inner = vsBtcEl('div', 'vs-btc-scroll-inner');
+  inner.append(plot, xlabels);
+  scroll.append(inner);
+  chart.append(yaxis, scroll);
   const empty = vsBtcEl('div', 'vs-btc-empty');
   empty.hidden = true;
   vsBtcBody.append(chart, empty);
@@ -1926,8 +1931,10 @@ function buildVsBtcChart(): void {
 
 function renderVsBtcChart(): void {
   buildVsBtcChart();
-  const { entries, positiveCount } = snapshot ? topVsBtcEntries(snapshot.rows, marketCaps) : { entries: [], positiveCount: 0 };
-  const meta = snapshot ? vsBtcChartMeta(entries.length, positiveCount, snapshot.timeframe) : '';
+  const { entries, positiveCount, universeCount } = snapshot
+    ? topVsBtcEntries(snapshot.rows, marketCaps)
+    : { entries: [], positiveCount: 0, universeCount: 0 };
+  const meta = snapshot ? vsBtcChartMeta(positiveCount, universeCount, snapshot.timeframe) : '';
   if (vsBtcMetaEl.textContent !== meta) vsBtcMetaEl.textContent = meta;
 
   const empty = entries.length === 0;

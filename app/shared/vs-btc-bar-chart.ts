@@ -1,11 +1,14 @@
 // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo).
-// Spec 0100: gráfico de barras dinâmico das Top 20 criptos com maior valorização positiva na coluna "vs BTC".
+// Spec 0102: recorte das Top 50 criptos por marketcap antes do ranking por valorização positiva na coluna "vs BTC".
+// Spec 0100: gráfico de barras dinâmico das criptos com maior valorização positiva na coluna "vs BTC".
 import type { ExtremeKind, MonitorRow } from './monitor-types';
 import { cryptoLabel } from './reservoir-layout.js';
-import { marketCapOf, type MarketCaps } from './market-cap-sort.js';
+import { marketCapOf, sortByMarketCap, type MarketCaps } from './market-cap-sort.js';
 
-/** Quantidade máxima de criptos exibidas no gráfico. */
-export const VS_BTC_TOP_LIMIT = 20;
+/** Spec 0102: tamanho do recorte das maiores criptos por marketcap consideradas no gráfico. */
+export const VS_BTC_MARKETCAP_LIMIT = 50;
+/** Quantidade máxima de criptos no universo do gráfico (igual ao recorte por marketcap). */
+export const VS_BTC_TOP_LIMIT = VS_BTC_MARKETCAP_LIMIT;
 
 export interface VsBtcBarEntry {
   symbol: string;
@@ -19,12 +22,16 @@ export interface VsBtcBarEntry {
   zone?: number;
   /** Último extremo da cripto (mesma origem da coluna "Extremo" da tabela principal). */
   lastExtreme?: ExtremeKind;
+  /** Spec 0102: posição (1..50) da cripto no ranking por marketcap do snapshot completo. */
+  marketCapRank?: number;
 }
 
 export interface VsBtcTopResult {
   entries: VsBtcBarEntry[];
-  /** Quantas criptos do snapshot estão positivas contra o BTC (antes do limite). */
+  /** Quantas criptos do recorte das Top 50 por marketcap estão positivas contra o BTC. */
   positiveCount: number;
+  /** Spec 0102: quantidade efetiva de criptos no recorte por marketcap (até 50). */
+  universeCount: number;
 }
 
 export interface VsBtcYAxis {
@@ -35,23 +42,31 @@ export interface VsBtcYAxis {
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
 /**
- * Até `limit` criptos com maior btcChangePct > 0, sobre todas as linhas do snapshot (sem filtros da tabela).
- * Considera apenas status ok, exclui a referência BTC e valores ausentes, não finitos, zero ou negativos.
+ * Spec 0102: primeiro seleciona as `limit` (padrão 50) maiores criptos do snapshot por marketcap (mesma regra de
+ * sortByMarketCap: maior para menor, sem marketcap válido no fim em ordem estável). Depois, somente dentro desse
+ * recorte, mantém as criptos com maior btcChangePct > 0. Considera apenas status ok, exclui a referência BTC e
+ * valores ausentes, não finitos, zero ou negativos. Criptos fora do recorte nunca aparecem, mesmo com btcChangePct alto.
  * Ordem: btcChangePct decrescente; empate por marketcap decrescente (sem marketcap válido por último) e depois symbol crescente.
  */
 export function topVsBtcEntries(
   rows: readonly MonitorRow[],
   marketCaps?: Readonly<MarketCaps>,
-  limit = VS_BTC_TOP_LIMIT,
+  limit = VS_BTC_MARKETCAP_LIMIT,
 ): VsBtcTopResult {
-  const eligible = rows.filter(
+  const caps = marketCaps ?? {};
+  const max = Math.max(0, Math.floor(limit));
+  const topByCap = sortByMarketCap(rows, caps).slice(0, max);
+  const ranks = new Map<string, number>();
+  topByCap.forEach((row, index) => {
+    if (!ranks.has(row.symbol)) ranks.set(row.symbol, index + 1);
+  });
+  const eligible = topByCap.filter(
     (row) =>
       row.status === 'ok' &&
       row.btcChangeSource !== 'reference' &&
       finite(row.btcChangePct) &&
       row.btcChangePct > 0,
   );
-  const caps = marketCaps ?? {};
   const sorted = eligible.slice().sort((a, b) => {
     const pa = a.btcChangePct as number;
     const pb = b.btcChangePct as number;
@@ -62,8 +77,7 @@ export function topVsBtcEntries(
     if (ca !== undefined && cb !== undefined && ca !== cb) return cb - ca;
     return a.symbol < b.symbol ? -1 : a.symbol > b.symbol ? 1 : 0;
   });
-  const max = Math.max(0, Math.floor(limit));
-  const entries = sorted.slice(0, max).map((row) => {
+  const entries = sorted.map((row) => {
     const e: VsBtcBarEntry = {
       symbol: row.symbol,
       label: cryptoLabel(row.symbol),
@@ -73,9 +87,11 @@ export function topVsBtcEntries(
     if (finite(row.dailyChangePct)) e.dailyChangePct = row.dailyChangePct;
     if (finite(row.zone)) e.zone = row.zone;
     if (row.lastExtreme === 'top' || row.lastExtreme === 'bottom') e.lastExtreme = row.lastExtreme;
+    const rank = ranks.get(row.symbol);
+    if (rank !== undefined) e.marketCapRank = rank;
     return e;
   });
-  return { entries, positiveCount: sorted.length };
+  return { entries, positiveCount: entries.length, universeCount: topByCap.length };
 }
 
 /** Arredonda para evitar ruído de ponto flutuante (ex.: 0.30000000000000004). */
@@ -137,15 +153,12 @@ export function formatVsBtcAxisTick(tick: number): string {
 
 /** Mensagem do estado vazio do gráfico. */
 export function vsBtcChartEmptyMessage(loading: boolean): string {
-  return loading ? 'Carregando…' : 'Nenhuma cripto valorizando acima do BTC no momento';
+  return loading ? 'Carregando…' : 'Nenhuma das Top 50 por marketcap valorizando acima do BTC no momento';
 }
 
-/** Subtítulo do modal: "Top 20 de 48 acima do BTC · 15m" ou "12 acima do BTC · 15m". */
-export function vsBtcChartMeta(shown: number, positiveCount: number, timeframe: string): string {
-  const head =
-    positiveCount > shown
-      ? 'Top ' + shown + ' de ' + positiveCount + ' acima do BTC'
-      : positiveCount + ' acima do BTC';
+/** Subtítulo do modal: "28 das Top 50 por marketcap acima do BTC · 15m" (universeCount < 50 quando o snapshot tem menos criptos). */
+export function vsBtcChartMeta(positiveCount: number, universeCount: number, timeframe: string): string {
+  const head = positiveCount + ' das Top ' + universeCount + ' por marketcap acima do BTC';
   return timeframe ? head + ' · ' + timeframe : head;
 }
 
@@ -158,7 +171,9 @@ export function vsBtcBarExtremeClass(lastExtreme?: ExtremeKind): string {
 
 /** Dica nativa da barra: "SOLUSDT · vs BTC +4.25% · Variação do dia +6.10% · Zona Z5". */
 export function vsBtcBarTooltip(e: VsBtcBarEntry): string {
-  const parts = [e.symbol, 'vs BTC ' + formatVsBtcBarPct(e.pct, e.synthetic)];
+  const parts = [e.symbol];
+  if (e.marketCapRank !== undefined) parts.push('Mcap #' + e.marketCapRank);
+  parts.push('vs BTC ' + formatVsBtcBarPct(e.pct, e.synthetic));
   if (e.dailyChangePct !== undefined) {
     const d = e.dailyChangePct;
     parts.push('Variação do dia ' + (d > 0 ? '+' : '') + d.toFixed(2) + '%');

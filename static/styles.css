@@ -345,14 +345,28 @@ td.extreme-var { overflow: visible; }
 #vs-btc-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 #vs-btc-chart-close:hover { background: var(--border); }
 #vs-btc-chart-meta { color: var(--muted); font-size: 12px; }
-.vs-btc-chart { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 52px 1fr; grid-template-rows: 1fr auto; column-gap: 8px; }
+.vs-btc-chart { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 8px; --vs-btc-scrollbar: 10px; }
+/* Spec 0102: área rolável horizontalmente com as barras e os rótulos do eixo X; o eixo Y fica fixo na coluna 1.
+   As linhas usam subgrid para que a linha dos rótulos do eixo X tenha a mesma altura nas duas colunas.
+   scrollbar-gutter: stable reserva sempre a altura da barra de rolagem, compensada abaixo do eixo Y, mantendo o alinhamento. */
+.vs-btc-scroll { grid-column: 2; grid-row: 1 / 3; overflow-x: auto; overflow-y: hidden; min-width: 0; min-height: 0; display: grid; grid-template-rows: subgrid; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+.vs-btc-scroll::-webkit-scrollbar { height: var(--vs-btc-scrollbar); }
+.vs-btc-scroll::-webkit-scrollbar-track { background: transparent; }
+.vs-btc-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 5px; }
+.vs-btc-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.35); }
+.vs-btc-scroll-inner { grid-row: 1 / 3; min-height: 0; min-width: 100%; width: max-content; display: grid; grid-template-rows: subgrid; }
+@supports not (grid-template-rows: subgrid) {
+  .vs-btc-scroll { display: flex; flex-direction: column; }
+  .vs-btc-scroll-inner { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
+}
 .vs-btc-yaxis { position: relative; grid-column: 1; grid-row: 1; margin-top: 22px; }
 .vs-btc-tick { position: absolute; right: 0; transform: translateY(50%); color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.vs-btc-plot { position: relative; grid-column: 2; grid-row: 1; margin-top: 22px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.vs-btc-plot { position: relative; grid-row: 1; margin-top: 22px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .vs-btc-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(255, 255, 255, 0.10); pointer-events: none; }
 .vs-btc-grid.base { border-top: 0; }
-.vs-btc-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-around; gap: 4px; padding: 0 6px; }
-.vs-btc-col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.vs-btc-bars { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: space-around; gap: 4px; padding: 0 6px; box-sizing: border-box; }
+/* Spec 0102: largura mínima por coluna para até 50 barras; com poucas barras elas se esticam por toda a largura. */
+.vs-btc-col { position: relative; flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); height: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .vs-btc-bar { position: relative; width: 70%; max-width: 56px; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #2dd4bf 0%, #26a69a 55%, #1b7f76 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: height .35s ease; }
 .vs-btc-col:hover .vs-btc-bar { filter: brightness(1.18); box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.6), 0 0 10px 2px rgba(45, 212, 191, 0.35); }
 /* Spec 0101: barra azul quando o último extremo da cripto é topo; laranja quando é fundo (padrão verde/teal como fallback). */
@@ -361,8 +375,8 @@ td.extreme-var { overflow: visible; }
 .vs-btc-bar--bottom { background: linear-gradient(180deg, #ffb347 0%, #ff9f1c 55%, #d97706 100%); }
 .vs-btc-col:hover .vs-btc-bar--bottom { box-shadow: 0 0 0 1px rgba(255, 159, 28, 0.7), 0 0 10px 2px rgba(255, 159, 28, 0.35); }
 .vs-btc-value { position: absolute; left: 50%; transform: translate(-50%, -4px); bottom: 100%; color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; transition: bottom .35s ease; }
-.vs-btc-xlabels { grid-column: 2; grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; }
-.vs-btc-xlabel { flex: 1 1 0; min-width: 0; text-align: center; color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vs-btc-xlabels { grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; box-sizing: border-box; }
+.vs-btc-xlabel { flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); text-align: center; color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vs-btc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
 .vs-btc-empty[hidden] { display: none; }
 .vs-btc-chart[hidden] { display: none; }
