@@ -385,7 +385,16 @@ td.extreme-var { overflow: visible; }
 .vs-btc-bar--neg { border-radius: 0 0 4px 4px; }
 .vs-btc-bar--neg .vs-btc-value { top: 100%; bottom: auto; transform: translate(-50%, 4px); }
 .vs-btc-xlabels { grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; box-sizing: border-box; }
-.vs-btc-xlabel { flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); text-align: center; color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vs-btc-xlabel { flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; text-align: center; }
+/* Spec 0104: espaço fixo acima do nome para o ícone de touro/urso, mantendo todos os nomes alinhados na mesma linha. */
+.vs-btc-xsignal { height: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
+.vs-btc-xsignal svg { width: 15px; height: 15px; display: block; }
+/* Spec 0104: nome da cripto com borda transparente reservada, para o contorno não deslocar o layout. */
+.vs-btc-xname { color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border: 1.5px solid transparent; border-radius: 4px; padding: 1px 4px; line-height: 1.2; box-sizing: border-box; }
+/* Spec 0104: contorno amarelo quando as 3 zonas mais ativas são vizinhas e a zona atual não está a 1 pulo de sinal. */
+.vs-btc-xname--yellow { border-color: #f5c542; box-shadow: 0 0 6px rgba(245, 197, 66, 0.35); }
+/* Spec 0104: contorno azul quando falta apenas 1 pulo para entrar em sinal de compra ou venda. */
+.vs-btc-xname--blue { border-color: #4dabff; box-shadow: 0 0 6px rgba(77, 171, 255, 0.4); }
 .vs-btc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
 .vs-btc-empty[hidden] { display: none; }
 .vs-btc-chart[hidden] { display: none; }

@@ -1892,7 +1892,11 @@ let vsBtcPlotEl: HTMLDivElement | undefined;
 let vsBtcBarsEl: HTMLDivElement | undefined;
 let vsBtcXLabelsEl: HTMLDivElement | undefined;
 let vsBtcEmptyEl: HTMLDivElement | undefined;
-const vsBtcColEls = new Map<string, { col: HTMLDivElement; bar: HTMLDivElement; value: HTMLSpanElement; label: HTMLDivElement }>();
+// Spec 0104: cada rótulo do eixo X tem o espaço do ícone de sinal (xSignal) acima do nome (xName), que recebe o contorno.
+const vsBtcColEls = new Map<
+  string,
+  { col: HTMLDivElement; bar: HTMLDivElement; value: HTMLSpanElement; label: HTMLDivElement; xSignal: HTMLSpanElement; xName: HTMLSpanElement }
+>();
 vsBtcIcon.innerHTML = VS_BTC_CHART_ICON;
 
 function vsBtcEl<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
@@ -1980,7 +1984,10 @@ function renderVsBtcChart(): void {
       bar.append(value);
       col.append(bar);
       const label = vsBtcEl('div', 'vs-btc-xlabel');
-      v = { col, bar, value, label };
+      const xSignal = vsBtcEl('span', 'vs-btc-xsignal');
+      const xName = vsBtcEl('span', 'vs-btc-xname');
+      label.append(xSignal, xName);
+      v = { col, bar, value, label, xSignal, xName };
       vsBtcColEls.set(e.symbol, v);
     }
     // Mantém a ordem decrescente: reposiciona só quando necessário.
@@ -1999,7 +2006,23 @@ function renderVsBtcChart(): void {
     v.bar.dataset.extreme = e.lastExtreme ?? '';
     const text = formatVsBtcBarPct(e.pct, e.synthetic);
     if (v.value.textContent !== text) v.value.textContent = text;
-    if (v.label.textContent !== e.label) v.label.textContent = e.label;
+    // Spec 0104: nome, contorno de proximidade (amarelo/azul) e ícone de touro/urso acima do nome, atualizados a cada ciclo.
+    if (v.xName.textContent !== e.label) v.xName.textContent = e.label;
+    const outline = e.labelOutline ?? '';
+    const nameCls = outline ? 'vs-btc-xname vs-btc-xname--' + outline : 'vs-btc-xname';
+    if (v.xName.className !== nameCls) v.xName.className = nameCls;
+    v.xName.dataset.outline = outline;
+    const sig = e.signal ?? '';
+    if (v.xSignal.dataset.signal !== sig) {
+      v.xSignal.dataset.signal = sig;
+      if (e.signal) {
+        v.xSignal.innerHTML = SIGNAL_ICONS[e.signal];
+        v.xSignal.title = SIGNAL_TOOLTIPS[e.signal];
+      } else {
+        v.xSignal.replaceChildren();
+        v.xSignal.title = '';
+      }
+    }
     const tip = vsBtcBarTooltip(e) + ' · #' + (i + 1);
     if (v.col.title !== tip) v.col.title = tip;
     v.label.title = e.symbol;

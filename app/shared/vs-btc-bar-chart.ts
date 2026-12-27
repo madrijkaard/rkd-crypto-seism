@@ -1,15 +1,21 @@
 // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo).
 // Spec 0102: recorte das Top 50 criptos por marketcap antes do ranking por valorização positiva na coluna "vs BTC".
 // Spec 0103: exibe todas as barras do recorte das Top 50 por marketcap (positivas, zero e negativas), ordenadas por vs BTC decrescente.
+// Spec 0104: contornos amarelo/azul de proximidade de sinal e ícones de touro/urso no nome do eixo X.
 // Spec 0100: gráfico de barras dinâmico das criptos com maior valorização positiva na coluna "vs BTC".
 import type { ExtremeKind, MonitorRow } from './monitor-types';
 import { cryptoLabel } from './reservoir-layout.js';
 import { marketCapOf, marketCapRankMap, sortByMarketCap, type MarketCaps } from './market-cap-sort.js';
+import { matchesAdjacentTopZones } from './zone-activity.js';
+import { marketSignal, type MarketSignal } from './market-signal.js';
 
 /** Spec 0102: tamanho do recorte das maiores criptos por marketcap consideradas no gráfico. */
 export const VS_BTC_MARKETCAP_LIMIT = 50;
 /** Quantidade máxima de criptos no universo do gráfico (igual ao recorte por marketcap). */
 export const VS_BTC_TOP_LIMIT = VS_BTC_MARKETCAP_LIMIT;
+
+/** Spec 0104: contorno do nome no eixo X ('yellow' = 3 mais ativas vizinhas; 'blue' = a 1 pulo de sinal). */
+export type VsBtcLabelOutline = 'yellow' | 'blue';
 
 export interface VsBtcBarEntry {
   symbol: string;
@@ -25,6 +31,10 @@ export interface VsBtcBarEntry {
   lastExtreme?: ExtremeKind;
   /** Spec 0102: posição da cripto no ranking por marketcap do snapshot completo (inclui o BTC quando ele é o #1). */
   marketCapRank?: number;
+  /** Spec 0104: sinal ativo da cripto ('bull' = compra/touro, 'bear' = venda/urso). */
+  signal?: MarketSignal;
+  /** Spec 0104: contorno do nome no eixo X quando não há sinal ativo. */
+  labelOutline?: VsBtcLabelOutline;
 }
 
 export interface VsBtcTopResult {
@@ -40,6 +50,32 @@ export interface VsBtcYAxis {
   yMin: number;
   yMax: number;
   ticks: number[];
+}
+
+/**
+ * Spec 0104: estado do nome da cripto no eixo X.
+ * - Sinal ativo (touro/urso): { signal }, sem contorno.
+ * - Sem sinal, com as 3 zonas mais ativas vizinhas imediatas (qualquer ordem) e zona atual válida:
+ *   'blue' quando a zona atual é vizinha imediata de uma das 2 menos ativas do lado de sinal (a 1 pulo de sinal);
+ *   'yellow' caso contrário.
+ * - Demais casos: {}.
+ */
+export function vsBtcLabelState(row: MonitorRow): { signal?: MarketSignal; labelOutline?: VsBtcLabelOutline } {
+  const sig = marketSignal(row);
+  if (sig) return { signal: sig };
+  if (!matchesAdjacentTopZones(row)) return {};
+  const zone = row.zone;
+  if (typeof zone !== 'number' || !Number.isInteger(zone) || zone < 1 || zone > 8) return {};
+  const top = row.mostActiveZones as number[];
+  const low = Math.min(...top);
+  const high = Math.max(...top);
+  const bottom = row.leastActiveZones;
+  const validBottom =
+    Array.isArray(bottom) &&
+    bottom.length === 2 &&
+    bottom.every((z) => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8);
+  const oneJump = validBottom && bottom.some((z) => Math.abs(zone - z) === 1 && (z > high || z < low));
+  return { labelOutline: oneJump ? 'blue' : 'yellow' };
 }
 
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
@@ -86,6 +122,9 @@ export function topVsBtcEntries(
     if (row.lastExtreme === 'top' || row.lastExtreme === 'bottom') e.lastExtreme = row.lastExtreme;
     const rank = ranks.get(row.symbol);
     if (rank !== undefined) e.marketCapRank = rank;
+    const labelState = vsBtcLabelState(row);
+    if (labelState.signal) e.signal = labelState.signal;
+    if (labelState.labelOutline) e.labelOutline = labelState.labelOutline;
     return e;
   });
   return { entries, positiveCount: entries.filter((e) => e.pct > 0).length, universeCount: entries.length };
@@ -251,5 +290,10 @@ export function vsBtcBarTooltip(e: VsBtcBarEntry): string {
   if (e.zone !== undefined) parts.push('Zona Z' + e.zone);
   if (e.lastExtreme === 'top') parts.push('Extremo Topo');
   else if (e.lastExtreme === 'bottom') parts.push('Extremo Fundo');
+  // Spec 0104: estado de sinal ou de proximidade de sinal do nome no eixo X.
+  if (e.signal === 'bull') parts.push('Sinal Compra (Touro)');
+  else if (e.signal === 'bear') parts.push('Sinal Venda (Urso)');
+  else if (e.labelOutline === 'blue') parts.push('A 1 pulo de sinal');
+  else if (e.labelOutline === 'yellow') parts.push('3 zonas mais ativas vizinhas');
   return parts.join(' · ');
 }
