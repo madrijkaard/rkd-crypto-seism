@@ -137,12 +137,14 @@ describe('layout do reservatório', () => {
 });
 
 describe('tela', () => {
-  it('#market-weather é botão, último item de #status-levels, com ícone e percentual', () => {
+  it('#market-weather é botão de #status-levels, com ícone e percentual (spec 0100: seguido do botão Top 20 vs BTC)', () => {
     expect(html).toContain('<button type="button" id="market-weather" class="weather weather-toggle"');
     expect(html).not.toContain('<span id="market-weather"');
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct') && !id.endsWith('-2x'));
-    expect(ids[ids.length - 1]).toBe('market-weather');
+    expect(ids).toContain('market-weather');
+    // Spec 0100: o botão "Top 20 vs BTC" fica imediatamente à direita da previsão do tempo.
+    expect(ids[ids.indexOf('market-weather') + 1]).toBe('market-vs-btc');
     const btn = html.slice(html.indexOf('id="market-weather"'), html.indexOf('</button>', html.indexOf('id="market-weather"')));
     expect(btn).toContain('id="market-weather-icon"');
     expect(btn).toContain('id="market-weather-pct"');
