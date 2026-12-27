@@ -28,3 +28,17 @@ export function sortByMarketCap(rows: readonly MonitorRow[], marketCaps: Readonl
     })
     .map((x) => x.row);
 }
+
+/**
+ * Spec 0098: posição original (1..N) de cada paridade no ranking por marketcap do snapshot completo,
+ * antes de qualquer filtro ou ordenação por outra coluna. Usa a mesma regra de sortByMarketCap:
+ * maior para menor marketcap, sem marketcap válido no fim em ordem estável e, sem nenhum marketcap,
+ * a ordem original. Não altera rows nem marketCaps.
+ */
+export function marketCapRankMap(rows: readonly MonitorRow[], marketCaps: Readonly<MarketCaps>): Map<string, number> {
+  const ranks = new Map<string, number>();
+  sortByMarketCap(rows, marketCaps).forEach((row, index) => {
+    if (!ranks.has(row.symbol)) ranks.set(row.symbol, index + 1);
+  });
+  return ranks;
+}

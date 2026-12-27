@@ -1,6 +1,6 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
-import { hasMarketCaps, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
+import { hasMarketCaps, marketCapRankMap, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, normalizeFilter } from '../shared/table-filter.js';
@@ -730,12 +730,14 @@ function renderUnsafe(): void {
     tbody.replaceChildren(frag);
     currentOrder = order;
   }
-  // Spec 0042: numeração 1..N das linhas exibidas, refeita a cada desenho (ordenação, filtros, atualização).
-  // O número da última linha é a quantidade de criptos listadas. A linha "Nenhuma paridade encontrada" não é numerada.
+  // Spec 0098: a coluna "#" mostra a posição original por marketcap no snapshot completo (spec 0042 numerava
+  // as linhas exibidas 1..N), preservada com filtros ou ordenação por outra coluna. Refeita a cada desenho.
+  // A linha "Nenhuma paridade encontrada" não é numerada.
+  const marketCapRanks = marketCapRankMap(snap.rows, marketCaps);
   if (!noResults) {
     visible.forEach((row, i) => {
       const cell = views.get(row.symbol)!.index;
-      const text = String(i + 1);
+      const text = String(marketCapRanks.get(row.symbol) ?? i + 1);
       if (cell.textContent !== text) cell.textContent = text;
     });
   }
