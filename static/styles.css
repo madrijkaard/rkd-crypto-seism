@@ -355,6 +355,11 @@ td.extreme-var { overflow: visible; }
 .vs-btc-col { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
 .vs-btc-bar { position: relative; width: 70%; max-width: 56px; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #2dd4bf 0%, #26a69a 55%, #1b7f76 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: height .35s ease; }
 .vs-btc-col:hover .vs-btc-bar { filter: brightness(1.18); box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.6), 0 0 10px 2px rgba(45, 212, 191, 0.35); }
+/* Spec 0101: barra azul quando o último extremo da cripto é topo; laranja quando é fundo (padrão verde/teal como fallback). */
+.vs-btc-bar--top { background: linear-gradient(180deg, #4dabff 0%, #2563eb 55%, #1d4ed8 100%); }
+.vs-btc-col:hover .vs-btc-bar--top { box-shadow: 0 0 0 1px rgba(77, 171, 255, 0.7), 0 0 10px 2px rgba(77, 171, 255, 0.35); }
+.vs-btc-bar--bottom { background: linear-gradient(180deg, #ffb347 0%, #ff9f1c 55%, #d97706 100%); }
+.vs-btc-col:hover .vs-btc-bar--bottom { box-shadow: 0 0 0 1px rgba(255, 159, 28, 0.7), 0 0 10px 2px rgba(255, 159, 28, 0.35); }
 .vs-btc-value { position: absolute; left: 50%; transform: translate(-50%, -4px); bottom: 100%; color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; transition: bottom .35s ease; }
 .vs-btc-xlabels { grid-column: 2; grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; }
 .vs-btc-xlabel { flex: 1 1 0; min-width: 0; text-align: center; color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

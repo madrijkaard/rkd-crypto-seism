@@ -63,6 +63,7 @@ import {
   vsBtcChartEmptyMessage,
   vsBtcChartMeta,
   vsBtcBarTooltip,
+  vsBtcBarExtremeClass,
 } from '../shared/vs-btc-bar-chart.js';
 // Spec 0097: alarme sonoro automático para sinais bullish e bearish.
 import {
@@ -1971,6 +1972,11 @@ function renderVsBtcChart(): void {
     if (vsBtcBarsEl!.children[i] !== v.col) vsBtcBarsEl!.insertBefore(v.col, vsBtcBarsEl!.children[i] ?? null);
     const height = (Math.max(0, Math.min(1, e.pct / yMax)) * 100).toFixed(3) + '%';
     if (v.bar.style.height !== height) v.bar.style.height = height;
+    // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo), atualizada a cada ciclo.
+    const barCls = vsBtcBarExtremeClass(e.lastExtreme);
+    const cls = barCls ? 'vs-btc-bar ' + barCls : 'vs-btc-bar';
+    if (v.bar.className !== cls) v.bar.className = cls;
+    v.bar.dataset.extreme = e.lastExtreme ?? '';
     const text = formatVsBtcBarPct(e.pct, e.synthetic);
     if (v.value.textContent !== text) v.value.textContent = text;
     if (v.label.textContent !== e.label) v.label.textContent = e.label;

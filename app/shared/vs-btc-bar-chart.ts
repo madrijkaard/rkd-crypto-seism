@@ -1,5 +1,6 @@
+// Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo).
 // Spec 0100: gráfico de barras dinâmico das Top 20 criptos com maior valorização positiva na coluna "vs BTC".
-import type { MonitorRow } from './monitor-types';
+import type { ExtremeKind, MonitorRow } from './monitor-types';
 import { cryptoLabel } from './reservoir-layout.js';
 import { marketCapOf, type MarketCaps } from './market-cap-sort.js';
 
@@ -16,6 +17,8 @@ export interface VsBtcBarEntry {
   synthetic: boolean;
   dailyChangePct?: number;
   zone?: number;
+  /** Último extremo da cripto (mesma origem da coluna "Extremo" da tabela principal). */
+  lastExtreme?: ExtremeKind;
 }
 
 export interface VsBtcTopResult {
@@ -69,6 +72,7 @@ export function topVsBtcEntries(
     };
     if (finite(row.dailyChangePct)) e.dailyChangePct = row.dailyChangePct;
     if (finite(row.zone)) e.zone = row.zone;
+    if (row.lastExtreme === 'top' || row.lastExtreme === 'bottom') e.lastExtreme = row.lastExtreme;
     return e;
   });
   return { entries, positiveCount: sorted.length };
@@ -145,6 +149,13 @@ export function vsBtcChartMeta(shown: number, positiveCount: number, timeframe: 
   return timeframe ? head + ' · ' + timeframe : head;
 }
 
+/** Classe modificadora da barra conforme o último extremo: azul para topo, laranja para fundo. */
+export function vsBtcBarExtremeClass(lastExtreme?: ExtremeKind): string {
+  if (lastExtreme === 'top') return 'vs-btc-bar--top';
+  if (lastExtreme === 'bottom') return 'vs-btc-bar--bottom';
+  return '';
+}
+
 /** Dica nativa da barra: "SOLUSDT · vs BTC +4.25% · Variação do dia +6.10% · Zona Z5". */
 export function vsBtcBarTooltip(e: VsBtcBarEntry): string {
   const parts = [e.symbol, 'vs BTC ' + formatVsBtcBarPct(e.pct, e.synthetic)];
@@ -153,5 +164,7 @@ export function vsBtcBarTooltip(e: VsBtcBarEntry): string {
     parts.push('Variação do dia ' + (d > 0 ? '+' : '') + d.toFixed(2) + '%');
   }
   if (e.zone !== undefined) parts.push('Zona Z' + e.zone);
+  if (e.lastExtreme === 'top') parts.push('Extremo Topo');
+  else if (e.lastExtreme === 'bottom') parts.push('Extremo Fundo');
   return parts.join(' · ');
 }
