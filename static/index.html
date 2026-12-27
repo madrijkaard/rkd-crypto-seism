@@ -54,6 +54,8 @@
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
       <!-- Spec 0100: botão à direita da previsão do tempo; abre o modal do gráfico de barras das Top 20 criptos vs BTC. -->
       <button type="button" id="market-vs-btc" class="signal-share vs-btc-toggle" title="Top 50 Marketcap vs BTC · clique para abrir" aria-label="Top 50 Marketcap vs BTC · clique para abrir" aria-haspopup="dialog" aria-controls="vs-btc-chart-modal"><span id="market-vs-btc-icon" class="signal-share-icon"></span></button>
+      <!-- Spec 0105: botão à direita do "Top 50 Marketcap vs BTC"; abre o modal do reservatório de 3 camadas "Expectativa de Mercado". -->
+      <button type="button" id="market-expectation" class="signal-share expectation-toggle" title="Expectativa de Mercado · clique para abrir" aria-label="Expectativa de Mercado · clique para abrir" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span></button>
     </div>
   </div>
   <div class="filter"><input id="symbol-filter" type="search" placeholder="Filtrar paridades (BTC, ETH)…" aria-label="Filtrar paridade" autocomplete="off" spellcheck="false" />
@@ -167,6 +169,17 @@
         <button type="button" id="vs-btc-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="vs-btc-chart-body" class="reservoir-body"></div>
+    </div>
+  </div>
+  <!-- Spec 0105: modal do reservatório de Expectativa de Mercado (3 camadas: acima, dentro e abaixo do par de zonas vizinhas). -->
+  <div id="expectation-reservoir-backdrop" class="reservoir-backdrop" hidden>
+    <div id="expectation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="expectation-reservoir-title">
+      <div class="reservoir-head">
+        <h2 id="expectation-reservoir-title">Expectativa de Mercado</h2>
+        <span id="expectation-reservoir-meta" class="reservoir-meta"></span>
+        <button type="button" id="expectation-reservoir-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="expectation-reservoir-body" class="reservoir-body"></div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>

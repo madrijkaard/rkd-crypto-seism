@@ -65,6 +65,18 @@ import {
   vsBtcBarTooltip,
   vsBtcBarExtremeClass,
 } from '../shared/vs-btc-bar-chart.js';
+// Spec 0105: reservatório de 3 camadas "Expectativa de Mercado".
+import { EXPECTATION_RESERVOIR_ICON } from '../shared/expectation-reservoir-icon.js';
+import {
+  EXPECTATION_LEVEL_COUNT,
+  EXPECTATION_LEVEL_LABELS,
+  ExpectationLevel,
+  expectationBubbleTooltip,
+  expectationFloatTiming,
+  expectationReservoirEmptyMessage,
+  expectationReservoirEntries,
+  expectationReservoirMeta,
+} from '../shared/expectation-reservoir.js';
 // Spec 0097: alarme sonoro automático para sinais bullish e bearish.
 import {
   ALARM_SOUND_PATHS,
@@ -713,6 +725,8 @@ function renderUnsafe(): void {
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
+  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  if (expectationReservoirOpen) renderExpectationReservoir();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -913,6 +927,8 @@ void window.seism
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
+  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  if (expectationReservoirOpen) renderExpectationReservoir();
     render();
   })
   .catch((err) => console.error('Falha ao obter o marketcap:', err));
@@ -1605,6 +1621,8 @@ window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
+  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
 /** Spec 0077: aplica ao quadrado da posição i os contornos do "Detalhe" (branco, azul na sobrecompra, laranja na sobrevenda). */
@@ -1873,6 +1891,8 @@ window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
   if (vsBtcChartOpen) renderVsBtcChart();
+  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
 
@@ -2065,4 +2085,203 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     closeVsBtcChart();
   }
+});
+
+// ---------------------------------------------------------------------------
+// Spec 0105: botão "Expectativa de Mercado" (à direita do "Top 50 Marketcap vs BTC") e modal do reservatório de 3 camadas.
+// Cima (verde): zona atual acima do par de 2 zonas mais ativas vizinhas; meio (branco): dentro do par;
+// baixo (vermelho): abaixo do par. As bolhas flutuam (elemento interno) e deslizam entre repartimentos (elemento externo).
+
+const expectationBtn = $<HTMLButtonElement>('#market-expectation');
+const expectationIcon = $<HTMLSpanElement>('#market-expectation-icon');
+const expectationBackdrop = $<HTMLDivElement>('#expectation-reservoir-backdrop');
+const expectationCloseBtn = $<HTMLButtonElement>('#expectation-reservoir-close');
+const expectationMetaEl = $<HTMLSpanElement>('#expectation-reservoir-meta');
+const expectationBody = $<HTMLDivElement>('#expectation-reservoir-body');
+let expectationReservoirOpen = false;
+let expectationTank: HTMLDivElement | undefined;
+let expectationEmpty: HTMLDivElement | undefined;
+const expectationCountEls = new Map<number, HTMLElement>();
+/** Bolhas existentes, por símbolo: o mesmo elemento é reaproveitado e desliza até a nova posição. */
+const expectationDotEls = new Map<string, { dot: HTMLDivElement; inner: HTMLDivElement; label: HTMLSpanElement }>();
+expectationIcon.innerHTML = EXPECTATION_RESERVOIR_ICON;
+
+/** Largura da coluna de rótulos dos repartimentos ("Acima", "Dentro", "Abaixo" e contagem). */
+const EXPECTATION_LABEL_WIDTH = 84;
+
+const EXPECTATION_BAND_CLASS: Readonly<Record<ExpectationLevel, string>> = {
+  3: 'expectation-band--top',
+  2: 'expectation-band--mid',
+  1: 'expectation-band--bottom',
+};
+const EXPECTATION_DOT_CLASS: Readonly<Record<ExpectationLevel, string>> = {
+  3: 'expectation-dot--top',
+  2: 'expectation-dot--mid',
+  1: 'expectation-dot--bottom',
+};
+
+function buildExpectationReservoir(): void {
+  if (expectationTank) return;
+  const tank = document.createElement('div');
+  tank.id = 'expectation-reservoir-tank';
+  tank.className = 'expectation-tank';
+  const bands = document.createElement('div');
+  bands.className = 'expectation-bands';
+  for (let level = EXPECTATION_LEVEL_COUNT; level >= 1; level--) {
+    const info = EXPECTATION_LEVEL_LABELS[level as ExpectationLevel];
+    const band = document.createElement('div');
+    band.className = 'expectation-band ' + EXPECTATION_BAND_CLASS[level as ExpectationLevel];
+    band.dataset.level = String(level);
+    band.title = info.tip;
+    const side = document.createElement('div');
+    side.className = 'expectation-side';
+    const name = document.createElement('span');
+    name.className = 'expectation-name';
+    name.textContent = info.short;
+    const count = document.createElement('span');
+    count.className = 'expectation-count';
+    count.textContent = '0';
+    side.append(name, count);
+    band.append(side);
+    bands.append(band);
+    expectationCountEls.set(level, count);
+  }
+  const bubbles = document.createElement('div');
+  bubbles.id = 'expectation-reservoir-bubbles';
+  bubbles.className = 'expectation-bubbles';
+  tank.append(bands, bubbles);
+  const empty = document.createElement('div');
+  empty.id = 'expectation-reservoir-empty';
+  empty.className = 'reservoir-empty';
+  empty.hidden = true;
+  expectationBody.append(tank, empty);
+  expectationTank = tank;
+  expectationEmpty = empty;
+}
+
+function showExpectationEmpty(message: string | undefined): void {
+  const empty = expectationEmpty!;
+  const tank = expectationTank!;
+  if (message === undefined) {
+    if (!empty.hidden) empty.hidden = true;
+    if (tank.hidden) tank.hidden = false;
+    return;
+  }
+  if (empty.textContent !== message) empty.textContent = message;
+  if (empty.hidden) empty.hidden = false;
+  if (!tank.hidden) tank.hidden = true;
+}
+
+function clearExpectationDots(): void {
+  for (const v of expectationDotEls.values()) v.dot.remove();
+  expectationDotEls.clear();
+}
+
+/** Redesenha o reservatório de Expectativa de Mercado com o último snapshot. */
+function renderExpectationReservoir(): void {
+  buildExpectationReservoir();
+  const tank = expectationTank!;
+  const layer = tank.querySelector<HTMLDivElement>('.expectation-bubbles')!;
+  if (!snapshot) {
+    showExpectationEmpty(expectationReservoirEmptyMessage(true));
+    return;
+  }
+  const snap = snapshot;
+  const entries = expectationReservoirEntries(snap.rows);
+  const counts = [0, 0, 0];
+  for (const e of entries) counts[e.zone - 1]++;
+  const meta = expectationReservoirMeta(snap.timeframe, counts, entries.length, snap.lastCycleAt);
+  if (expectationMetaEl.textContent !== meta) expectationMetaEl.textContent = meta;
+  if (entries.length === 0) {
+    showExpectationEmpty(expectationReservoirEmptyMessage(snap.loading));
+    clearExpectationDots();
+    return;
+  }
+  showExpectationEmpty(undefined);
+  const width = tank.clientWidth;
+  const height = tank.clientHeight;
+  if (!(width > 0) || !(height > 0)) return;
+  const layout = layoutReservoir(entries, { width, height }, EXPECTATION_LEVEL_COUNT, EXPECTATION_LABEL_WIDTH);
+  for (let level = 1; level <= EXPECTATION_LEVEL_COUNT; level++) {
+    const el = expectationCountEls.get(level)!;
+    const text = String(layout.counts[level - 1]);
+    if (el.textContent !== text) el.textContent = text;
+  }
+  const entryOf = new Map(entries.map((e) => [e.symbol, e]));
+  const seen = new Set<string>();
+  for (const b of layout.bubbles) {
+    seen.add(b.symbol);
+    let v = expectationDotEls.get(b.symbol);
+    if (!v) {
+      const dot = document.createElement('div');
+      dot.className = 'expectation-dot';
+      dot.dataset.symbol = b.symbol;
+      const inner = document.createElement('div');
+      inner.className = 'expectation-dot-inner';
+      const label = document.createElement('span');
+      inner.append(label);
+      dot.append(inner);
+      const timing = expectationFloatTiming(b.symbol);
+      inner.style.setProperty('--float-duration', timing.duration);
+      inner.style.setProperty('--float-delay', timing.delay);
+      v = { dot, inner, label };
+      expectationDotEls.set(b.symbol, v);
+      layer.append(dot);
+    }
+    const size = b.d + 'px';
+    if (v.dot.style.width !== size) {
+      v.dot.style.width = size;
+      v.dot.style.height = size;
+    }
+    const fs = bubbleFontSize(b.label, b.d) + 'px';
+    if (v.inner.style.fontSize !== fs) v.inner.style.fontSize = fs;
+    if (v.label.textContent !== b.label) v.label.textContent = b.label;
+    const level = b.zone as ExpectationLevel;
+    const cls = 'expectation-dot ' + EXPECTATION_DOT_CLASS[level];
+    if (v.dot.className !== cls) v.dot.className = cls;
+    if (v.dot.dataset.level !== String(level)) v.dot.dataset.level = String(level);
+    const entry = entryOf.get(b.symbol);
+    if (entry) {
+      const tip = expectationBubbleTooltip(entry);
+      if (v.dot.title !== tip) v.dot.title = tip;
+    }
+    const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
+    if (v.dot.style.transform !== tr) v.dot.style.transform = tr;
+  }
+  for (const [symbol, v] of expectationDotEls) {
+    if (!seen.has(symbol)) {
+      v.dot.remove();
+      expectationDotEls.delete(symbol);
+    }
+  }
+}
+
+function openExpectationReservoir(): void {
+  expectationReservoirOpen = true;
+  expectationBackdrop.hidden = false;
+  buildExpectationReservoir();
+  renderExpectationReservoir();
+  expectationCloseBtn.focus();
+}
+
+function closeExpectationReservoir(): void {
+  if (!expectationReservoirOpen) return;
+  expectationReservoirOpen = false;
+  expectationBackdrop.hidden = true;
+  expectationBtn.focus();
+}
+
+expectationBtn.addEventListener('click', () => openExpectationReservoir());
+expectationCloseBtn.addEventListener('click', () => closeExpectationReservoir());
+expectationBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === expectationBackdrop) closeExpectationReservoir();
+});
+document.addEventListener('keydown', (ev) => {
+  if (expectationReservoirOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeExpectationReservoir();
+  }
+});
+window.addEventListener('resize', () => {
+  if (expectationReservoirOpen) renderExpectationReservoir();
 });
