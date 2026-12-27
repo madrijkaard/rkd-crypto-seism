@@ -3,7 +3,7 @@ import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { hasMarketCaps, marketCapRankMap, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
-import { filterRows, normalizeFilter } from '../shared/table-filter.js';
+import { filterRows, parseFilterTerms } from '../shared/table-filter.js';
 // Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
 // Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
 import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
@@ -719,7 +719,7 @@ function renderUnsafe(): void {
   const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
   // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
   const visible = srFiltered;
-  const filterActive = normalizeFilter(filterQuery) !== '' || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
+  const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {

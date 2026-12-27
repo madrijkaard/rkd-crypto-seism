@@ -6,11 +6,29 @@ export function normalizeFilter(query: string | undefined | null): string {
 }
 
 /**
- * Filtra (cópia) as linhas cujo nome de paridade contém o texto, sem diferenciar maiúsculas/minúsculas.
- * Texto vazio ou só com espaços devolve todas as linhas. A ordem recebida é preservada.
+ * Spec 0099: separa o texto do filtro exclusivamente por vírgula em múltiplos termos.
+ * Cada termo fica sem espaços nas pontas e em maiúsculas; termos vazios (vírgulas soltas,
+ * vírgula final durante a digitação) são descartados e duplicatas removidas preservando a ordem.
+ * Espaço sem vírgula (ex.: "btc eth") não separa termos.
+ */
+export function parseFilterTerms(query: string | undefined | null): string[] {
+  const terms = (query ?? '')
+    .split(',')
+    .map((t) => t.trim().toUpperCase())
+    .filter((t) => t !== '');
+  return [...new Set(terms)];
+}
+
+/**
+ * Filtra (cópia) as linhas cujo nome de paridade contém pelo menos um dos termos separados por vírgula,
+ * sem diferenciar maiúsculas/minúsculas. Sem nenhum termo válido devolve todas as linhas.
+ * A ordem recebida é preservada e nenhuma linha é duplicada.
  */
 export function filterRows(rows: readonly MonitorRow[], query: string | undefined | null): MonitorRow[] {
-  const q = normalizeFilter(query);
-  if (!q) return [...rows];
-  return rows.filter((r) => r.symbol.toUpperCase().includes(q));
+  const terms = parseFilterTerms(query);
+  if (terms.length === 0) return [...rows];
+  return rows.filter((r) => {
+    const sym = r.symbol.toUpperCase();
+    return terms.some((t) => sym.includes(t));
+  });
 }
