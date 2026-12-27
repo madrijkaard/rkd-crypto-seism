@@ -20,7 +20,9 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
 /** Ícone da janela: assets/icon.png na raiz do projeto (compilado em dist/main). */
 const WINDOW_ICON = path.join(PROJECT_ROOT, 'assets', 'icon.png');
 const SERVED_DIRS = [path.join(PROJECT_ROOT, 'static'), path.join(PROJECT_ROOT, 'dist', 'web')];
-protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
+// Spec 0097: permite que o alarme sonoro toque sem gesto prévio do usuário na janela.
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 function registerAppProtocol(): void {
   protocol.handle(APP_SCHEME, (request) => {

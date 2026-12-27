@@ -53,6 +53,13 @@ import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVaria
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
 import { LAYERS_ICON } from '../shared/layers-icon.js';
+// Spec 0097: alarme sonoro automático para sinais bullish e bearish.
+import {
+  ALARM_SOUND_PATHS,
+  createMarketSoundAlarmGate,
+  scheduleSoundAlarmBurst,
+  type MarketSoundSignal,
+} from '../shared/market-sound-alarm.js';
 import { zoneChartPoints, zoneChartXRatio, zoneChartPointTooltip, ZONE_CHART_ZONES, type ZoneChartPoint } from '../shared/zone-chart.js';
 // Spec 0073: plano cartesiano da Acumulação.
 import {
@@ -832,14 +839,48 @@ oversoldBtn.addEventListener('click', () => {
 
 // Troca de tempo gráfico.
 tfSelect.addEventListener('change', () => {
+  // Spec 0097: troca de tempo gráfico cancela a rajada sonora em andamento.
+  cancelMarketSoundAlarmBurst();
   void window.seism.setTimeframe(tfSelect.value);
 });
+
+/**
+ * Spec 0097: alarme sonoro bullish/bearish. Avaliado só com a carga completa do snapshot, sobre todas as linhas
+ * (sem filtros da tabela). Após um acionamento, 10 minutos sem verificação (pausa compartilhada).
+ */
+const marketSoundAlarmGate = createMarketSoundAlarmGate();
+let cancelSoundAlarmBurst: (() => void) | undefined;
+
+function cancelMarketSoundAlarmBurst(): void {
+  cancelSoundAlarmBurst?.();
+  cancelSoundAlarmBurst = undefined;
+}
+
+function playMarketSoundAlarm(signal: MarketSoundSignal): void {
+  cancelMarketSoundAlarmBurst();
+  cancelSoundAlarmBurst = scheduleSoundAlarmBurst(() => {
+    try {
+      const audio = new Audio(ALARM_SOUND_PATHS[signal]);
+      void audio.play()?.catch(() => {});
+    } catch {
+      // Falha ao criar/reproduzir o áudio não deve interromper a interface.
+    }
+  });
+}
+
+function checkMarketSoundAlarm(snap: MonitorSnapshot): void {
+  const { done, total } = snap.progress;
+  if (snap.loading || total <= 0 || done < total) return;
+  const signal = marketSoundAlarmGate.check(snap.rows, Date.now());
+  if (signal) playMarketSoundAlarm(signal);
+}
 
 window.seism.onSnapshot((snap) => {
   snapshot = snap;
   updateBtcVariationQueue(snap);
   trackReservoirMovement(snap);
   render();
+  checkMarketSoundAlarm(snap);
 });
 // Marketcap: pedido uma única vez; ao chegar, a tabela é redesenhada na ordem por marketcap.
 void window.seism
