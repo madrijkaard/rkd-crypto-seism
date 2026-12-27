@@ -75,7 +75,7 @@ describe('spec 0092: filtragem de Lateralização removida da tabela principal',
     expect(renderer).toContain('const textFiltered = filterRows(ordered, filterQuery);');
     expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain("const filterActive = normalizeFilter(filterQuery) !== '' || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
   });
 });
 
