@@ -181,11 +181,12 @@ describe('spec 0105: entries, meta, vazio e tooltip', () => {
 });
 
 describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
-  it('ícone SVG 22×22 com 3 camadas verde, branco e vermelho', () => {
+  it('ícone SVG 22×22 (bola de cristal de previsão desde a spec 0106)', () => {
     expect(EXPECTATION_RESERVOIR_ICON).toMatch(/^<svg [^>]*width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">/);
     expect(EXPECTATION_RESERVOIR_ICON.endsWith('</svg>')).toBe(true);
-    for (const c of ['#22c55e', '#16a34a', '#f4f6f8', '#ef4444', '#dc2626']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
-    expect((EXPECTATION_RESERVOIR_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(3);
+    for (const c of ['#c4b5fd', '#6366f1', '#1e1b4b']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
+    expect(EXPECTATION_RESERVOIR_ICON).not.toContain('#f4f6f8');
+    expect((EXPECTATION_RESERVOIR_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(1);
     expect((EXPECTATION_RESERVOIR_ICON.match(/<svg/g) ?? []).length).toBe(1);
   });
 
@@ -208,12 +209,12 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     expect(html).toContain('id="expectation-reservoir-body"');
   });
 
-  it('CSS das 3 cores, contraste do meio branco, transição e flutuação', () => {
+  it('CSS das cores dos repartimentos, contraste do meio, transição e flutuação', () => {
     expect(rule('.expectation-toggle')).toContain('cursor: pointer');
     expect(rule('.expectation-band--top')).toMatch(/#1b6e44|#155936|#1b5e3c/);
-    expect(rule('.expectation-band--mid')).toContain('#f4f6f8');
+    expect(rule('.expectation-band--mid')).toContain('background: transparent');
     expect(rule('.expectation-band--bottom')).toMatch(/#9f2630|#7f1d24|#8f242c/);
-    expect(rule('.expectation-band--mid .expectation-name')).toContain('#111827');
+    expect(rule('.expectation-name')).toContain('#f8fafc');
     expect(rule('.expectation-dot--mid .expectation-dot-inner')).toMatch(/#111827|#1e293b/);
     expect(rule('.expectation-dot')).toContain('transition: transform 0.65s ease, width 0.35s ease, height 0.35s ease');
     expect(rule('.expectation-dot-inner')).toContain('animation: expectation-float');
