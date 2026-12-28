@@ -82,9 +82,9 @@ describe('spec 0074: top 30 por marketcap', () => {
 });
 
 describe('spec 0074: renderer e cabeçalho', () => {
-  it('o plano usa as top 30 e o contador usa as paridades desenhadas', () => {
+  it('o plano usa as top 30 e o cabeçalho usa só o último ciclo (spec 0109)', () => {
     expect(renderer).toContain('const points = snapshot ? stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup)) : [];');
-    expect(renderer).toContain('reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt)');
+    expect(renderer).toContain('stackChartMeta(snapshot.lastCycleAt)');
     expect(renderer).toContain('stackChartXScale(points.map((p) => p.zones))');
   });
 
