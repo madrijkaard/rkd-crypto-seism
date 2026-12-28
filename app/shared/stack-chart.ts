@@ -48,6 +48,14 @@ export function stackChartGroupTitle(group: StackChartGroup): string {
   return group === 'all' ? 'Todas por Marketcap' : 'Top ' + group + ' por Marketcap';
 }
 
+/** Spec 0109: metadados do cabeçalho de "Volatilidade por Acumulação": apenas "último ciclo HH:MM:SS", sem tempo gráfico nem contagem de paridades. */
+export function stackChartMeta(lastCycleAt?: number): string {
+  if (typeof lastCycleAt === 'number' && Number.isFinite(lastCycleAt) && lastCycleAt > 0) {
+    return 'último ciclo ' + new Date(lastCycleAt).toLocaleTimeString();
+  }
+  return '';
+}
+
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;
 
 /**

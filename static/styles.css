@@ -446,3 +446,7 @@ td.extreme-var { overflow: visible; }
   .expectation-dot-inner { animation: none; transition: none; }
 }
 
+/* Spec 0109: cabeçalho de "Volatilidade por Acumulação" mostra só o último ciclo, e o "×" fica no extremo direito superior. */
+#stack-chart-meta { color: var(--muted); font-size: 12px; }
+#stack-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#stack-chart-close:hover { background: var(--border); }

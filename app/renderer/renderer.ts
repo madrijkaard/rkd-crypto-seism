@@ -100,6 +100,7 @@ import {
   stackChartGroupRows,
   stackChartGroupKey,
   stackChartGroupTitle,
+  stackChartMeta,
   STACK_CHART_DEFAULT_GROUP,
   type StackChartGroup,
   STACK_CHART_Y_TICKS,
@@ -1397,7 +1398,8 @@ function renderStackChart(): void {
   const title = 'Volatilidade por Acumulação · ' + stackChartGroupTitle(stackChartGroup);
   if (stackTitleEl.textContent !== title) stackTitleEl.textContent = title;
   syncStackGroupButtons();
-  const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
+  // Spec 0109: o cabeçalho mostra somente "último ciclo HH:MM:SS".
+  const meta = snapshot ? stackChartMeta(snapshot.lastCycleAt) : '';
   if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
 
   // Eixos e marcas (refeitos a cada desenho; os círculos são reaproveitados).
