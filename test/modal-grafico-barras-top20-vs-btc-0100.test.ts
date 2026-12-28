@@ -180,16 +180,18 @@ describe('spec 0100: ícone, botão, modal e integração', () => {
     expect(VS_BTC_CHART_ICON).toContain('#f0b90b');
   });
 
-  it('botão #market-vs-btc imediatamente à direita de #market-weather', () => {
+  it('botão #market-vs-btc imediatamente à direita de #market-layers (spec 0107: a previsão do tempo foi para o fim)', () => {
     const btn = '<button type="button" id="market-vs-btc" class="signal-share vs-btc-toggle" title="Top 50 Marketcap vs BTC · clique para abrir" aria-label="Top 50 Marketcap vs BTC · clique para abrir" aria-haspopup="dialog" aria-controls="vs-btc-chart-modal"><span id="market-vs-btc-icon" class="signal-share-icon"></span></button>';
     expect(html).toContain(btn);
     const start = html.indexOf('id="status-levels"');
     const status = html.slice(start, html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids[ids.indexOf('market-weather') + 1]).toBe('market-vs-btc');
+    expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-vs-btc');
     // Spec 0105: o botão "Expectativa de Mercado" fica imediatamente à direita do "Top 50 Marketcap vs BTC".
     expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
-    expect(ids[ids.length - 1]).toBe('market-expectation');
+    // Spec 0107: a previsão do tempo fica na última posição, à direita do "Expectativa de Mercado".
+    expect(ids[ids.indexOf('market-expectation') + 1]).toBe('market-weather');
+    expect(ids[ids.length - 1]).toBe('market-weather');
   });
 
   it('modal segue a estrutura dos demais modais', () => {

@@ -40,8 +40,8 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-accumulation',
       'market-stack',
       'market-layers',
-      'market-weather',
       'market-expectation',
+      'market-weather',
     ]);
     expect(ids).toHaveLength(11);
   });

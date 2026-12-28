@@ -197,7 +197,9 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
     expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
-    expect(ids[ids.length - 1]).toBe('market-expectation');
+    // Spec 0107: a previsão do tempo fica na última posição, à direita do "Expectativa de Mercado".
+    expect(ids[ids.indexOf('market-expectation') + 1]).toBe('market-weather');
+    expect(ids[ids.length - 1]).toBe('market-weather');
   });
 
   it('modal segue o padrão dos demais modais', () => {

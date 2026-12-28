@@ -65,8 +65,8 @@ describe('spec 0048: botão de mola na linha de status', () => {
       'market-accumulation',
       'market-stack',
       'market-layers',
-      'market-weather',
       'market-expectation',
+      'market-weather',
     ];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
