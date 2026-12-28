@@ -43,9 +43,9 @@ export function stackChartGroupKey(group: StackChartGroup): string {
   return group === 'all' ? '100+' : String(group);
 }
 
-/** Sufixo do título do modal, ex.: "Top 20 por marketcap" ou "Todas por marketcap". */
+/** Sufixo do título do modal, ex.: "Top 20 por Marketcap" ou "Todas por Marketcap" (spec 0108). */
 export function stackChartGroupTitle(group: StackChartGroup): string {
-  return group === 'all' ? 'Todas por marketcap' : 'Top ' + group + ' por marketcap';
+  return group === 'all' ? 'Todas por Marketcap' : 'Top ' + group + ' por Marketcap';
 }
 
 const validZone = (z: unknown): z is number => typeof z === 'number' && Number.isInteger(z) && z >= 1 && z <= 8;

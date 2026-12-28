@@ -1394,7 +1394,7 @@ function renderStackChart(): void {
   const points = snapshot ? stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup)) : [];
   const groupKey = stackChartGroupKey(stackChartGroup);
   if (stackChart!.dataset.group !== groupKey) stackChart!.dataset.group = groupKey;
-  const title = 'Plano cartesiano da Acumulação · ' + stackChartGroupTitle(stackChartGroup);
+  const title = 'Volatilidade por Acumulação · ' + stackChartGroupTitle(stackChartGroup);
   if (stackTitleEl.textContent !== title) stackTitleEl.textContent = title;
   syncStackGroupButtons();
   const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';

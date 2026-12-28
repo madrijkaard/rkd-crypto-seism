@@ -48,7 +48,7 @@
       <!-- Spec 0048: botão de mola "Zona de Acumulação" à esquerda da previsão do tempo (spec 0049: com percentual); substitui o check-box "Zona de Acumulação". Spec 0043: a Lateralização fica à esquerda desse botão. -->
       <button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal"><span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0073: botão da pilha, à esquerda da Previsão do tempo; abre o modal do plano cartesiano da Acumulação. -->
-      <button type="button" id="market-stack" class="signal-share stack-toggle" title="Plano cartesiano da Acumulação · clique para abrir" aria-label="Plano cartesiano da Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>
+      <button type="button" id="market-stack" class="signal-share stack-toggle" title="Volatilidade por Acumulação · clique para abrir" aria-label="Volatilidade por Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>
       <!-- Spec 0082: botão de camadas, à direita do Plano Cartesiano da Acumulação; abre o Plano cartesiano de Zonas e Acumulação. -->
       <button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>
       <!-- Spec 0100: botão à direita da previsão do tempo; abre o modal do gráfico de barras das Top 20 criptos vs BTC. -->
@@ -115,7 +115,7 @@
   <div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>
     <div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">
       <div class="reservoir-head">
-        <h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 20 por marketcap</h2>
+        <h2 id="stack-chart-title">Volatilidade por Acumulação · Top 20 por Marketcap</h2>
         <span id="stack-chart-meta" class="reservoir-meta"></span>
         <button type="button" id="stack-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
@@ -141,7 +141,7 @@
   <div id="zone-chart-backdrop" class="reservoir-backdrop" hidden>
     <div id="zone-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="zone-chart-title">
       <div class="reservoir-head">
-        <h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por marketcap</h2>
+        <h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por Marketcap</h2>
         <span id="zone-chart-meta" class="reservoir-meta"></span>
         <button type="button" id="zone-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
