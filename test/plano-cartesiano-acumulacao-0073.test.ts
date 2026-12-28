@@ -137,7 +137,7 @@ describe('spec 0073: escalas', () => {
 describe('spec 0073: botão e modal', () => {
   it('botão da pilha entre Zona de Acumulação e Previsão do tempo, sem percentual', () => {
     expect(status).toContain(
-      '<button type="button" id="market-stack" class="signal-share stack-toggle" title="Plano cartesiano da Acumulação · clique para abrir" aria-label="Plano cartesiano da Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>',
+      '<button type="button" id="market-stack" class="signal-share stack-toggle" title="Volatilidade por Acumulação · clique para abrir" aria-label="Volatilidade por Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>',
     );
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
@@ -157,7 +157,7 @@ describe('spec 0073: botão e modal', () => {
   it('modal com título, metadados, botão fechar e diálogo acessível', () => {
     expect(html).toContain('<div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('<div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">');
-    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 20 por marketcap</h2>');
+    expect(html).toContain('<h2 id="stack-chart-title">Volatilidade por Acumulação · Top 20 por Marketcap</h2>');
     expect(html).toContain('id="stack-chart-close"');
     expect(html).toContain('id="stack-chart-body"');
   });

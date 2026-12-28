@@ -58,9 +58,9 @@ describe('spec 0078: grupos', () => {
   it('chaves e títulos', () => {
     expect(stackChartGroupKey('all')).toBe('100+');
     expect(stackChartGroupKey(40)).toBe('40');
-    expect(stackChartGroupTitle(20)).toBe('Top 20 por marketcap');
-    expect(stackChartGroupTitle(80)).toBe('Top 80 por marketcap');
-    expect(stackChartGroupTitle('all')).toBe('Todas por marketcap');
+    expect(stackChartGroupTitle(20)).toBe('Top 20 por Marketcap');
+    expect(stackChartGroupTitle(80)).toBe('Top 80 por Marketcap');
+    expect(stackChartGroupTitle('all')).toBe('Todas por Marketcap');
   });
 });
 
@@ -106,7 +106,7 @@ describe('spec 0078: renderer', () => {
     expect(renderer).toContain('let stackChartGroup: StackChartGroup = STACK_CHART_DEFAULT_GROUP;');
     expect(renderer).toContain('stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup))');
     expect(renderer).toContain('stackChart!.dataset.group = groupKey;');
-    expect(renderer).toContain("'Plano cartesiano da Acumulação · ' + stackChartGroupTitle(stackChartGroup)");
+    expect(renderer).toContain("'Volatilidade por Acumulação · ' + stackChartGroupTitle(stackChartGroup)");
     expect(renderer).toContain('stackChartXScale(points.map((p) => p.zones))');
   });
 

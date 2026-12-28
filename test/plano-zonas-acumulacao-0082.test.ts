@@ -66,7 +66,7 @@ describe('spec 0082: modal', () => {
   it('estrutura no padrão do modal do plano cartesiano da Acumulação', () => {
     expect(html).toContain('<div id="zone-chart-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('<div id="zone-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="zone-chart-title">');
-    expect(html).toContain('<h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por marketcap</h2>');
+    expect(html).toContain('<h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por Marketcap</h2>');
     expect(html).toContain('id="zone-chart-meta"');
     expect(html).toContain('id="zone-chart-close"');
     const body = html.slice(html.indexOf('id="zone-chart-body"'), html.indexOf('id="tooltip"'));

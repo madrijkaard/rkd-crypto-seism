@@ -89,7 +89,7 @@ describe('spec 0074: renderer e cabeçalho', () => {
   });
 
   it('o título indica o recorte top 30', () => {
-    expect(html).toContain('<h2 id="stack-chart-title">Plano cartesiano da Acumulação · Top 20 por marketcap</h2>');
+    expect(html).toContain('<h2 id="stack-chart-title">Volatilidade por Acumulação · Top 20 por Marketcap</h2>');
   });
 
   it('o plano é redesenhado quando o marketcap chega', () => {
