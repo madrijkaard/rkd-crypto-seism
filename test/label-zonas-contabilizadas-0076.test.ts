@@ -95,6 +95,6 @@ describe('spec 0076: clique e seleção', () => {
   });
 
   it('mantém a dica de hover', () => {
-    expect(renderer).toContain('const tip = stackChartPointTooltip(p);');
+    expect(renderer).toContain('const tip = stackChartPointTooltip(p, movement);');
   });
 });
