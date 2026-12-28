@@ -75,7 +75,7 @@ describe('spec 0110: renderStackChart()', () => {
   });
 
   it('passa movement para o tooltip e mantém a seleção', () => {
-    expect(stack).toContain('const tip = stackChartPointTooltip(p, movement);');
+    expect(stack).toContain('const tip = stackChartPointTooltip(p, movement, nearSignal);');
     expect(stack).toContain("el.classList.toggle('stack-chart-circle--selected', symbol === stackSelectedSymbol);");
   });
 

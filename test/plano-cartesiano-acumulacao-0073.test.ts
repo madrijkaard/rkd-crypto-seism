@@ -175,7 +175,7 @@ describe('spec 0073: botão e modal', () => {
     expect(renderer).toContain('stackChartXScale(points.map((p) => p.zones))');
     expect(renderer).toContain("'Zonas percorridas desde o último extremo'");
     expect(renderer).toContain("'Acumulação (%)'");
-    expect(renderer).toContain('stackChartPointTooltip(p, movement)');
+    expect(renderer).toContain('stackChartPointTooltip(p, movement, nearSignal)');
     expect(css).toMatch(/\.stack-chart-circle:hover \{[^}]*z-index: 10/);
   });
 
