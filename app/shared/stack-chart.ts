@@ -197,12 +197,19 @@ export function stackChartHighlightX(
   return { left, width: right - left };
 }
 
+/** Spec 0111: lado da proximidade de sinal ('buy' = a 1 zona de sinal de compra; 'sell' = a 1 zona de sinal de venda). */
+export type StackChartNearSignal = 'buy' | 'sell';
+
 /** Dica do círculo, ex.: "BTCUSDT · Acumulação 12,5% · 4 zonas percorridas". */
-export function stackChartPointTooltip(p: StackChartPoint, movement?: Movement): string {
+export function stackChartPointTooltip(p: StackChartPoint, movement?: Movement, nearSignal?: StackChartNearSignal): string {
   const pct = p.pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const base = p.symbol + ' · Acumulação ' + pct + '% · ' + p.zones + (p.zones === 1 ? ' zona percorrida' : ' zonas percorridas');
   // Spec 0110: acrescenta o rótulo do último movimento entre zonas quando informado.
-  return movement === undefined ? base : base + ' · ' + movementLabel(movement);
+  const withMovement = movement === undefined ? base : base + ' · ' + movementLabel(movement);
+  // Spec 0111: acrescenta a proximidade de sinal quando a cripto está a 1 zona de sinal de compra ou venda.
+  if (nearSignal === 'buy') return withMovement + ' · A 1 zona de sinal de compra';
+  if (nearSignal === 'sell') return withMovement + ' · A 1 zona de sinal de venda';
+  return withMovement;
 }
 
 /** Mensagem quando não há círculos. */

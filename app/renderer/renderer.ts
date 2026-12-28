@@ -24,6 +24,7 @@ import {
   ACCUMULATION_LEVEL_COUNT,
   ACCUMULATION_LEVEL_LABELS,
   AccumulationLevel,
+  accumulationLevel,
   accumulationLevelLabel,
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
@@ -1462,6 +1463,8 @@ function renderStackChart(): void {
   }
   stackEmpty!.hidden = emptyMsg === undefined;
 
+  // Spec 0111: linha do snapshot atual por símbolo, para avaliar o destaque de proximidade de sinal.
+  const rowOf = new Map<string, MonitorRow>((snapshot?.rows ?? []).map((r) => [r.symbol, r]));
   const seen = new Set<string>();
   for (const p of points) {
     seen.add(p.symbol);
@@ -1487,7 +1490,12 @@ function renderStackChart(): void {
     el.classList.toggle('stack-chart-circle--up', movement === 'up');
     el.classList.toggle('stack-chart-circle--down', movement === 'down');
     el.classList.toggle('stack-chart-circle--neutral', movement === 'neutral');
-    const tip = stackChartPointTooltip(p, movement);
+    // Spec 0111: texto em azul quando a cripto está a 1 zona de entrar em sinal de compra ou venda.
+    const row = rowOf.get(p.symbol);
+    const isNearSignal = row !== undefined && isNearSignalInAccumulationReservoir(row);
+    el.classList.toggle('stack-chart-circle--near-signal', isNearSignal);
+    const nearSignal = isNearSignal && row !== undefined ? (accumulationLevel(row) === 5 ? 'buy' : 'sell') : undefined;
+    const tip = stackChartPointTooltip(p, movement, nearSignal);
     if (el.title !== tip) el.title = tip;
     const left = (stackChartXRatio(p.zones, scale) * 100).toFixed(2) + '%';
     const top = (stackChartYRatio(p.pct) * 100).toFixed(2) + '%';
