@@ -400,7 +400,7 @@ td.extreme-var { overflow: visible; }
 .vs-btc-chart[hidden] { display: none; }
 /* Spec 0105: botão "Expectativa de Mercado" (à direita do "Top 50 Marketcap vs BTC") e reservatório de 3 camadas. */
 .expectation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
-.expectation-toggle:hover { background: rgba(34, 197, 94, 0.14); }
+.expectation-toggle:hover { background: rgba(139, 92, 246, 0.16); }
 .expectation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .expectation-toggle svg { display: block; }
 #expectation-reservoir-meta { color: var(--muted); font-size: 12px; }
@@ -412,16 +412,13 @@ td.extreme-var { overflow: visible; }
 .expectation-band { flex: 1 1 33.333%; position: relative; }
 /* Repartimento de cima (verde): zona atual acima das 2 zonas vizinhas. */
 .expectation-band--top { background: linear-gradient(180deg, #1b6e44 0%, #155936 100%); border-bottom: 1px solid rgba(255, 255, 255, 0.28); }
-/* Repartimento do meio (branco): zona atual em uma das 2 zonas vizinhas. */
-.expectation-band--mid { background: #f4f6f8; border-bottom: 1px solid rgba(17, 24, 39, 0.18); }
+/* Repartimento do meio (sem cor, spec 0106): zona atual em uma das 2 zonas vizinhas; revela o fundo escuro do modal. */
+.expectation-band--mid { background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.22); }
 /* Repartimento de baixo (vermelho): zona atual abaixo das 2 zonas vizinhas. */
 .expectation-band--bottom { background: linear-gradient(180deg, #9f2630 0%, #7f1d24 100%); }
 .expectation-side { position: absolute; left: 0; top: 0; bottom: 0; width: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-right: 1px solid rgba(255, 255, 255, 0.22); background: rgba(0, 0, 0, 0.14); }
 .expectation-name { font-weight: 700; font-size: 14px; color: #f8fafc; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
 .expectation-count { font-size: 11px; color: #e2e8f0; font-variant-numeric: tabular-nums; }
-.expectation-band--mid .expectation-side { border-right-color: rgba(17, 24, 39, 0.16); background: rgba(17, 24, 39, 0.05); }
-.expectation-band--mid .expectation-name { color: #111827; text-shadow: none; }
-.expectation-band--mid .expectation-count { color: #374151; }
 .expectation-bubbles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 /* Bolha externa: posição e tamanho, com transição suave ao mudar de repartimento. */
 .expectation-dot { position: absolute; left: 0; top: 0; border-radius: 50%; pointer-events: auto; transition: transform 0.65s ease, width 0.35s ease, height 0.35s ease; will-change: transform; }
@@ -429,8 +426,8 @@ td.extreme-var { overflow: visible; }
 .expectation-dot-inner { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; letter-spacing: 0.01em; color: #ffffff; background: radial-gradient(circle at 32% 28%, #1f7a4d 0%, #14532d 70%, #0f3d22 100%); border: 2px solid rgba(240, 253, 244, 0.9); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); animation: expectation-float var(--float-duration, 4s) ease-in-out var(--float-delay, 0s) infinite; transition: background 0.45s ease, border-color 0.45s ease, color 0.45s ease; }
 .expectation-dot-inner span { white-space: nowrap; }
 .expectation-dot--bottom .expectation-dot-inner { background: radial-gradient(circle at 32% 28%, #b91c1c 0%, #7f1d1d 70%, #5f1414 100%); border-color: rgba(254, 242, 242, 0.9); }
-/* Repartimento branco: bolhas escuras com texto claro, para leitura nítida sobre o fundo branco. */
-.expectation-dot--mid .expectation-dot-inner { background: radial-gradient(circle at 32% 28%, #334155 0%, #1e293b 60%, #111827 100%); border-color: #111827; color: #ffffff; box-shadow: 0 2px 6px rgba(17, 24, 39, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+/* Repartimento do meio (sem cor, spec 0106): bolhas grafite com borda clara e texto branco, para leitura nítida sobre o fundo escuro. */
+.expectation-dot--mid .expectation-dot-inner { background: radial-gradient(circle at 32% 28%, #334155 0%, #1e293b 60%, #111827 100%); border-color: rgba(226, 232, 240, 0.85); color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 6px rgba(226, 232, 240, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
 @keyframes expectation-float {
   0% { transform: translate(0, 0); }
   25% { transform: translate(1.2px, -3.2px); }
