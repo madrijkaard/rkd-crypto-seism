@@ -1482,7 +1482,12 @@ function renderStackChart(): void {
       circles.append(el);
     }
     if (el.textContent !== p.label) el.textContent = p.label;
-    const tip = stackChartPointTooltip(p);
+    // Spec 0110: cor do círculo conforme o último movimento entre zonas (verde subiu, vermelho caiu).
+    const movement = movementTracker.movementOf(p.symbol);
+    el.classList.toggle('stack-chart-circle--up', movement === 'up');
+    el.classList.toggle('stack-chart-circle--down', movement === 'down');
+    el.classList.toggle('stack-chart-circle--neutral', movement === 'neutral');
+    const tip = stackChartPointTooltip(p, movement);
     if (el.title !== tip) el.title = tip;
     const left = (stackChartXRatio(p.zones, scale) * 100).toFixed(2) + '%';
     const top = (stackChartYRatio(p.pct) * 100).toFixed(2) + '%';

@@ -4,6 +4,8 @@ import { collapseConsecutive } from './repeated-zones.js';
 import { cryptoLabel } from './reservoir-layout.js';
 // Spec 0074: top 30 pelo ranking global por marketcap da tabela.
 import { sortByMarketCap, MarketCaps } from './market-cap-sort.js';
+// Spec 0110: rótulo do último movimento entre zonas na dica do círculo.
+import { movementLabel, type Movement } from './reservoir-movement.js';
 
 /** Quantidade de paridades consideradas no plano cartesiano (spec 0074). */
 export const STACK_CHART_TOP_COUNT = 30;
@@ -196,9 +198,11 @@ export function stackChartHighlightX(
 }
 
 /** Dica do círculo, ex.: "BTCUSDT · Acumulação 12,5% · 4 zonas percorridas". */
-export function stackChartPointTooltip(p: StackChartPoint): string {
+export function stackChartPointTooltip(p: StackChartPoint, movement?: Movement): string {
   const pct = p.pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return p.symbol + ' · Acumulação ' + pct + '% · ' + p.zones + (p.zones === 1 ? ' zona percorrida' : ' zonas percorridas');
+  const base = p.symbol + ' · Acumulação ' + pct + '% · ' + p.zones + (p.zones === 1 ? ' zona percorrida' : ' zonas percorridas');
+  // Spec 0110: acrescenta o rótulo do último movimento entre zonas quando informado.
+  return movement === undefined ? base : base + ' · ' + movementLabel(movement);
 }
 
 /** Mensagem quando não há círculos. */
