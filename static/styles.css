@@ -215,6 +215,14 @@ tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
   border-width: 3px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 8px 1px rgba(255, 230, 0, 0.75);
 }
+/* Spec 0112: círculo cinza claro quando há divergência nos níveis 1 e 5 do Reservatório de Zona de Acumulação.
+   Só muda o preenchimento e o texto; bordas, sombras e contorno --top10 continuam iguais. */
+#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--divergence {
+  background: #d1d5db;
+  color: #111827;
+  text-shadow: none;
+}
+#accumulation-reservoir-bubbles .reservoir-bubble { pointer-events: auto; }
 /* Spec 0058: Reservatório de Zona de Acumulação (5 níveis), no mesmo visual do reservatório de zonas. */
 #accumulation-reservoir-meta { color: var(--muted); font-size: 12px; }
 .accumulation-reservoir-side { width: 84px; gap: 1px; }

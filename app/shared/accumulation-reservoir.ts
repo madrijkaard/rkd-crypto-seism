@@ -65,6 +65,39 @@ export function isNearSignalInAccumulationReservoir(row: MonitorRow): boolean {
   return bottom.some((z) => Math.abs(zone - z) === 1 && (level === 5 ? z > high : z < low));
 }
 
+export type AccumulationDivergence = 'level1' | 'level5';
+
+/**
+ * Spec 0112: divergência nos níveis 1 e 5 do Reservatório de Zona de Acumulação.
+ * A zona atual está de um lado das 3 mais ativas, e as 2 menos ativas estão ambas do lado oposto.
+ */
+export function accumulationReservoirDivergence(row: MonitorRow): AccumulationDivergence | undefined {
+  const level = accumulationLevel(row);
+  if (level !== 1 && level !== 5) return undefined;
+  const top = row.mostActiveZones as number[];
+  const bottom = row.leastActiveZones;
+  if (!Array.isArray(bottom) || bottom.length !== 2 || !bottom.every(validZone)) return undefined;
+  if (bottom[0] === bottom[1] || bottom.some((z) => top.includes(z))) return undefined;
+  const zone = row.zone as number;
+  const low = Math.min(...top);
+  const high = Math.max(...top);
+  if (level === 1 && zone < low && bottom.every((z) => z > high)) return 'level1';
+  if (level === 5 && zone > high && bottom.every((z) => z < low)) return 'level5';
+  return undefined;
+}
+
+export function isDivergenceInAccumulationReservoir(row: MonitorRow): boolean {
+  const divergence = accumulationReservoirDivergence(row);
+  return divergence === 'level1' || divergence === 'level5';
+}
+
+/** Spec 0112: complemento da dica do círculo quando há divergência. */
+export function accumulationDivergenceTooltip(divergence: 'level1' | 'level5' | undefined): string {
+  if (divergence === 'level1') return ' · Divergência: zonas menos ativas acima das mais ativas';
+  if (divergence === 'level5') return ' · Divergência: zonas menos ativas abaixo das mais ativas';
+  return '';
+}
+
 /** Texto do nível para a dica do círculo, ex.: "Nível 4 · Maior". */
 export function accumulationLevelLabel(level: AccumulationLevel): string {
   const l = ACCUMULATION_LEVEL_LABELS[level];
