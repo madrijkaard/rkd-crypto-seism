@@ -436,6 +436,13 @@ td.extreme-var { overflow: visible; }
 .expectation-dot--bottom .expectation-dot-inner { background: radial-gradient(circle at 32% 28%, #b91c1c 0%, #7f1d1d 70%, #5f1414 100%); border-color: rgba(254, 242, 242, 0.9); }
 /* Repartimento do meio (sem cor, spec 0106): bolhas grafite com borda clara e texto branco, para leitura nítida sobre o fundo escuro. */
 .expectation-dot--mid .expectation-dot-inner { background: radial-gradient(circle at 32% 28%, #334155 0%, #1e293b 60%, #111827 100%); border-color: rgba(226, 232, 240, 0.85); color: #ffffff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), 0 0 6px rgba(226, 232, 240, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+/* Spec 0113: círculo cinza claro quando há divergência na Expectativa de Mercado.
+   Só muda o preenchimento e o texto; bordas, sombras e flutuação continuam iguais. */
+#expectation-reservoir-bubbles .expectation-dot.expectation-dot--divergence .expectation-dot-inner {
+  background: #d1d5db;
+  color: #111827;
+  text-shadow: none;
+}
 @keyframes expectation-float {
   0% { transform: translate(0, 0); }
   25% { transform: translate(1.2px, -3.2px); }

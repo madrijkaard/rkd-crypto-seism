@@ -60,6 +60,39 @@ export function expectationLevel(row: MonitorRow): ExpectationLevel | undefined 
   return 2;
 }
 
+export type ExpectationDivergence = 'level1' | 'level3';
+
+/**
+ * Spec 0113: divergência nas camadas "Acima" e "Abaixo" da Expectativa de Mercado.
+ * A zona atual está de um lado do par de zonas mais ativas vizinhas, e as 2 menos ativas estão ambas do lado oposto.
+ */
+export function expectationReservoirDivergence(row: MonitorRow): ExpectationDivergence | undefined {
+  const level = expectationLevel(row);
+  if (level === undefined || level === 2) return undefined;
+  const pair = adjacentPairInTopZones(row.mostActiveZones);
+  if (!pair) return undefined;
+  const [pairLow, pairHigh] = pair;
+  const top = row.mostActiveZones as number[];
+  const bottom = row.leastActiveZones;
+  if (!Array.isArray(bottom) || bottom.length !== 2 || !bottom.every(validZone)) return undefined;
+  if (bottom[0] === bottom[1] || bottom.some((z) => top.includes(z))) return undefined;
+  if (level === 3 && bottom.every((z) => z < pairLow)) return 'level3';
+  if (level === 1 && bottom.every((z) => z > pairHigh)) return 'level1';
+  return undefined;
+}
+
+export function isDivergenceInExpectationReservoir(row: MonitorRow): boolean {
+  const divergence = expectationReservoirDivergence(row);
+  return divergence === 'level1' || divergence === 'level3';
+}
+
+/** Spec 0113: complemento da dica do círculo quando há divergência. */
+export function expectationDivergenceTooltip(divergence: ExpectationDivergence | undefined): string {
+  if (divergence === 'level3') return ' · Divergência: zonas menos ativas abaixo do par mais ativo';
+  if (divergence === 'level1') return ' · Divergência: zonas menos ativas acima do par mais ativo';
+  return '';
+}
+
 /** Criptos do reservatório, de todas as linhas do snapshot (sem filtros nem busca da tabela). */
 export function expectationReservoirEntries(rows: readonly MonitorRow[]): ExpectationEntry[] {
   const out: ExpectationEntry[] = [];

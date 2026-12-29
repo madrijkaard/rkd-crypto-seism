@@ -76,7 +76,9 @@ import {
   EXPECTATION_LEVEL_LABELS,
   ExpectationLevel,
   expectationBubbleTooltip,
+  expectationDivergenceTooltip,
   expectationFloatTiming,
+  expectationReservoirDivergence,
   expectationReservoirEmptyMessage,
   expectationReservoirEntries,
   expectationReservoirMeta,
@@ -2230,6 +2232,7 @@ function renderExpectationReservoir(): void {
     if (el.textContent !== text) el.textContent = text;
   }
   const entryOf = new Map(entries.map((e) => [e.symbol, e]));
+  const rowOf = new Map(snap.rows.map((r) => [r.symbol, r]));
   const seen = new Set<string>();
   for (const b of layout.bubbles) {
     seen.add(b.symbol);
@@ -2259,12 +2262,15 @@ function renderExpectationReservoir(): void {
     if (v.inner.style.fontSize !== fs) v.inner.style.fontSize = fs;
     if (v.label.textContent !== b.label) v.label.textContent = b.label;
     const level = b.zone as ExpectationLevel;
-    const cls = 'expectation-dot ' + EXPECTATION_DOT_CLASS[level];
+    const row = rowOf.get(b.symbol);
+    const divergence = row !== undefined ? expectationReservoirDivergence(row) : undefined;
+    const cls = 'expectation-dot ' + EXPECTATION_DOT_CLASS[level] +
+      (divergence !== undefined ? ' expectation-dot--divergence' : '');
     if (v.dot.className !== cls) v.dot.className = cls;
     if (v.dot.dataset.level !== String(level)) v.dot.dataset.level = String(level);
     const entry = entryOf.get(b.symbol);
     if (entry) {
-      const tip = expectationBubbleTooltip(entry);
+      const tip = expectationBubbleTooltip(entry) + expectationDivergenceTooltip(divergence);
       if (v.dot.title !== tip) v.dot.title = tip;
     }
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
