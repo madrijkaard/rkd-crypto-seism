@@ -142,7 +142,7 @@ export function findCompleteRepeatedRuns(
 /**
  * Mantida exportada por compatibilidade: agrupa as janelas de findRepeatedZoneRuns em trechos contínuos (janelas
  * sobrepostas pertencem ao mesmo trecho; janelas que só se encostam são trechos diferentes, com outro par de zonas)
- * e devolve cada trecho mesclado [s, e]. Pela spec 0063, o contorno branco do Detalhe, a tarja amarela e a contagem
+ * e devolve cada trecho mesclado [s, e]. Pela spec 0063, o contorno branco do Detalhe, a tarja branca (desde a spec 0115) e a contagem
  * de ocorrências não usam mais esta função, e sim findCompleteRepeatedRuns, que só estende o trecho por pares
  * completos (A, B) e deixa de fora um A parcial no fim. As janelas mescladas aqui podem terminar num A parcial.
  * O parâmetro repetitions é mantido por compatibilidade.
@@ -227,7 +227,7 @@ export function activeSequentialDirection(
  * Antes de 5 pares completos não há trecho. Em 5x, 6x, 7x… completas (10ª, 12ª, 14ª entrada alternada), ou permanecendo
  * em vários candles na zona B que fechou o par completo, a resposta é true. Numa repetição parcial depois de um par
  * completo (11ª, 13ª, 15ª entrada, um A solto, como o Z7 final da ALGOUSDT), a resposta é false até que o B complete o
- * par. Se a zona atual saiu da dupla (ex.: foi para uma terceira zona), a resposta é false. Assim a tarja amarela fica
+ * par. Se a zona atual saiu da dupla (ex.: foi para uma terceira zona), a resposta é false. Assim a tarja branca (desde a spec 0115) fica
  * acesa exatamente enquanto o último selo do balão de "Detalhe" tiver o contorno branco de "Zonas Repetidas 5x".
  */
 export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE_PAIRS): boolean {
@@ -241,8 +241,8 @@ export function activeRepeatedZones(row: MonitorRow, repetitions = REPEATED_ZONE
 export type RowHighlightClass = 'row-rep-5x' | 'row-seq-up' | 'row-seq-down' | '';
 
 /**
- * Specs 0029 e 0030: classe de destaque da linha. Ordem fixa: "Zonas Repetidas 5x" ativa (amarelo) primeiro,
- * depois a direção da sequência de 5 zonas ativa (verde/vermelho), senão nenhuma. Na zona final os dois padrões
+ * Specs 0029 e 0030: classe de destaque da linha. Ordem fixa: "Zonas Repetidas 5x" ativa (branco desde a spec 0115)
+ * primeiro, depois a direção da sequência de 5 zonas ativa (verde/vermelho), senão nenhuma. Na zona final os dois padrões
  * não acontecem juntos, mas a ordem garante um resultado determinístico.
  */
 export function rowHighlightClass(row: MonitorRow): RowHighlightClass {

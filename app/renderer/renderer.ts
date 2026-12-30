@@ -330,8 +330,8 @@ function updateView(v: RowView, row: MonitorRow): void {
   setSignal(v.signal, marketSignal(row));
   // Spec 0029: fundo da linha verde (sequência subindo) ou vermelho (descendo) enquanto a zona atual integra
   // uma sequência de 5 zonas sequenciais; sem sequência ativa na zona atual, volta ao fundo padrão.
-  // Spec 0030: fundo amarelo enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
-  // Recalculado a cada atualização e redesenho: sai da situação → fundo padrão; volta a entrar → amarelo de novo.
+  // Spec 0030: fundo branco (desde a spec 0115) enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
+  // Recalculado a cada atualização e redesenho: sai da situação → fundo padrão; volta a entrar → branco de novo.
   const highlight = rowHighlightClass(row);
   v.tr.className = 'row-' + row.status + (highlight ? ' ' + highlight : '');
   v.tr.title = row.status === 'unavailable' || row.status === 'error' ? row.message ?? '' : '';

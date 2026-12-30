@@ -138,10 +138,15 @@ tbody tr.row-seq-up { background: rgba(77, 171, 255, 0.16); box-shadow: inset 3p
 tbody tr.row-seq-down { background: rgba(255, 159, 28, 0.16); box-shadow: inset 3px 0 0 #ff9f1c; }
 tbody tr.row-seq-up:hover { background: rgba(77, 171, 255, 0.26); }
 tbody tr.row-seq-down:hover { background: rgba(255, 159, 28, 0.26); }
-/* Spec 0030: fundo da linha enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
-   Amarelo translúcido sobre o fundo escuro #131722, no mesmo peso visual do verde e do vermelho da spec 0029. */
-tbody tr.row-rep-5x { background: rgba(240, 185, 11, 0.16); box-shadow: inset 3px 0 0 var(--yellow); }
-tbody tr.row-rep-5x:hover { background: rgba(240, 185, 11, 0.26); }
+/* Spec 0030; spec 0115: fundo da linha enquanto a zona atual completa ou mantém "Zonas Repetidas 5x".
+   Branco translúcido sobre o fundo escuro #131722, combinando com o contorno branco do "Detalhe". */
+tbody tr.row-rep-5x { background: rgba(255, 255, 255, 0.16); box-shadow: inset 3px 0 0 #ffffff; }
+tbody tr.row-rep-5x:hover { background: rgba(255, 255, 255, 0.26); }
+/* Spec 0115: tons mais claros dos textos somente nas linhas com a tarja branca, para manter a leitura. */
+tbody tr.row-rep-5x td { color: #ffffff; }
+tbody tr.row-rep-5x td.col-index, tbody tr.row-rep-5x td .eye { color: #e5e7eb; }
+tbody tr.row-rep-5x td.pos, tbody tr.row-rep-5x td .arrow.up { color: #5eead4; }
+tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca; }
 
 /* Spec 0052: botão de previsão do tempo e modal do reservatório de zonas. */
 .weather-toggle{background:none;border:1px solid transparent;border-radius:6px;padding:2px 4px;margin:-2px -4px;font:inherit;cursor:pointer}
