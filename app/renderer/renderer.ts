@@ -77,7 +77,6 @@ import {
   ExpectationLevel,
   expectationBubbleTooltip,
   expectationDivergenceTooltip,
-  expectationFloatTiming,
   expectationReservoirDivergence,
   expectationReservoirEmptyMessage,
   expectationReservoirEntries,
@@ -2144,35 +2143,45 @@ const EXPECTATION_DOT_CLASS: Readonly<Record<ExpectationLevel, string>> = {
   1: 'expectation-dot--bottom',
 };
 
+/** Spec 0114: segunda linha visual dos rótulos laterais, indicando a relação com o par. */
+const EXPECTATION_PAIR_CAPTION: Readonly<Record<ExpectationLevel, string>> = {
+  3: 'do par',
+  2: 'no par',
+  1: 'do par',
+};
+
 function buildExpectationReservoir(): void {
   if (expectationTank) return;
   const tank = document.createElement('div');
   tank.id = 'expectation-reservoir-tank';
-  tank.className = 'expectation-tank';
+  tank.className = 'expectation-tank reservoir-tank';
   const bands = document.createElement('div');
-  bands.className = 'expectation-bands';
+  bands.className = 'expectation-bands reservoir-zones';
   for (let level = EXPECTATION_LEVEL_COUNT; level >= 1; level--) {
     const info = EXPECTATION_LEVEL_LABELS[level as ExpectationLevel];
     const band = document.createElement('div');
-    band.className = 'expectation-band ' + EXPECTATION_BAND_CLASS[level as ExpectationLevel];
+    band.className = 'expectation-band ' + EXPECTATION_BAND_CLASS[level as ExpectationLevel] + ' reservoir-zone';
     band.dataset.level = String(level);
     band.title = info.tip;
     const side = document.createElement('div');
-    side.className = 'expectation-side';
+    side.className = 'expectation-side reservoir-side accumulation-reservoir-side';
     const name = document.createElement('span');
-    name.className = 'expectation-name';
-    name.textContent = info.short;
+    name.className = 'expectation-name accumulation-reservoir-name';
+    name.textContent = info.name;
+    const short = document.createElement('span');
+    short.className = 'expectation-short accumulation-reservoir-short';
+    short.textContent = EXPECTATION_PAIR_CAPTION[level as ExpectationLevel];
     const count = document.createElement('span');
-    count.className = 'expectation-count';
+    count.className = 'expectation-count reservoir-count';
     count.textContent = '0';
-    side.append(name, count);
+    side.append(name, short, count);
     band.append(side);
     bands.append(band);
     expectationCountEls.set(level, count);
   }
   const bubbles = document.createElement('div');
   bubbles.id = 'expectation-reservoir-bubbles';
-  bubbles.className = 'expectation-bubbles';
+  bubbles.className = 'expectation-bubbles reservoir-bubbles';
   tank.append(bands, bubbles);
   const empty = document.createElement('div');
   empty.id = 'expectation-reservoir-empty';
@@ -2246,9 +2255,6 @@ function renderExpectationReservoir(): void {
       const label = document.createElement('span');
       inner.append(label);
       dot.append(inner);
-      const timing = expectationFloatTiming(b.symbol);
-      inner.style.setProperty('--float-duration', timing.duration);
-      inner.style.setProperty('--float-delay', timing.delay);
       v = { dot, inner, label };
       expectationDotEls.set(b.symbol, v);
       layer.append(dot);
@@ -2270,6 +2276,10 @@ function renderExpectationReservoir(): void {
     if (v.dot.dataset.level !== String(level)) v.dot.dataset.level = String(level);
     const entry = entryOf.get(b.symbol);
     if (entry) {
+      const zoneBorderColor = zoneBorder(entry.actualZone);
+      if (v.inner.style.getPropertyValue('--expectation-zone-border') !== zoneBorderColor) {
+        v.inner.style.setProperty('--expectation-zone-border', zoneBorderColor);
+      }
       const tip = expectationBubbleTooltip(entry) + expectationDivergenceTooltip(divergence);
       if (v.dot.title !== tip) v.dot.title = tip;
     }

@@ -144,16 +144,3 @@ export function expectationBubbleTooltip(entry: ExpectationEntry): string {
   const where = entry.zone === 3 ? 'Acima do par ' : entry.zone === 1 ? 'Abaixo do par ' : 'Dentro do par ';
   return entry.symbol + ' · Zona Z' + entry.actualZone + ' · ' + where + pair;
 }
-
-/** Duração (3.2s–4.8s) e atraso negativo (0s a -4.5s) determinísticos da flutuação, por símbolo. */
-export function expectationFloatTiming(symbol: string): { duration: string; delay: string } {
-  let h = 2166136261;
-  for (let i = 0; i < symbol.length; i++) {
-    h ^= symbol.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const u = h >>> 0;
-  const duration = 3.2 + ((u % 1601) / 1000);
-  const delay = ((u >>> 11) % 4501) / 1000;
-  return { duration: duration.toFixed(2) + 's', delay: (delay === 0 ? '0' : '-' + delay.toFixed(2)) + 's' };
-}
