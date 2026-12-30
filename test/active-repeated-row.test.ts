@@ -117,7 +117,7 @@ describe('spec 0030: "Zonas Repetidas 5x" ativa na zona atual', () => {
 });
 
 describe('spec 0030: monitoramento contínuo entre atualizações', () => {
-  it('inativa → ativa (amarelo) → saiu (padrão) → voltou a entrar em 5x ativa (amarelo de novo)', () => {
+  it('inativa → ativa (branco) → saiu (padrão) → voltou a entrar em 5x ativa (branco de novo)', () => {
     const updates: Array<[number[], string]> = [
       [[4, 2, 3, 2, 3, 2], ''], // antes de completar 5x
       [[4, 2, 3, 2, 3, 2, 3], ''], // 6 entradas alternadas
@@ -140,7 +140,7 @@ describe('spec 0030: monitoramento contínuo entre atualizações', () => {
 });
 
 describe('spec 0030: convivência com o destaque de 5 zonas sequenciais (spec 0029)', () => {
-  it('"Zonas Repetidas 5x" ativa → amarelo, sem direção de sequência', () => {
+  it('"Zonas Repetidas 5x" ativa → branco, sem direção de sequência', () => {
     const row = ok([2, 3, 2, 3, 2, 3, 2, 3, 2, 3]);
     expect(activeRepeatedZones(row)).toBe(true);
     expect(activeSequentialDirection(row)).toBeNull();
@@ -165,7 +165,7 @@ describe('spec 0030: convivência com o destaque de 5 zonas sequenciais (spec 00
     expect(rowHighlightClass(ok([3]))).toBe('');
   });
 
-  it('nenhuma linha recebe ao mesmo tempo amarelo e verde/vermelho (varredura de caminhos)', () => {
+  it('nenhuma linha recebe ao mesmo tempo branco e verde/vermelho (varredura de caminhos)', () => {
     let seed = 7;
     const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
     for (let n = 0; n < 3000; n++) {
@@ -201,11 +201,11 @@ describe('spec 0030: classes na linha da tabela e estilo', () => {
     expect(body).not.toContain('sequentialZonesOnly');
   });
 
-  it('o CSS pinta o fundo em amarelo translúcido, com faixa amarela e hover mais forte', () => {
+  it('o CSS pinta o fundo em branco translúcido, com faixa branca e hover mais forte', () => {
     expect(css).toMatch(/--yellow: #f0b90b;/);
     expect(css).toMatch(
-      /tbody tr\.row-rep-5x \{ background: rgba\(240, 185, 11, 0\.16\); box-shadow: inset 3px 0 0 var\(--yellow\); \}/,
+      /tbody tr\.row-rep-5x \{ background: rgba\(255, 255, 255, 0\.16\); box-shadow: inset 3px 0 0 #ffffff; \}/,
     );
-    expect(css).toMatch(/tbody tr\.row-rep-5x:hover \{ background: rgba\(240, 185, 11, 0\.26\); \}/);
+    expect(css).toMatch(/tbody tr\.row-rep-5x:hover \{ background: rgba\(255, 255, 255, 0\.26\); \}/);
   });
 });

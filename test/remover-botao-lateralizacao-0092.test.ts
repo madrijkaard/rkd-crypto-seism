@@ -97,7 +97,7 @@ describe('spec 0092: regra e visualização da lateralização preservadas', () 
     expect(css).toMatch(/\.tt-path \.zone-badge\.zone-aura \{[^}]*#fff/);
   });
 
-  it('o destaque amarelo da linha continua com a lateralização ativa', () => {
+  it('o destaque branco da linha continua com a lateralização ativa', () => {
     expect(activeRepeatedZones(ok(ONE))).toBe(true);
     expect(rowHighlightClass(ok(ONE))).toBe('row-rep-5x');
     expect(rowHighlightClass(ok(NONE))).toBe('');

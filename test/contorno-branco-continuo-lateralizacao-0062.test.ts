@@ -10,7 +10,7 @@ const alt = (a: number, b: number, entries: number) => Array.from({ length: entr
 const lastBadgeOutlined = (p: number[]) => p.length > 0 && zoneHighlights(p).repeated.includes(p.length - 1);
 
 describe('spec 0062: contorno branco contínuo na lateralização do Detalhe além de 5x', () => {
-  it('5x exatas (10 entradas): contorno branco em todas as 10 e tarja amarela ativa', () => {
+  it('5x exatas (10 entradas): contorno branco em todas as 10 e tarja branca ativa', () => {
     const p = alt(3, 4, 10);
     expect(zoneHighlights(p).repeated).toEqual(range(0, 9));
     expect(limitRepeatedRuns(findRepeatedZoneRuns(p))).toEqual([[0, 9]]);
@@ -176,7 +176,7 @@ describe('spec 0062: contorno branco contínuo na lateralização do Detalhe al�
     expect(rowHighlightClass(row)).toBe('');
   });
 
-  it('a tarja amarela continua tendo precedência sobre a sequência de 5 zonas', () => {
+  it('a tarja branca continua tendo precedência sobre a sequência de 5 zonas', () => {
     // lateralização longa ativa na zona atual (7 pares completos)
     expect(rowHighlightClass(ok(alt(2, 3, 14)))).toBe('row-rep-5x');
     // 7 pares completos + A parcial: sem tarja (spec 0063)

@@ -60,7 +60,7 @@ describe('spec 0033 (corte substituído pela spec 0062): contorno branco de "Zon
     expect(zoneHighlights(p).repeated).toEqual(range(0, 12));
   });
 
-  it('filtro continua ativo com a 6ª ou 7ª repetição na zona atual e o fundo amarelo continua aceso (spec 0062)', () => {
+  it('filtro continua ativo com a 6ª ou 7ª repetição na zona atual e o fundo branco continua aceso (spec 0062)', () => {
     for (const reps of [6, 7, 10]) {
       const p = [8, ...alt(7, 6, reps * 2)];
       expect(hasRepeatedZones(p)).toBe(true);

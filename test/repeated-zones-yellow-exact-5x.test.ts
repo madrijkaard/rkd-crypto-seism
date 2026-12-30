@@ -10,10 +10,10 @@ const alt = (a: number, b: number, entries: number) => Array.from({ length: entr
 /** O último selo do balão de "Detalhe" (última posição do caminho) tem o contorno branco de "Zonas Repetidas 5x". */
 const lastBadgeOutlined = (p: number[]) => p.length > 0 && zoneHighlights(p).repeated.includes(p.length - 1);
 
-describe('spec 0034 (corte substituído pela spec 0062): tarja amarela a partir de 5 repetições enquanto a dupla seguir repetindo', () => {
+describe('spec 0034 (corte substituído pela spec 0062): tarja branca a partir de 5 repetições enquanto a dupla seguir repetindo', () => {
   const ckb = [8, 7, 6, 7, 6, 5, 4, 5, 4, 5, 4, 5, 4, 5, 6, 5, 6, 5, 6, 5, 6, 5, 6];
 
-  it('caso do print (CKBUSDT): com o Z5 final (11ª entrada, A parcial) a tarja amarela apaga e o Z5 fica sem contorno (spec 0063)', () => {
+  it('caso do print (CKBUSDT): com o Z5 final (11ª entrada, A parcial) a tarja branca apaga e o Z5 fica sem contorno (spec 0063)', () => {
     const p = [...ckb, 5];
     expect(zoneHighlights(p).repeated).toEqual(range(13, 22)); // só os 5 pares completos da dupla Z6/Z5
     expect(zoneHighlights(p).repeated).not.toContain(23);
@@ -32,7 +32,7 @@ describe('spec 0034 (corte substituído pela spec 0062): tarja amarela a partir 
     expect(rowHighlightClass(ok(out, 'CKBUSDT'))).not.toBe('row-rep-5x');
   });
 
-  it('caso do print (CKBUSDT): sem o Z5 final (10ª entrada) a tarja amarela está acesa', () => {
+  it('caso do print (CKBUSDT): sem o Z5 final (10ª entrada) a tarja branca está acesa', () => {
     expect(zoneHighlights(ckb).repeated).toEqual(range(13, 22));
     expect(lastBadgeOutlined(ckb)).toBe(true);
     expect(activeRepeatedZones(ok(ckb, 'CKBUSDT'))).toBe(true);
@@ -56,7 +56,7 @@ describe('spec 0034 (corte substituído pela spec 0062): tarja amarela a partir 
     const region = alt(5, 6, 12); // 5,6,5,6,... com 12 entradas
     const steps: Array<[number[], boolean, string]> = [
       [[...base, ...region.slice(0, 9)], false, '9ª entrada'],
-      [[...base, ...region.slice(0, 10)], true, '10ª entrada: tarja amarela acende'],
+      [[...base, ...region.slice(0, 10)], true, '10ª entrada: tarja branca acende'],
       [[...base, ...region.slice(0, 11)], false, '11ª entrada alternada (A parcial): tarja apaga (spec 0063)'],
       [[...base, ...region.slice(0, 12)], true, '12ª entrada: tarja continua acesa (spec 0062)'],
       [[...base, ...region, 8, ...alt(2, 3, 9)], false, 'nova região separada com 9 entradas'],
@@ -79,7 +79,7 @@ describe('spec 0034 (corte substituído pela spec 0062): tarja amarela a partir 
     }
   });
 
-  it('invariante de sincronia: tarja amarela acesa se e somente se o último selo tiver o contorno de repetidas', () => {
+  it('invariante de sincronia: tarja branca acesa se e somente se o último selo tiver o contorno de repetidas', () => {
     let seed = 34;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
     let on = 0;

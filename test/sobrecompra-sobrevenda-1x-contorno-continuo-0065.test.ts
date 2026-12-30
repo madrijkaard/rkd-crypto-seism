@@ -214,7 +214,7 @@ describe('spec 0065: tarja azul/laranja contínua da linha', () => {
     }
   });
 
-  it('a tarja amarela da Lateralização continua tendo prioridade', () => {
+  it('a tarja branca da Lateralização continua tendo prioridade', () => {
     const alt = [3, 4, 3, 4, 3, 4, 3, 4, 3, 4];
     expect(rowHighlightClass(ok(alt))).toBe('row-rep-5x');
   });

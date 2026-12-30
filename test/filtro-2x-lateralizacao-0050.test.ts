@@ -116,7 +116,7 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
     expect(renderer).toContain('row.path.forEach((z, i) => {');
   });
 
-  it('o fundo amarelo da linha continua com a regra antiga', () => {
+  it('o fundo branco da linha continua com a regra antiga', () => {
     expect(rowHighlightClass(ok('A', ONE))).toBe('row-rep-5x');
   });
 

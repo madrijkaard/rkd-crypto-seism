@@ -20,7 +20,7 @@ describe('spec 0032: regra de "Zonas Repetidas 5x"', () => {
     [[7, 8, 7, 8, 7, 8, 7, 8, 7]],
     [[3, 2, 3, 2, 3, 2, 3, 2, 3]],
     [[2, 2, 3, 2, 3, 3, 2, 3, 2, 3]],
-  ])('4 repetições (8 ou 9 entradas alternadas) %j não ativam mais filtro, aura nem fundo amarelo', (p) => {
+  ])('4 repetições (8 ou 9 entradas alternadas) %j não ativam mais filtro, aura nem fundo branco', (p) => {
     expect(hasRepeatedZones(p, 4)).toBe(true); // atendia com a regra antiga de 4x
     expect(hasRepeatedZones(p)).toBe(false);
     expect(matchesRepeatedZones(ok(p))).toBe(false);
@@ -35,7 +35,7 @@ describe('spec 0032: regra de "Zonas Repetidas 5x"', () => {
     [[5, 6, 5, 6, 5, 6, 5, 6, 5, 6, 5]],
     [[7, 8, 7, 8, 7, 8, 7, 8, 7, 8, 7, 8]],
     [[3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3]],
-  ])('5 repetições ou mais %j ativam o filtro e a aura; aura e fundo amarelo só até o último par completo (spec 0063)', (p) => {
+  ])('5 repetições ou mais %j ativam o filtro e a aura; aura e fundo branco só até o último par completo (spec 0063)', (p) => {
     expect(hasRepeatedZones(p)).toBe(true);
     expect(filterRepeatedZones([ok(p, 'REPUSDT')], true).map((r) => r.symbol)).toEqual(['REPUSDT']);
     const complete = p.length % 2 === 0;
@@ -53,7 +53,7 @@ describe('spec 0032: regra de "Zonas Repetidas 5x"', () => {
     expect(rowHighlightClass(ok(p))).toBe('');
   });
 
-  it('5x ativa que sai da alternância volta ao fundo padrão e volta ao amarelo se entrar de novo', () => {
+  it('5x ativa que sai da alternância volta ao fundo padrão e volta ao branco se entrar de novo', () => {
     const seq: Array<[number[], string]> = [
       [[2, 3, 2, 3, 2, 3, 2, 3], ''],
       [[2, 3, 2, 3, 2, 3, 2, 3, 2], ''],
@@ -94,9 +94,9 @@ describe('spec 0032: textos e classes na tela', () => {
     expect(renderer).toContain("isRepeated ? 'Lateralização' : ''");
   });
 
-  it('o CSS usa a classe row-rep-5x com o mesmo amarelo', () => {
-    expect(css).toMatch(/tbody tr\.row-rep-5x \{ background: rgba\(240, 185, 11, 0\.16\); box-shadow: inset 3px 0 0 var\(--yellow\); \}/);
-    expect(css).toMatch(/tbody tr\.row-rep-5x:hover \{ background: rgba\(240, 185, 11, 0\.26\); \}/);
+  it('o CSS usa a classe row-rep-5x com o branco da lateralização', () => {
+    expect(css).toMatch(/tbody tr\.row-rep-5x \{ background: rgba\(255, 255, 255, 0\.16\); box-shadow: inset 3px 0 0 #ffffff; \}/);
+    expect(css).toMatch(/tbody tr\.row-rep-5x:hover \{ background: rgba\(255, 255, 255, 0\.26\); \}/);
     expect(css).not.toContain('row-rep-4x');
   });
 });

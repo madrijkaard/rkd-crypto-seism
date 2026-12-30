@@ -119,7 +119,7 @@ describe('spec 0066: regra base da Lateralização inalterada', () => {
     expect(zoneHighlights(NONE).repeated).toEqual([]);
   });
 
-  it('a tarja amarela continua acesa em pares completos a partir de 5x', () => {
+  it('a tarja branca continua acesa em pares completos a partir de 5x', () => {
     expect(activeRepeatedZones(ok(ONE))).toBe(true);
     expect(rowHighlightClass(ok(ONE))).toBe('row-rep-5x');
     expect(activeRepeatedZones(ok(alt(3, 4, 13)))).toBe(false);
