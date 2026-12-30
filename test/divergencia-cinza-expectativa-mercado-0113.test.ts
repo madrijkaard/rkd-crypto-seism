@@ -7,13 +7,13 @@ import * as expectation from '../app/shared/expectation-reservoir';
 import {
   expectationBubbleTooltip,
   expectationDivergenceTooltip,
-  expectationFloatTiming,
   expectationLevel,
   expectationReservoirDivergence,
   expectationReservoirEntries,
   isDivergenceInExpectationReservoir,
 } from '../app/shared/expectation-reservoir';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
+import { zoneColor } from '../app/shared/zone-colors';
 
 // Spec 0113: na Expectativa de Mercado, círculos cinza claro quando a zona atual ("Acima" ou "Abaixo")
 // e as 2 zonas menos ativas estão em lados opostos do par de zonas mais ativas vizinhas.
@@ -168,7 +168,10 @@ class FakeElement {
   classWrites = 0;
   get className(): string { return this.cls; }
   set className(value: string) { this.cls = value; this.classWrites++; }
-  style: Record<string, any> = { setProperty: (k: string, v: string) => { this.style[k] = v; } };
+  style: Record<string, any> = {
+    setProperty: (k: string, v: string) => { this.style[k] = v; },
+    getPropertyValue: (k: string) => this.style[k] ?? '',
+  };
   dataset: Record<string, string> = {};
   title = '';
   textContent = '';
@@ -202,6 +205,7 @@ function harness() {
     }),
     document: { createElement: () => new FakeElement() },
     bubbleFontSize: () => 12,
+    zoneBorder: (zone: number) => zoneColor(zone).replace('rgb(', 'rgba(').replace(')', ', 0.75)'),
     expectationBackdrop: { hidden: true },
     expectationCloseBtn: { focus: () => {} },
     expectationBtn: { focus: () => {} },
@@ -240,20 +244,17 @@ describe('spec 0113: integração no renderer', () => {
     expect(b.sol().dot.title).toBe(tipBelow);
   });
 
-  it('mantém o mesmo elemento, a classe e a flutuação quando os dados não mudam', () => {
+  it('mantém o mesmo elemento e a classe quando os dados não mudam', () => {
     const h = harness();
     h.render([above()]);
     const v = h.sol();
     const inner = v.inner;
     const writes = v.dot.classWrites;
-    const timing = expectationFloatTiming('SOLUSDT');
     h.render([above()]);
     expect(h.sol()).toBe(v);
     expect(h.sol().inner).toBe(inner);
     expect(v.dot.className).toBe('expectation-dot expectation-dot--top expectation-dot--divergence');
     expect(v.dot.classWrites).toBe(writes);
-    expect(inner.style['--float-duration']).toBe(timing.duration);
-    expect(inner.style['--float-delay']).toBe(timing.delay);
     expect(v.dot.removed).toBe(false);
   });
 
@@ -420,32 +421,32 @@ describe('spec 0113: CSS', () => {
       expect(css.indexOf(previous), previous).toBeGreaterThan(-1);
       expect(at, previous).toBeGreaterThan(css.indexOf(previous));
     }
-    expect(at).toBeLessThan(css.indexOf('@media (prefers-reduced-motion: reduce)', css.indexOf('@keyframes expectation-float')));
+    expect(at).toBeLessThan(css.indexOf('@media (prefers-reduced-motion: reduce)', css.indexOf('.expectation-dot--mid .expectation-dot-inner {')));
   });
 
-  it('mantém as cores, bordas, sombras, transições e a flutuação existentes', () => {
+  it('mantém as cores, bordas, sombras e transições da nova paleta, sem flutuação', () => {
     const base = find('.expectation-dot-inner').body;
-    expect(base).toContain('#1f7a4d 0%, #14532d 70%, #0f3d22 100%');
-    expect(base).toContain('border: 2px solid rgba(240, 253, 244, 0.9)');
-    expect(base).toContain('box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25)');
+    expect(base).toContain('background: #15803d');
+    expect(base).toContain('border: 2px solid #4ade80');
+    expect(base).toContain('box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45)');
     expect(base).toContain('color: #ffffff');
-    expect(base).toContain('text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6)');
-    expect(base).toContain('animation: expectation-float var(--float-duration, 4s) ease-in-out var(--float-delay, 0s) infinite');
-    expect(base).toContain('transition: background 0.45s ease, border-color 0.45s ease, color 0.45s ease');
+    expect(base).toContain('text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75)');
+    expect(base).toContain('animation: none');
+    expect(base).toContain('transition: background 400ms ease, border-color 400ms ease');
     const bottom = find('.expectation-dot--bottom .expectation-dot-inner').body;
-    expect(bottom).toContain('#b91c1c 0%, #7f1d1d 70%, #5f1414 100%');
-    expect(bottom).toContain('border-color: rgba(254, 242, 242, 0.9)');
-    expect(find('.expectation-dot--mid .expectation-dot-inner').body).toContain('#334155 0%, #1e293b 60%, #111827 100%');
-    expect(find('.expectation-band--mid').body).toContain('background: transparent');
-    expect(css).toContain('@keyframes expectation-float');
-    expect(find('.expectation-dot').body).toContain('transition: transform 0.65s ease, width 0.35s ease, height 0.35s ease');
+    expect(bottom).toContain('background: #dc2626');
+    expect(bottom).toContain('border: 2px solid #f87171');
+    expect(find('.expectation-dot--mid .expectation-dot-inner').body).toContain('background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(120,190,255,.16) 45%, rgba(20,60,140,.30) 100%)');
+    expect(find('.expectation-band--mid').body).toContain('background: rgba(255, 255, 255, 0.015)');
+    expect(css).not.toContain('@keyframes expectation-float');
+    expect(find('.expectation-dot').body).toContain('transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1)');
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)', css.indexOf(selector)));
     expect(reduced.slice(0, reduced.indexOf('\n}') + 2)).toContain('.expectation-dot-inner { animation: none; transition: none; }');
   });
 
   it('mantém a interação com o mouse e a regra do Reservatório de Zona de Acumulação', () => {
     expect(find('.expectation-dot').body).toContain('pointer-events: auto');
-    expect(find('.expectation-bubbles').body).toContain('pointer-events: none');
+    expect(find('.reservoir-bubbles').body).toContain('pointer-events:none');
     expect(rules.filter((r) => r.selector.includes('expectation-dot') && r.selector.includes(':hover'))).toEqual([]);
     const accumulation = rules.filter((r) => r.selector.includes('reservoir-bubble--divergence'));
     expect(accumulation.map((r) => r.selector)).toEqual(['#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--divergence']);
@@ -469,7 +470,7 @@ describe('spec 0113: README', () => {
       '2 least active zones are below that pair',
       'when the coin is below the pair',
       '2 least active zones are above it',
-      'borders and the floating animation are kept',
+      'The borders are kept',
       'normal color',
       'when the divergence ends',
       'Divergência: zonas menos ativas abaixo do par mais ativo',

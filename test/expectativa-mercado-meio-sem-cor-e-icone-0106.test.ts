@@ -20,32 +20,33 @@ const rule = (selector: string): string => {
 describe('spec 0106: repartimento do meio sem cor', () => {
   it('faixa do meio fica transparente, com divisória clara sutil', () => {
     const mid = rule('.expectation-band--mid');
-    expect(mid).toContain('background: transparent');
+    expect(mid).toContain('background: rgba(255, 255, 255, 0.015)');
     expect(mid).not.toContain('#f4f6f8');
-    expect(mid).toContain('border-bottom: 1px solid rgba(255, 255, 255, 0.22)');
+    expect(mid).not.toContain('border');
+    expect(css).toContain('.reservoir-zone{flex:1;position:relative;border-bottom:1px solid rgba(170,210,255,.10)}');
   });
 
   it('faixa lateral do meio não tem mais overrides escuros e herda o texto claro padrão', () => {
     expect(css).not.toContain('.expectation-band--mid .expectation-side');
     expect(css).not.toContain('.expectation-band--mid .expectation-name');
     expect(css).not.toContain('.expectation-band--mid .expectation-count');
-    expect(rule('.expectation-name')).toContain('color: #f8fafc');
-    expect(rule('.expectation-count')).toContain('color: #e2e8f0');
+    expect(rule('.accumulation-reservoir-name')).toContain('color: #e6edf7');
+    expect(rule('.reservoir-count')).toContain('color:#c9d6ea');
   });
 
-  it('bolhas do meio mantêm grafite e texto branco, com borda clara', () => {
+  it('bolhas do meio são neutras translúcidas, com texto branco e borda da zona', () => {
     const dot = rule('.expectation-dot--mid .expectation-dot-inner');
-    expect(dot).toContain('background: radial-gradient(circle at 32% 28%, #334155 0%, #1e293b 60%, #111827 100%)');
-    expect(dot).toContain('border-color: rgba(226, 232, 240, 0.85)');
+    expect(dot).toContain('background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(120,190,255,.16) 45%, rgba(20,60,140,.30) 100%)');
+    expect(dot).toContain('border-color: var(--expectation-zone-border, rgba(170, 210, 255, 0.75))');
     expect(dot).toContain('color: #ffffff');
     expect(dot).toContain('box-shadow');
   });
 
-  it('repartimentos de cima e de baixo e a flutuação continuam iguais', () => {
-    expect(rule('.expectation-band--top')).toContain('background: linear-gradient(180deg, #1b6e44 0%, #155936 100%)');
-    expect(rule('.expectation-band--bottom')).toContain('background: linear-gradient(180deg, #9f2630 0%, #7f1d24 100%)');
-    expect(css).toContain('@keyframes expectation-float');
-    expect(rule('.expectation-dot-inner')).toContain('animation: expectation-float');
+  it('repartimentos de cima e de baixo são transparentes e as bolhas não flutuam', () => {
+    expect(rule('.expectation-band--top')).toContain('background: transparent');
+    expect(rule('.expectation-band--bottom')).toContain('background: transparent');
+    expect(css).not.toContain('@keyframes expectation-float');
+    expect(rule('.expectation-dot-inner')).toContain('animation: none');
   });
 });
 

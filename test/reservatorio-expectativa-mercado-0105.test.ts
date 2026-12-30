@@ -10,7 +10,6 @@ import {
   expectationReservoirMeta,
   expectationReservoirEmptyMessage,
   expectationBubbleTooltip,
-  expectationFloatTiming,
 } from '../app/shared/expectation-reservoir';
 import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-icon';
 import { layoutReservoir } from '../app/shared/reservoir-layout';
@@ -165,19 +164,6 @@ describe('spec 0105: entries, meta, vazio e tooltip', () => {
     expect(expectationBubbleTooltip(ada)).toBe('ADAUSDT · Zona Z1 · Abaixo do par Z2–Z3');
   });
 
-  it('flutuação determinística por símbolo dentro das faixas previstas', () => {
-    for (const s of ['BTCUSDT', 'SOLUSDT', 'ETHUSDT', 'DOGEUSDT', 'RENDERUSDT']) {
-      const t1 = expectationFloatTiming(s);
-      expect(expectationFloatTiming(s)).toEqual(t1);
-      const d = parseFloat(t1.duration);
-      expect(d).toBeGreaterThanOrEqual(3.2);
-      expect(d).toBeLessThanOrEqual(4.8);
-      expect(t1.delay === '0s' || /^-[0-9.]+s$/.test(t1.delay)).toBe(true);
-      expect(Math.abs(parseFloat(t1.delay))).toBeLessThanOrEqual(4.5);
-    }
-    const all = new Set(Array.from({ length: 30 }, (_, i) => expectationFloatTiming('C' + i + 'USDT').duration));
-    expect(all.size).toBeGreaterThan(5);
-  });
 });
 
 describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
@@ -213,14 +199,15 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
 
   it('CSS das cores dos repartimentos, contraste do meio, transição e flutuação', () => {
     expect(rule('.expectation-toggle')).toContain('cursor: pointer');
-    expect(rule('.expectation-band--top')).toMatch(/#1b6e44|#155936|#1b5e3c/);
-    expect(rule('.expectation-band--mid')).toContain('background: transparent');
-    expect(rule('.expectation-band--bottom')).toMatch(/#9f2630|#7f1d24|#8f242c/);
-    expect(rule('.expectation-name')).toContain('#f8fafc');
-    expect(rule('.expectation-dot--mid .expectation-dot-inner')).toMatch(/#111827|#1e293b/);
-    expect(rule('.expectation-dot')).toContain('transition: transform 0.65s ease, width 0.35s ease, height 0.35s ease');
-    expect(rule('.expectation-dot-inner')).toContain('animation: expectation-float');
-    expect(css).toContain('@keyframes expectation-float');
+    expect(rule('.expectation-band--top')).toContain('background: transparent');
+    expect(rule('.expectation-band--mid')).toContain('background: rgba(255, 255, 255, 0.015)');
+    expect(rule('.expectation-band--bottom')).toContain('background: transparent');
+    expect(rule('.accumulation-reservoir-name')).toContain('#e6edf7');
+    expect(rule('.expectation-dot--mid .expectation-dot-inner')).toContain('background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(120,190,255,.16) 45%, rgba(20,60,140,.30) 100%)');
+    expect(rule('.expectation-dot--mid .expectation-dot-inner')).toContain('border-color: var(--expectation-zone-border, rgba(170, 210, 255, 0.75))');
+    expect(rule('.expectation-dot')).toContain('transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1)');
+    expect(rule('.expectation-dot-inner')).toContain('animation: none');
+    expect(css).not.toContain('@keyframes expectation-float');
     const lastRm = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
     expect(lastRm).toMatch(/\.expectation-dot \{ transition: none; \}/);
     expect(lastRm).toMatch(/\.expectation-dot-inner \{ animation: none;/);
@@ -237,8 +224,6 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     expect(renderer).toContain('layoutReservoir(entries, { width, height }, EXPECTATION_LEVEL_COUNT, EXPECTATION_LABEL_WIDTH)');
     expect(renderer).toContain('bubbleFontSize(b.label, b.d)');
     expect(renderer).toContain('expectationDotEls.get(b.symbol)');
-    expect(renderer).toContain("'--float-duration'");
-    expect(renderer).toContain("'--float-delay'");
     expect(renderer).toContain('if (expectationReservoirOpen) renderExpectationReservoir();');
     const unsafe = renderer.slice(renderer.indexOf('function renderUnsafe()'), renderer.indexOf('function renderUnsafe()') + 6000);
     expect(unsafe).toContain('if (expectationReservoirOpen) renderExpectationReservoir();');
