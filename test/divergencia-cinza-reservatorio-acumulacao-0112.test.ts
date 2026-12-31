@@ -6,9 +6,11 @@ import ts from 'typescript';
 import {
   ACCUMULATION_LEVEL_COUNT,
   accumulationDivergenceTooltip,
+  accumulationConfluenceTooltip,
   accumulationLevel,
   accumulationLevelLabel,
   accumulationReservoirDivergence,
+  accumulationReservoirConfluence,
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
   isDivergenceInAccumulationReservoir,
@@ -178,7 +180,7 @@ describe('spec 0112: integração no renderer', () => {
     expect(block).toContain('const row = rowOf.get(b.symbol);');
     expect(block.indexOf(toggle)).toBeGreaterThan(block.indexOf('applyBubbleMovement(el, movement, zone)'));
     expect(block.indexOf(toggle)).toBeGreaterThan(block.indexOf('if (!el) {'));
-    expect(block).toMatch(/\+[\s\S]*accumulationDivergenceTooltip\(divergence\);\s*if \(el\.title !== tip\) el\.title = tip;/);
+    expect(block).toMatch(/\+[\s\S]*accumulationDivergenceTooltip\(divergence\) \+\s*accumulationConfluenceTooltip\(confluence\);\s*if \(el\.title !== tip\) el\.title = tip;/);
   });
 
   it('texto da dica para level1, level5 e undefined', () => {
@@ -224,8 +226,10 @@ describe('spec 0112: integração no renderer', () => {
       ACCUMULATION_LABEL_WIDTH: 84,
       MOVEMENT_CLASSES: { up: 'reservoir-bubble--up', down: 'reservoir-bubble--down', neutral: 'reservoir-bubble--neutral' },
       accumulationDivergenceTooltip,
+      accumulationConfluenceTooltip,
       accumulationLevelLabel,
       accumulationReservoirDivergence,
+      accumulationReservoirConfluence,
       accumulationReservoirEmptyMessage,
       accumulationReservoirEntries,
       isNearSignalInAccumulationReservoir,
