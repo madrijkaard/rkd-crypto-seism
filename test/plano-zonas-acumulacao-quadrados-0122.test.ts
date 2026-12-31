@@ -58,8 +58,8 @@ describe('spec 0122: seletor de grupos removido', () => {
 describe('spec 0122: novo nome da tela', () => {
   it('o título, a dica e o aria-label do botão usam "Criptos em Sobrecompra ou Sobrevenda"', () => {
     expect(html).toContain('<h2 id="zone-chart-title">Criptos em Sobrecompra ou Sobrevenda</h2>');
-    expect(html).toContain('title="Criptos em Sobrecompra ou Sobrevenda · clique para abrir"');
-    expect(html).toContain('aria-label="Criptos em Sobrecompra ou Sobrevenda · clique para abrir"');
+    expect(html).toContain('title="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir"');
+    expect(html).toContain('aria-label="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir"');
     expect(html).toContain('aria-labelledby="zone-chart-title"');
     expect(renderer).not.toContain('zoneTitleEl');
   });

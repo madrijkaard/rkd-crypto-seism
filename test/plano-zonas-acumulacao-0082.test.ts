@@ -28,8 +28,8 @@ const rule = (selector: string): string => {
 };
 
 describe('spec 0082: botão de camadas', () => {
-  it('fica entre o botão Zona de Acumulação e o botão Zona de Acumulação dos 2 Níveis Mais Ativos, sem percentual', () => {
-    expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>');
+  it('fica entre o botão Zona de Acumulação e o botão Zona de Acumulação dos 2 Níveis Mais Ativos, com os percentuais azul e laranja', () => {
+    expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span><span id="market-layers-pct" class="signal-share-pct layers-share"><span class="layers-share-blue">—</span><span class="layers-share-separator"> / </span><span class="layers-share-orange">—</span></span></button>');
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
@@ -37,7 +37,10 @@ describe('spec 0082: botão de camadas', () => {
     ]);
     expect(ids).toHaveLength(10);
     const btn = html.slice(html.indexOf('id="market-layers"'), html.indexOf('</button>', html.indexOf('id="market-layers"')));
-    expect(btn).not.toContain('-pct');
+    expect(btn).toContain('id="market-layers-pct"');
+    expect(btn).toContain('<span class="layers-share-blue">—</span>');
+    expect(btn).toContain('<span class="layers-share-separator"> / </span>');
+    expect(btn).toContain('<span class="layers-share-orange">—</span>');
   });
 
   it('usa o SVG da Opção 3: três losangos preenchidos vermelho, âmbar e verde', () => {
