@@ -444,7 +444,7 @@ describe('spec 0113: CSS', () => {
     expect(reduced.slice(0, reduced.indexOf('\n}') + 2)).toContain('.expectation-dot-inner { animation: none; transition: none; }');
   });
 
-  it('mantém a interação com o mouse e a regra do Reservatório de Zona de Acumulação', () => {
+  it('mantém a interação com o mouse e a regra da Zona de Acumulação em 5 Níveis', () => {
     expect(find('.expectation-dot').body).toContain('pointer-events: auto');
     expect(find('.reservoir-bubbles').body).toContain('pointer-events:none');
     expect(rules.filter((r) => r.selector.includes('expectation-dot') && r.selector.includes(':hover'))).toEqual([]);

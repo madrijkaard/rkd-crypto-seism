@@ -30,7 +30,7 @@ const resistance = () => row({ zone: 1, mostActiveZones: [2, 4, 6], leastActiveZ
 const bull = () => row({ zone: 6, mostActiveZones: [3, 4, 5], leastActiveZones: [6, 1] });
 // Urso (venda): zona abaixo das 3 mais ativas vizinhas e presente nas 2 menos ativas.
 const bear = () => row({ zone: 2, mostActiveZones: [3, 4, 5], leastActiveZones: [2, 8] });
-// Níveis do Reservatório de Zona de Acumulação (sem sinal).
+// Níveis da Zona de Acumulação em 5 Níveis (sem sinal).
 const level5 = () => row({ zone: 6, mostActiveZones: [3, 4, 5], leastActiveZones: [1, 2] });
 const level4 = () => row({ zone: 5, mostActiveZones: [3, 4, 5], leastActiveZones: [1, 2] });
 const level3 = () => row({ zone: 4, mostActiveZones: [3, 4, 5], leastActiveZones: [1, 2] });

@@ -14,12 +14,11 @@ import {
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
   isDivergenceInAccumulationReservoir,
-  isNearSignalInAccumulationReservoir,
 } from '../app/shared/accumulation-reservoir';
 import { marketSignal } from '../app/shared/market-signal';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0112: no Reservatório de Zona de Acumulação, círculos cinza claro quando a zona atual (níveis 1 e 5)
+// Spec 0112: na Zona de Acumulação em 5 Níveis, círculos cinza claro quando a zona atual (níveis 1 e 5)
 // e as 2 zonas menos ativas estão em lados opostos das 3 zonas mais ativas.
 
 const root = path.resolve(__dirname, '..');
@@ -220,7 +219,6 @@ describe('spec 0112: integração no renderer', () => {
     const layer = new FakeElement();
     const elements = new Map<string, FakeElement>();
     const movements = new Map<string, string>();
-    let top = new Set<string>(['AUSDT']);
     const context: any = {
       ACCUMULATION_LEVEL_COUNT,
       ACCUMULATION_LABEL_WIDTH: 84,
@@ -232,14 +230,11 @@ describe('spec 0112: integração no renderer', () => {
       accumulationReservoirConfluence,
       accumulationReservoirEmptyMessage,
       accumulationReservoirEntries,
-      isNearSignalInAccumulationReservoir,
       buildAccumulationReservoir: () => {},
       showAccumulationEmpty: () => {},
       reservoirMeta: () => 'meta',
       accMetaEl: { textContent: '' },
       accTank: { querySelector: () => layer, clientWidth: 800, clientHeight: 600 },
-      topMarketCapSymbols: () => top,
-      marketCaps: new Map(),
       layoutReservoir: (entries: { symbol: string; zone: number }[]) => ({
         counts: [0, 0, 0, 0, 0],
         bubbles: entries.map((e) => ({ symbol: e.symbol, label: e.symbol, zone: e.zone, d: 40, x: 0, y: 0 })),
@@ -277,23 +272,22 @@ describe('spec 0112: integração no renderer', () => {
       expect(elements.get('AUSDT')).toBe(el);
       expect(divergent()).toBe(true);
       expect(el.classes.has('reservoir-bubble--' + movement)).toBe(true);
-      expect(el.classes.has('reservoir-bubble--top10')).toBe(true);
+      expect(el.classes.has('reservoir-bubble--top10')).toBe(false);
       expect(el.title).toBe(
         'AUSDT · Z2 · ' + accumulationLevelLabel(1) + ' · ' + movement +
-        ' · Top 10 por marketcap · Divergência: zonas menos ativas acima das mais ativas',
+        ' · Divergência: zonas menos ativas acima das mais ativas',
       );
     }
 
-    top = new Set<string>();
     render([row(7, [4, 5, 6], [1, 2])]);
     expect(divergent()).toBe(true);
     expect(el.title).toBe('AUSDT · Z7 · ' + accumulationLevelLabel(5) + ' · neutral · Divergência: zonas menos ativas abaixo das mais ativas');
 
     render([row(1, [4, 5, 6], [2, 8])]);
     expect(divergent()).toBe(false);
-    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(true);
+    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(false);
     expect(el.style.borderColor).toBe('zone-1');
-    expect(el.title).toBe('AUSDT · Z1 · ' + accumulationLevelLabel(1) + ' · neutral · A 1 zona de sinal de venda');
+    expect(el.title).toBe('AUSDT · Z1 · ' + accumulationLevelLabel(1) + ' · neutral');
 
     render([row(7, [4, 5, 6], [7, 8])]);
     expect(elements.has('AUSDT')).toBe(false);
@@ -321,7 +315,6 @@ describe('spec 0112: CSS', () => {
       '.reservoir-bubble{',
       '.reservoir-bubble--up {',
       '.reservoir-bubble--down {',
-      '.reservoir-bubble.reservoir-bubble--near-signal {',
       '.reservoir-bubble.reservoir-bubble--top10 {',
     ]) {
       expect(css.indexOf(previous), previous).toBeGreaterThan(-1);
@@ -343,7 +336,7 @@ describe('spec 0112: README', () => {
   it('documenta a divergência na linha do modal em Mapped features', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| "Reservatório de Zona de Acumulação" modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação em 5 Níveis" modal |'));
     expect(line).toBeDefined();
     expect(line).toContain('spec 0112');
     expect(line).toContain('divergence');
@@ -351,6 +344,6 @@ describe('spec 0112: README', () => {
     expect(line).toContain('#111827');
     expect(line).toContain('Divergência: zonas menos ativas acima das mais ativas');
     expect(line).toContain('Divergência: zonas menos ativas abaixo das mais ativas');
-    expect(line).toContain('applies only to the "Reservatório de Zona de Acumulação" modal');
+    expect(line).toContain('applies only to the "Zona de Acumulação em 5 Níveis" modal');
   });
 });

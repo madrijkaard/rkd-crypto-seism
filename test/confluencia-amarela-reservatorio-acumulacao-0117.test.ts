@@ -14,12 +14,11 @@ import {
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
   isConfluenceInAccumulationReservoir,
-  isNearSignalInAccumulationReservoir,
 } from '../app/shared/accumulation-reservoir';
 import { marketSignal } from '../app/shared/market-signal';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0117: no Reservatório de Zona de Acumulação, círculos amarelos quando a zona atual (níveis 1 e 5)
+// Spec 0117: na Zona de Acumulação em 5 Níveis, círculos amarelos quando a zona atual (níveis 1 e 5)
 // e as 2 zonas menos ativas estão do mesmo lado das 3 zonas mais ativas.
 
 const root = path.resolve(__dirname, '..');
@@ -91,15 +90,13 @@ describe('spec 0117: detecção de confluência', () => {
     expectConfluence(row(7, [3, 4, 5], [6, 8]), 'level5');
   });
 
-  it('não exige proximidade de sinal e também ocorre junto com ela', () => {
+  it('a confluência independe da distância até uma zona menos ativa', () => {
     const up = row(4, [1, 2, 3], [7, 8]);
     expectConfluence(up, 'level5');
-    expect(isNearSignalInAccumulationReservoir(up)).toBe(false);
     const down = row(5, [6, 7, 8], [1, 2]);
     expectConfluence(down, 'level1');
-    expect(isNearSignalInAccumulationReservoir(down)).toBe(false);
-    expect(isNearSignalInAccumulationReservoir(bullish())).toBe(true);
-    expect(isNearSignalInAccumulationReservoir(bearish())).toBe(true);
+    expectConfluence(bullish(), 'level5');
+    expectConfluence(bearish(), 'level1');
   });
 });
 
@@ -317,7 +314,7 @@ describe('spec 0117: integração no renderer', () => {
     }
   });
 
-  it('atualiza o mesmo círculo entre normal, confluência de alta, top 10, divergência, confluência de baixa e normal', () => {
+  it('atualiza o mesmo círculo entre normal, confluência de alta, divergência, confluência de baixa e normal', () => {
     class FakeElement {
       classes = new Set<string>();
       classList = {
@@ -338,7 +335,6 @@ describe('spec 0117: integração no renderer', () => {
     const layer = new FakeElement();
     const elements = new Map<string, FakeElement>();
     const movements = new Map<string, string>();
-    let top = new Set<string>();
     const context: any = {
       ACCUMULATION_LEVEL_COUNT,
       ACCUMULATION_LABEL_WIDTH: 84,
@@ -350,14 +346,11 @@ describe('spec 0117: integração no renderer', () => {
       accumulationReservoirConfluence,
       accumulationReservoirEmptyMessage,
       accumulationReservoirEntries,
-      isNearSignalInAccumulationReservoir,
       buildAccumulationReservoir: () => {},
       showAccumulationEmpty: () => {},
       reservoirMeta: () => 'meta',
       accMetaEl: { textContent: '' },
       accTank: { querySelector: () => layer, clientWidth: 800, clientHeight: 600 },
-      topMarketCapSymbols: () => top,
-      marketCaps: new Map(),
       layoutReservoir: (entries: { symbol: string; zone: number }[]) => ({
         counts: [0, 0, 0, 0, 0],
         bubbles: entries.map((e) => ({ symbol: e.symbol, label: e.symbol, zone: e.zone, d: 40, x: 0, y: 0 })),
@@ -383,72 +376,67 @@ describe('spec 0117: integração no renderer', () => {
       context.render();
     };
 
-    const check = (state: 'normal' | 'level5' | 'level1' | 'divergent', isTop: boolean, title: string): void => {
+    const check = (state: 'normal' | 'level5' | 'level1' | 'divergent', title: string): void => {
       expect(elements.get('AUSDT')).toBe(el);
       expect(el.classes.has('reservoir-bubble--confluence')).toBe(state === 'level5' || state === 'level1');
       expect(el.classes.has('reservoir-bubble--divergence')).toBe(state === 'divergent');
-      expect(el.classes.has('reservoir-bubble--top10')).toBe(isTop);
+      expect(el.classes.has('reservoir-bubble--top10')).toBe(false);
+      expect(el.classes.has('reservoir-bubble--near-signal')).toBe(false);
       expect(el.title).toBe(title);
     };
 
     const normal = row(4, [3, 4, 5], [7, 8]);
     render([normal]);
     const el = elements.get('AUSDT')!;
-    check('normal', false, 'AUSDT · Z4 · ' + accumulationLevelLabel(3) + ' · neutral');
+    check('normal', 'AUSDT · Z4 · ' + accumulationLevelLabel(3) + ' · neutral');
 
     movements.set('AUSDT', 'up');
     render([bullish()]);
-    check('level5', false, 'AUSDT · Z6 · ' + accumulationLevelLabel(5) + ' · up · A 1 zona de sinal de compra' + UP);
+    check('level5', 'AUSDT · Z6 · ' + accumulationLevelLabel(5) + ' · up' + UP);
     expect(el.classes.has('reservoir-bubble--up')).toBe(true);
-    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(true);
+    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(false);
 
     movements.set('AUSDT', 'down');
     render([bullish()]);
-    check('level5', false, 'AUSDT · Z6 · ' + accumulationLevelLabel(5) + ' · down · A 1 zona de sinal de compra' + UP);
+    check('level5', 'AUSDT · Z6 · ' + accumulationLevelLabel(5) + ' · down' + UP);
     expect(el.classes.has('reservoir-bubble--down')).toBe(true);
 
-    top = new Set<string>(['AUSDT']);
     render([bullish()]);
-    check('level5', true, 'AUSDT · Z6 · ' + accumulationLevelLabel(5) +
-      ' · down · Top 10 por marketcap · A 1 zona de sinal de compra' + UP);
+    check('level5', 'AUSDT · Z6 · ' + accumulationLevelLabel(5) +
+      ' · down' + UP);
 
-    top = new Set<string>();
     render([row(4, [1, 2, 3], [7, 8])]);
-    check('level5', false, 'AUSDT · Z4 · ' + accumulationLevelLabel(5) + ' · down' + UP);
+    check('level5', 'AUSDT · Z4 · ' + accumulationLevelLabel(5) + ' · down' + UP);
     expect(el.classes.has('reservoir-bubble--near-signal')).toBe(false);
 
-    top = new Set<string>(['AUSDT']);
     render([row(4, [3, 4, 5], [7, 8])]);
-    check('normal', true, 'AUSDT · Z4 · ' + accumulationLevelLabel(3) + ' · down · Top 10 por marketcap');
+    check('normal', 'AUSDT · Z4 · ' + accumulationLevelLabel(3) + ' · down');
     render([bullish()]);
-    top = new Set<string>();
 
     render([row(7, [4, 5, 6], [1, 2])]);
-    check('divergent', false, 'AUSDT · Z7 · ' + accumulationLevelLabel(5) +
+    check('divergent', 'AUSDT · Z7 · ' + accumulationLevelLabel(5) +
       ' · down · Divergência: zonas menos ativas abaixo das mais ativas');
 
-    top = new Set<string>(['AUSDT']);
     render([row(7, [4, 5, 6], [1, 2])]);
-    check('divergent', true, 'AUSDT · Z7 · ' + accumulationLevelLabel(5) +
-      ' · down · Top 10 por marketcap · Divergência: zonas menos ativas abaixo das mais ativas');
+    check('divergent', 'AUSDT · Z7 · ' + accumulationLevelLabel(5) +
+      ' · down · Divergência: zonas menos ativas abaixo das mais ativas');
 
     render([bearish()]);
-    check('level1', true, 'AUSDT · Z3 · ' + accumulationLevelLabel(1) +
-      ' · down · Top 10 por marketcap · A 1 zona de sinal de venda' + DOWN);
+    check('level1', 'AUSDT · Z3 · ' + accumulationLevelLabel(1) +
+      ' · down' + DOWN);
 
     render([bullish()]);
-    check('level5', true, 'AUSDT · Z6 · ' + accumulationLevelLabel(5) +
-      ' · down · Top 10 por marketcap · A 1 zona de sinal de compra' + UP);
+    check('level5', 'AUSDT · Z6 · ' + accumulationLevelLabel(5) +
+      ' · down' + UP);
     render([bearish()]);
-    check('level1', true, 'AUSDT · Z3 · ' + accumulationLevelLabel(1) +
-      ' · down · Top 10 por marketcap · A 1 zona de sinal de venda' + DOWN);
+    check('level1', 'AUSDT · Z3 · ' + accumulationLevelLabel(1) +
+      ' · down' + DOWN);
 
-    top = new Set<string>();
     movements.set('AUSDT', 'neutral');
     render([row(3, [4, 5, 6], [2, 8])]);
-    check('normal', false, 'AUSDT · Z3 · ' + accumulationLevelLabel(1) + ' · neutral · A 1 zona de sinal de venda');
+    check('normal', 'AUSDT · Z3 · ' + accumulationLevelLabel(1) + ' · neutral');
     expect(el.classes.has('reservoir-bubble--neutral')).toBe(true);
-    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(true);
+    expect(el.classes.has('reservoir-bubble--near-signal')).toBe(false);
     expect(el.style.borderColor).toBe('zone-3');
 
     render([bullish()]);
@@ -471,7 +459,6 @@ describe('spec 0117: CSS', () => {
   const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map((m) => ({ selector: m[1].trim(), body: m[2].trim() }));
   const selector = '#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--confluence';
-  const topSelector = selector + '.reservoir-bubble--top10';
   const body = (s: string): string => {
     const found = rules.filter((r) => r.selector === s);
     expect(found.length, s).toBe(1);
@@ -479,7 +466,7 @@ describe('spec 0117: CSS', () => {
   };
   const declarations = (s: string): string[] => body(s).split(';').map((d) => d.trim()).filter(Boolean);
 
-  it('fundo amarelo e texto escuro, inclusive sobre o azul de proximidade, sem alterar bordas', () => {
+  it('fundo amarelo e texto escuro, sem alterar bordas', () => {
     expect(declarations(selector)).toEqual(['background: #facc15', 'color: #111827', 'text-shadow: none']);
     expect(body(selector)).not.toMatch(/border|box-shadow|outline|transition|font-weight|!important|pointer-events/);
     const at = css.indexOf(selector + ' {');
@@ -488,7 +475,6 @@ describe('spec 0117: CSS', () => {
       '.reservoir-bubble{',
       '.reservoir-bubble--up {',
       '.reservoir-bubble--down {',
-      '.reservoir-bubble.reservoir-bubble--near-signal {',
       '.reservoir-bubble.reservoir-bubble--top10 {',
       '#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--divergence {',
     ]) {
@@ -497,15 +483,9 @@ describe('spec 0117: CSS', () => {
     }
   });
 
-  it('top 10 em confluência recebe o anel interno escuro e mantém as sombras externas', () => {
-    expect(declarations(topSelector)).toEqual([
-      'box-shadow: inset 0 0 0 2px #111827, 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 8px 1px rgba(255, 230, 0, 0.75)',
-    ]);
-  });
-
-  it('toda regra de confluência fica restrita ao Reservatório de Zona de Acumulação', () => {
+  it('toda regra de confluência fica restrita à Zona de Acumulação em 5 Níveis', () => {
     const found = rules.filter((r) => r.selector.includes('confluence'));
-    expect(found.map((r) => r.selector)).toEqual([selector, topSelector]);
+    expect(found.map((r) => r.selector)).toEqual([selector]);
     for (const r of found) {
       for (const part of r.selector.split(',')) expect(part.trim().startsWith('#accumulation-reservoir-bubbles ')).toBe(true);
       expect(r.selector).not.toContain(':hover');
@@ -513,7 +493,7 @@ describe('spec 0117: CSS', () => {
     }
   });
 
-  it('mantém as regras de divergência, top 10, movimento e proximidade de sinal', () => {
+  it('mantém as regras de divergência, do top 10 no Reservatório de zonas e de movimento', () => {
     expect(declarations('#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--divergence')).toEqual([
       'background: #d1d5db', 'color: #111827', 'text-shadow: none',
     ]);
@@ -531,9 +511,6 @@ describe('spec 0117: CSS', () => {
       'background: #dc2626', 'border-color: #f87171', 'border-width: 2px',
       'box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45)', 'color: #ffffff',
     ]);
-    expect(declarations('.reservoir-bubble.reservoir-bubble--near-signal')).toEqual([
-      'color: #38bdf8', 'font-weight: 700', 'text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85)',
-    ]);
     expect(css).toContain('background 400ms ease');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.reservoir-bubble \{ transition: none; \}/);
   });
@@ -550,14 +527,14 @@ describe('spec 0117: README', () => {
   it('documenta a confluência na linha do modal em Mapped features e preserva a divergência', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| "Reservatório de Zona de Acumulação" modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação em 5 Níveis" modal |'));
     expect(line).toBeDefined();
     for (const text of [
       'spec 0117', 'bullish confluence', 'bearish confluence', '#facc15', '#111827', UP.trim().replace(/^· /, ''),
       DOWN.trim().replace(/^· /, ''), 'spec 0112', 'divergence', '#d1d5db',
     ]) expect(line).toContain(text);
     const added = line!.slice(line!.indexOf('Since spec 0117'));
-    expect(added).toContain('This confluence rule applies only to the "Reservatório de Zona de Acumulação" modal');
+    expect(added).toContain('This confluence rule applies only to the "Zona de Acumulação em 5 Níveis" modal');
     expect(added).toContain('sound alarm');
   });
 });

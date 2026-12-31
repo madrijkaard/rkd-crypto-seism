@@ -10,7 +10,7 @@ import { marketSignal } from '../app/shared/market-signal';
 import { topMarketCapSymbols } from '../app/shared/reservoir-top-marketcap';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0059: corrige a elegibilidade da spec 0058. Só entram no Reservatório de Zona de Acumulação criptos ok,
+// Spec 0059: corrige a elegibilidade da spec 0058. Só entram na Zona de Acumulação em 5 Níveis criptos ok,
 // com zona atual válida e 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, que ainda não têm sinal.
 
 const row = (
@@ -30,7 +30,7 @@ function permutations(a: number[]): number[][] {
   return out;
 }
 
-describe('spec 0059: criptos com sinal ficam fora do Reservatório de Zona de Acumulação', () => {
+describe('spec 0059: criptos com sinal ficam fora da Zona de Acumulação em 5 Níveis', () => {
   it('Touro (zona acima das 3 e nas 2 menos ativas) fica de fora', () => {
     const bull = row('BULLUSDT', 7, [4, 6, 5], [7, 8]);
     expect(marketSignal(bull)).toBe('bull');
@@ -157,7 +157,7 @@ describe('spec 0059: percentual, dica e top 10 coerentes com a nova elegibilidad
   it('a dica diz que são criptos ainda sem sinal', () => {
     const tip = accumulationShareTooltip(accumulationShare(rows));
     expect(tip).toBe(
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 5/8 (63%) · clique para abrir o reservatório',
+      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 5/8 (63%) · clique para abrir a Zona de Acumulação em 5 Níveis',
     );
   });
 
@@ -167,9 +167,6 @@ describe('spec 0059: percentual, dica e top 10 coerentes com a nova elegibilidad
     const top = topMarketCapSymbols(rows, caps);
     // Só há 8 linhas com zona válida e marketcap, então todas entram no top 10 geral, inclusive Touro, Urso e a não vizinha.
     expect([...top].sort()).toEqual([...expected, 'ETHUSDT', 'LTCUSDT', 'GAPUSDT'].sort());
-    // As criptos do reservatório que estão no top 10 geral recebem o contorno.
-    const inReservoirWithOutline = accumulationReservoirRows(rows).map((r) => r.symbol).filter((s) => top.has(s));
-    expect(inReservoirWithOutline).toEqual(expected);
   });
 
   // Spec 0064: uma cripto com sinal e maior marketcap ocupa uma vaga do top 10 geral, sem promover a 11ª.

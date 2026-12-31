@@ -251,7 +251,7 @@ describe('spec 0118: outras telas preservadas', () => {
     expect(track).toContain('movementTracker.setTimeframe(snap.timeframe);');
     expect(track).toContain('movementTracker.update(snap.rows);');
     const acc = fn('renderAccumulationReservoir');
-    for (const name of ['isNearSignalInAccumulationReservoir', 'accumulationReservoirDivergence', 'accumulationReservoirConfluence']) {
+    for (const name of ['accumulationReservoirDivergence', 'accumulationReservoirConfluence']) {
       expect(acc, name).toContain(name + '(');
     }
     expect(renderer).toContain('expectationReservoirDivergence(row)');

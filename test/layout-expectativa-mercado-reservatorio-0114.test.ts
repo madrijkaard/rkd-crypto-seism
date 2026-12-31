@@ -10,7 +10,7 @@ import { zoneColor } from '../app/shared/zone-colors';
 import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-icon';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
-// Spec 0114: a Expectativa de Mercado segue o visual do Reservatório de Zona de Acumulação, sem mudar as regras.
+// Spec 0114: a Expectativa de Mercado segue o visual da Zona de Acumulação em 5 Níveis, sem mudar as regras.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -145,7 +145,7 @@ function harness() {
 const neutral = 'radial-gradient(circle at 32% 28%, rgba(255,255,255,.42) 0%, rgba(255,255,255,.12) 18%, rgba(120,190,255,.16) 45%, rgba(20,60,140,.30) 100%)';
 const divergenceSelector = '#expectation-reservoir-bubbles .expectation-dot.expectation-dot--divergence .expectation-dot-inner';
 
-describe('spec 0114: estrutura compartilhada com o Reservatório de Zona de Acumulação', () => {
+describe('spec 0114: estrutura compartilhada com a Zona de Acumulação em 5 Níveis', () => {
   it('combina as classes do recipiente, das camadas, dos rótulos e dos círculos, mantendo os IDs', () => {
     const h = harness();
     h.render([row('SOL', 7)]);
@@ -443,7 +443,7 @@ describe('spec 0114: regras preservadas', () => {
     expect(eth.title).toBe('ETHUSDT · Zona Z2 · Abaixo do par Z4–Z5');
   });
 
-  it('mantém o modal, o ícone de bola de cristal e as 5 camadas do Reservatório de Zona de Acumulação', () => {
+  it('mantém o modal, o ícone de bola de cristal e as 5 camadas da Zona de Acumulação em 5 Níveis', () => {
     const start = html.indexOf('id="expectation-reservoir-backdrop"');
     const modal = html.slice(start, html.indexOf('id="expectation-reservoir-body"'));
     expect(modal).toContain('class="reservoir-backdrop"');
