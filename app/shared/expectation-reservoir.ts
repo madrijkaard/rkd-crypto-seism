@@ -1,5 +1,5 @@
 /**
- * Spec 0105: Reservatório de Expectativa de Mercado (3 camadas), aberto pelo botão à direita do "Top 50 Marketcap vs BTC".
+ * Spec 0105: Reservatório de Expectativa de Mercado (3 camadas), aberto pelo botão à direita do "Plano cartesiano de Zonas e Acumulação".
  * Entram as criptos ok, com zona atual válida (1..8), cujas 3 zonas mais ativas têm exatamente 2 zonas vizinhas
  * imediatas sem lacunas (em qualquer ordem). Quando as 3 já são vizinhas imediatas, a cripto pertence ao estágio
  * seguinte (Zona de Acumulação em 5 Níveis) e fica de fora.

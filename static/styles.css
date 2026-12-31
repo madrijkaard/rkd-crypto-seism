@@ -322,68 +322,7 @@ td.extreme-var { overflow: visible; }
 @keyframes extreme-reservoir-flash-high { 0% { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(77, 171, 255, 0.6), 0 0 6px 2px rgba(77, 171, 255, 0.35); } }
 @keyframes extreme-reservoir-flash-low { 0% { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.6), 0 0 6px 2px rgba(255, 159, 28, 0.35); } }
 @keyframes extreme-reservoir-flash-extreme { 0% { box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); } 100% { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 0 6px 2px rgba(255, 255, 255, 0.35); } }
-/* Spec 0100: botão "Top 20 vs BTC" à direita da previsão do tempo e modal com o gráfico de barras dinâmico. */
-.vs-btc-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
-.vs-btc-toggle:hover { background: rgba(38, 166, 154, 0.14); }
-.vs-btc-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
-#vs-btc-chart-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 22px 16px 14px; }
-#vs-btc-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-#vs-btc-chart-close:hover { background: var(--border); }
-#vs-btc-chart-meta { color: var(--muted); font-size: 12px; }
-.vs-btc-chart { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 8px; --vs-btc-scrollbar: 10px; }
-/* Spec 0102: área rolável horizontalmente com as barras e os rótulos do eixo X; o eixo Y fica fixo na coluna 1.
-   As linhas usam subgrid para que a linha dos rótulos do eixo X tenha a mesma altura nas duas colunas.
-   scrollbar-gutter: stable reserva sempre a altura da barra de rolagem, compensada abaixo do eixo Y, mantendo o alinhamento. */
-.vs-btc-scroll { grid-column: 2; grid-row: 1 / 3; overflow-x: auto; overflow-y: hidden; min-width: 0; min-height: 0; display: grid; grid-template-rows: subgrid; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
-.vs-btc-scroll::-webkit-scrollbar { height: var(--vs-btc-scrollbar); }
-.vs-btc-scroll::-webkit-scrollbar-track { background: transparent; }
-.vs-btc-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 5px; }
-.vs-btc-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.35); }
-.vs-btc-scroll-inner { grid-row: 1 / 3; min-height: 0; min-width: 100%; width: max-content; display: grid; grid-template-rows: subgrid; }
-@supports not (grid-template-rows: subgrid) {
-  .vs-btc-scroll { display: flex; flex-direction: column; }
-  .vs-btc-scroll-inner { flex: 1; grid-template-rows: minmax(0, 1fr) auto; }
-}
-.vs-btc-yaxis { position: relative; grid-column: 1; grid-row: 1; margin-top: 22px; }
-/* Spec 0103: com barras negativas, margem inferior para o rótulo abaixo da barra mais negativa. */
-.vs-btc-chart--neg .vs-btc-yaxis { margin-bottom: 22px; }
-.vs-btc-tick { position: absolute; right: 0; transform: translateY(50%); color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.vs-btc-tick.zero { color: var(--text); font-weight: 600; }
-.vs-btc-plot { position: relative; grid-row: 1; margin-top: 22px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.vs-btc-chart--neg .vs-btc-plot { margin-bottom: 22px; }
-.vs-btc-grid { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed rgba(255, 255, 255, 0.10); pointer-events: none; }
-.vs-btc-grid.base { border-top: 0; }
-/* Spec 0103: linha de base do 0% quando há barras negativas, nítida e contínua. */
-.vs-btc-grid.zero { border-top: 1px solid rgba(255, 255, 255, 0.45); }
-.vs-btc-bars { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; justify-content: space-around; gap: 4px; padding: 0 6px; box-sizing: border-box; }
-/* Spec 0102: largura mínima por coluna para até 50 barras; com poucas barras elas se esticam por toda a largura. */
-.vs-btc-col { position: relative; flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.vs-btc-bar { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 70%; max-width: 56px; min-height: 0; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #2dd4bf 0%, #26a69a 55%, #1b7f76 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); transition: height .35s ease; }
-.vs-btc-col:hover .vs-btc-bar { filter: brightness(1.18); box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.6), 0 0 10px 2px rgba(45, 212, 191, 0.35); }
-/* Spec 0101: barra azul quando o último extremo da cripto é topo; laranja quando é fundo (padrão verde/teal como fallback). */
-.vs-btc-bar--top { background: linear-gradient(180deg, #4dabff 0%, #2563eb 55%, #1d4ed8 100%); }
-.vs-btc-col:hover .vs-btc-bar--top { box-shadow: 0 0 0 1px rgba(77, 171, 255, 0.7), 0 0 10px 2px rgba(77, 171, 255, 0.35); }
-.vs-btc-bar--bottom { background: linear-gradient(180deg, #ffb347 0%, #ff9f1c 55%, #d97706 100%); }
-.vs-btc-col:hover .vs-btc-bar--bottom { box-shadow: 0 0 0 1px rgba(255, 159, 28, 0.7), 0 0 10px 2px rgba(255, 159, 28, 0.35); }
-.vs-btc-value { position: absolute; left: 50%; transform: translate(-50%, -4px); bottom: 100%; color: var(--text); font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; transition: bottom .35s ease; }
-/* Spec 0103: barra negativa cresce para baixo a partir do 0%, com o percentual logo abaixo dela. */
-.vs-btc-bar--neg { border-radius: 0 0 4px 4px; }
-.vs-btc-bar--neg .vs-btc-value { top: 100%; bottom: auto; transform: translate(-50%, 4px); }
-.vs-btc-xlabels { grid-row: 2; display: flex; justify-content: space-around; gap: 4px; padding: 6px 6px 0; box-sizing: border-box; }
-.vs-btc-xlabel { flex: 1 0 var(--vs-btc-col-min, 48px); min-width: var(--vs-btc-col-min, 48px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; text-align: center; }
-/* Spec 0104: espaço fixo acima do nome para o ícone de touro/urso, mantendo todos os nomes alinhados na mesma linha. */
-.vs-btc-xsignal { height: 16px; display: flex; align-items: center; justify-content: center; flex: none; }
-.vs-btc-xsignal svg { width: 15px; height: 15px; display: block; }
-/* Spec 0104: nome da cripto com borda transparente reservada, para o contorno não deslocar o layout. */
-.vs-btc-xname { color: var(--text); font-size: clamp(8px, 0.85vw, 12px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; border: 1.5px solid transparent; border-radius: 4px; padding: 1px 4px; line-height: 1.2; box-sizing: border-box; }
-/* Spec 0104: contorno amarelo quando as 3 zonas mais ativas são vizinhas e a zona atual não está a 1 pulo de sinal. */
-.vs-btc-xname--yellow { border-color: #f5c542; box-shadow: 0 0 6px rgba(245, 197, 66, 0.35); }
-/* Spec 0104: contorno azul quando falta apenas 1 pulo para entrar em sinal de compra ou venda. */
-.vs-btc-xname--blue { border-color: #4dabff; box-shadow: 0 0 6px rgba(77, 171, 255, 0.4); }
-.vs-btc-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; text-align: center; padding: 16px; }
-.vs-btc-empty[hidden] { display: none; }
-.vs-btc-chart[hidden] { display: none; }
-/* Spec 0105: botão "Expectativa de Mercado" (à direita do "Top 50 Marketcap vs BTC") e reservatório de 3 camadas. */
+/* Spec 0105: botão "Expectativa de Mercado" (à direita do "Plano cartesiano de Zonas e Acumulação") e reservatório de 3 camadas. */
 .expectation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .expectation-toggle:hover { background: rgba(139, 92, 246, 0.16); }
 .expectation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
@@ -446,7 +385,6 @@ td.extreme-var { overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   .extreme-reservoir-water { transition: none; }
-  .vs-btc-bar, .vs-btc-value { transition: none; }
   .extreme-reservoir--flash-high { animation: none; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
   .extreme-reservoir--flash-low { animation: none; box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
   .extreme-reservoir--flash-extreme { animation: none; box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); }

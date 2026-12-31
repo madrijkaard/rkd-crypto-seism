@@ -57,18 +57,6 @@ import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVaria
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
 import { LAYERS_ICON } from '../shared/layers-icon.js';
-// Spec 0100: gráfico de barras das criptos vs BTC (desde a spec 0102, recortado às Top 50 por marketcap).
-import { VS_BTC_CHART_ICON } from '../shared/vs-btc-chart-icon.js';
-import {
-  topVsBtcEntries,
-  computeVsBtcYAxis,
-  formatVsBtcBarPct,
-  formatVsBtcAxisTick,
-  vsBtcChartEmptyMessage,
-  vsBtcChartMeta,
-  vsBtcBarTooltip,
-  vsBtcBarExtremeClass,
-} from '../shared/vs-btc-bar-chart.js';
 // Spec 0105: reservatório de 3 camadas "Expectativa de Mercado".
 import { EXPECTATION_RESERVOIR_ICON } from '../shared/expectation-reservoir-icon.js';
 import {
@@ -720,8 +708,6 @@ function renderUnsafe(): void {
   if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
-  if (vsBtcChartOpen) renderVsBtcChart();
   // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
   renderSignalShare(snap.rows);
@@ -950,8 +936,6 @@ void window.seism
     if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
-  if (vsBtcChartOpen) renderVsBtcChart();
   // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
     render();
@@ -1341,8 +1325,6 @@ function stackEl(cls: string, text?: string): HTMLDivElement {
 window.addEventListener('resize', () => {
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
-  if (vsBtcChartOpen) renderVsBtcChart();
   // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
@@ -1611,206 +1593,13 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
-  if (vsBtcChartOpen) renderVsBtcChart();
   // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
 
 // ---------------------------------------------------------------------------
-// Spec 0100: botão "Top 50 Marketcap vs BTC" e modal com o gráfico de barras dinâmico.
-
-const vsBtcBtn = $<HTMLButtonElement>('#market-vs-btc');
-const vsBtcIcon = $<HTMLSpanElement>('#market-vs-btc-icon');
-const vsBtcBackdrop = $<HTMLDivElement>('#vs-btc-chart-backdrop');
-const vsBtcCloseBtn = $<HTMLButtonElement>('#vs-btc-chart-close');
-const vsBtcMetaEl = $<HTMLSpanElement>('#vs-btc-chart-meta');
-const vsBtcBody = $<HTMLDivElement>('#vs-btc-chart-body');
-let vsBtcChartOpen = false;
-let vsBtcChartEl: HTMLDivElement | undefined;
-let vsBtcYAxisEl: HTMLDivElement | undefined;
-let vsBtcPlotEl: HTMLDivElement | undefined;
-let vsBtcBarsEl: HTMLDivElement | undefined;
-let vsBtcXLabelsEl: HTMLDivElement | undefined;
-let vsBtcEmptyEl: HTMLDivElement | undefined;
-// Spec 0104: cada rótulo do eixo X tem o espaço do ícone de sinal (xSignal) acima do nome (xName), que recebe o contorno.
-const vsBtcColEls = new Map<
-  string,
-  { col: HTMLDivElement; bar: HTMLDivElement; value: HTMLSpanElement; label: HTMLDivElement; xSignal: HTMLSpanElement; xName: HTMLSpanElement }
->();
-vsBtcIcon.innerHTML = VS_BTC_CHART_ICON;
-
-function vsBtcEl<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  el.className = className;
-  if (text !== undefined) el.textContent = text;
-  return el;
-}
-
-function buildVsBtcChart(): void {
-  if (vsBtcChartEl) return;
-  const chart = vsBtcEl('div', 'vs-btc-chart');
-  chart.id = 'vs-btc-chart';
-  const yaxis = vsBtcEl('div', 'vs-btc-yaxis');
-  yaxis.setAttribute('aria-hidden', 'true');
-  const plot = vsBtcEl('div', 'vs-btc-plot');
-  const bars = vsBtcEl('div', 'vs-btc-bars');
-  plot.append(bars);
-  const xlabels = vsBtcEl('div', 'vs-btc-xlabels');
-  // Spec 0102: eixo Y fixo à esquerda; barras e rótulos do eixo X dentro de uma área com rolagem horizontal (até 50 barras).
-  const scroll = vsBtcEl('div', 'vs-btc-scroll');
-  const inner = vsBtcEl('div', 'vs-btc-scroll-inner');
-  inner.append(plot, xlabels);
-  scroll.append(inner);
-  chart.append(yaxis, scroll);
-  const empty = vsBtcEl('div', 'vs-btc-empty');
-  empty.hidden = true;
-  vsBtcBody.append(chart, empty);
-  vsBtcChartEl = chart;
-  vsBtcYAxisEl = yaxis;
-  vsBtcPlotEl = plot;
-  vsBtcBarsEl = bars;
-  vsBtcXLabelsEl = xlabels;
-  vsBtcEmptyEl = empty;
-}
-
-function renderVsBtcChart(): void {
-  buildVsBtcChart();
-  const { entries, positiveCount } = snapshot
-    ? topVsBtcEntries(snapshot.rows, marketCaps)
-    : { entries: [], positiveCount: 0 };
-  // Spec 0103: subtítulo "50 maiores por marketcap · 7 acima do BTC · 15m".
-  const meta = snapshot ? vsBtcChartMeta(entries.length, positiveCount, snapshot.timeframe) : '';
-  if (vsBtcMetaEl.textContent !== meta) vsBtcMetaEl.textContent = meta;
-
-  const empty = entries.length === 0;
-  const emptyMsg = empty ? vsBtcChartEmptyMessage(!snapshot || snapshot.loading) : undefined;
-  if (emptyMsg !== undefined && vsBtcEmptyEl!.textContent !== emptyMsg) vsBtcEmptyEl!.textContent = emptyMsg;
-  vsBtcEmptyEl!.hidden = !empty;
-  vsBtcChartEl!.hidden = empty;
-
-  // Spec 0103: escala que cruza o 0%, com barras positivas para cima e negativas para baixo.
-  const minPct = entries.reduce((m, e) => Math.min(m, e.pct), 0);
-  const maxPct = entries.reduce((m, e) => Math.max(m, e.pct), 0);
-  const axis = computeVsBtcYAxis(minPct, maxPct);
-  const rawSpan = axis.yMax - axis.yMin;
-  const span = rawSpan > 0 ? rawSpan : 1;
-  const zeroPct = ((0 - axis.yMin) / span) * 100;
-  const hasNegative = axis.yMin < 0;
-  // Margem inferior extra quando há barras negativas, para o rótulo abaixo da barra mais negativa não ser cortado.
-  vsBtcChartEl!.classList.toggle('vs-btc-chart--neg', hasNegative);
-
-  vsBtcYAxisEl!.replaceChildren();
-  for (const g of Array.from(vsBtcPlotEl!.querySelectorAll<HTMLElement>(':scope > .vs-btc-grid'))) g.remove();
-  for (const t of axis.ticks) {
-    const bottom = (((t - axis.yMin) / span) * 100).toFixed(3) + '%';
-    const tick = vsBtcEl('span', t === 0 && hasNegative ? 'vs-btc-tick zero' : 'vs-btc-tick', formatVsBtcAxisTick(t));
-    tick.style.bottom = bottom;
-    vsBtcYAxisEl!.append(tick);
-    const g = vsBtcEl('div', t === 0 ? (hasNegative ? 'vs-btc-grid zero' : 'vs-btc-grid base') : 'vs-btc-grid');
-    g.style.bottom = bottom;
-    vsBtcPlotEl!.insertBefore(g, vsBtcBarsEl!);
-  }
-
-  const seen = new Set<string>();
-  const labels: HTMLDivElement[] = [];
-  entries.forEach((e, i) => {
-    seen.add(e.symbol);
-    let v = vsBtcColEls.get(e.symbol);
-    if (!v) {
-      const col = vsBtcEl('div', 'vs-btc-col');
-      col.dataset.symbol = e.symbol;
-      const bar = vsBtcEl('div', 'vs-btc-bar');
-      const value = vsBtcEl('span', 'vs-btc-value');
-      bar.append(value);
-      col.append(bar);
-      const label = vsBtcEl('div', 'vs-btc-xlabel');
-      const xSignal = vsBtcEl('span', 'vs-btc-xsignal');
-      const xName = vsBtcEl('span', 'vs-btc-xname');
-      label.append(xSignal, xName);
-      v = { col, bar, value, label, xSignal, xName };
-      vsBtcColEls.set(e.symbol, v);
-    }
-    // Mantém a ordem decrescente: reposiciona só quando necessário.
-    if (vsBtcBarsEl!.children[i] !== v.col) vsBtcBarsEl!.insertBefore(v.col, vsBtcBarsEl!.children[i] ?? null);
-    // Spec 0103: altura proporcional ao módulo; positivas sobem a partir do 0%, negativas descem a partir dele.
-    const barHeightPct = (Math.abs(e.pct) / span) * 100;
-    const negative = e.pct < 0;
-    const height = barHeightPct.toFixed(3) + '%';
-    const bottom = (negative ? zeroPct - barHeightPct : zeroPct).toFixed(3) + '%';
-    if (v.bar.style.height !== height) v.bar.style.height = height;
-    if (v.bar.style.bottom !== bottom) v.bar.style.bottom = bottom;
-    // Spec 0101: cor da barra pelo último extremo (azul = topo, laranja = fundo), atualizada a cada ciclo.
-    const barCls = vsBtcBarExtremeClass(e.lastExtreme);
-    const cls = 'vs-btc-bar' + (barCls ? ' ' + barCls : '') + (negative ? ' vs-btc-bar--neg' : '');
-    if (v.bar.className !== cls) v.bar.className = cls;
-    v.bar.dataset.extreme = e.lastExtreme ?? '';
-    const text = formatVsBtcBarPct(e.pct, e.synthetic);
-    if (v.value.textContent !== text) v.value.textContent = text;
-    // Spec 0104: nome, contorno de proximidade (amarelo/azul) e ícone de touro/urso acima do nome, atualizados a cada ciclo.
-    if (v.xName.textContent !== e.label) v.xName.textContent = e.label;
-    const outline = e.labelOutline ?? '';
-    const nameCls = outline ? 'vs-btc-xname vs-btc-xname--' + outline : 'vs-btc-xname';
-    if (v.xName.className !== nameCls) v.xName.className = nameCls;
-    v.xName.dataset.outline = outline;
-    const sig = e.signal ?? '';
-    if (v.xSignal.dataset.signal !== sig) {
-      v.xSignal.dataset.signal = sig;
-      if (e.signal) {
-        v.xSignal.innerHTML = SIGNAL_ICONS[e.signal];
-        v.xSignal.title = SIGNAL_TOOLTIPS[e.signal];
-      } else {
-        v.xSignal.replaceChildren();
-        v.xSignal.title = '';
-      }
-    }
-    const tip = vsBtcBarTooltip(e) + ' · #' + (i + 1);
-    if (v.col.title !== tip) v.col.title = tip;
-    v.label.title = e.symbol;
-    labels.push(v.label);
-  });
-  labels.forEach((label, i) => {
-    if (vsBtcXLabelsEl!.children[i] !== label) vsBtcXLabelsEl!.insertBefore(label, vsBtcXLabelsEl!.children[i] ?? null);
-  });
-  for (const [symbol, v] of vsBtcColEls) {
-    if (!seen.has(symbol)) {
-      v.col.remove();
-      v.label.remove();
-      vsBtcColEls.delete(symbol);
-    }
-  }
-}
-
-function openVsBtcChart(): void {
-  vsBtcChartOpen = true;
-  vsBtcBackdrop.hidden = false;
-  buildVsBtcChart();
-  renderVsBtcChart();
-  vsBtcCloseBtn.focus();
-}
-
-function closeVsBtcChart(): void {
-  if (!vsBtcChartOpen) return;
-  vsBtcChartOpen = false;
-  vsBtcBackdrop.hidden = true;
-  vsBtcBtn.focus();
-}
-
-vsBtcBtn.addEventListener('click', () => openVsBtcChart());
-vsBtcCloseBtn.addEventListener('click', () => closeVsBtcChart());
-vsBtcBackdrop.addEventListener('click', (ev) => {
-  if (ev.target === vsBtcBackdrop) closeVsBtcChart();
-});
-document.addEventListener('keydown', (ev) => {
-  if (vsBtcChartOpen && ev.key === 'Escape') {
-    ev.preventDefault();
-    closeVsBtcChart();
-  }
-});
-
-// ---------------------------------------------------------------------------
-// Spec 0105: botão "Expectativa de Mercado" (à direita do "Top 50 Marketcap vs BTC") e modal do reservatório de 3 camadas.
+// Spec 0105: botão "Expectativa de Mercado" (à direita do "Plano cartesiano de Zonas e Acumulação") e modal do reservatório de 3 camadas.
 // Cima (verde): zona atual acima do par de 2 zonas mais ativas vizinhas; meio (branco): dentro do par;
 // baixo (vermelho): abaixo do par. As bolhas flutuam (elemento interno) e deslizam entre repartimentos (elemento externo).
 

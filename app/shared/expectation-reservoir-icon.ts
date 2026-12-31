@@ -1,4 +1,4 @@
-// Spec 0105/0106: ícone do botão "Expectativa de Mercado" (à direita do "Top 50 Marketcap vs BTC"), 22×22 px.
+// Spec 0105/0106: ícone do botão "Expectativa de Mercado" (à direita do "Plano cartesiano de Zonas e Acumulação"), 22×22 px.
 // Spec 0106: bola de cristal de previsão de mercado — esfera violeta/índigo luminosa com brilho especular,
 // faísca de 4 pontas e traço ascendente de tendência no interior, sobre um pedestal curvo.
 export const EXPECTATION_RESERVOIR_ICON =
