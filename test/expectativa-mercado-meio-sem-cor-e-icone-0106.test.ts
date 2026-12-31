@@ -78,7 +78,7 @@ describe('spec 0106 e 0126: ícone, botão e README', () => {
 
   it('hover do botão em violeta translúcido, mantendo posição, title e aria-label', () => {
     expect(rule('.expectation-toggle:hover')).toContain('background: rgba(139, 92, 246, 0.16)');
-    expect(html).toContain('id="market-expectation" class="signal-share expectation-toggle neutral" title="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-label="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas"');
+    expect(html).toContain('id="market-expectation" class="signal-share expectation-toggle" title="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-label="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas"');
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
     expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');

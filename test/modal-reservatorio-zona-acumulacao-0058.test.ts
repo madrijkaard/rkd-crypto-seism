@@ -12,7 +12,7 @@ import {
   accumulationReservoirRows,
   isAccumulationReservoirRow,
 } from '../app/shared/accumulation-reservoir';
-import { accumulationShare, accumulationShareTooltip } from '../app/shared/accumulation-share';
+import { accumulationCounts, accumulationCountsTooltip } from '../app/shared/accumulation-counts';
 import { layoutReservoir, reservoirEntries } from '../app/shared/reservoir-layout';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
@@ -152,19 +152,20 @@ describe('spec 0058: entradas do reservatório', () => {
     expect(labels).toEqual(['BTC', 'ETH', 'SOL']);
   });
 
-  it('a soma dos círculos é igual à contagem da dica do botão', () => {
-    const share = accumulationShare(rows);
-    expect(accumulationReservoirEntries(rows).length).toBe(share.accumulationCount);
-    expect(share.accumulationCount).toBe(6);
-    expect(accumulationShareTooltip(share)).toContain('6/8');
+  it('os círculos dos níveis 5 e 1 são iguais às contagens da dica do botão', () => {
+    const counts = accumulationCounts(rows);
+    const entries = accumulationReservoirEntries(rows);
+    expect(entries.length).toBe(6);
+    expect(counts).toEqual({ top: 1, bottom: 1, available: true });
+    expect(accumulationCountsTooltip(counts, false)).toContain('Nível 5: 1 · Nível 1: 1');
     expect(accumulationReservoirRows(rows).map((r) => r.symbol)).toEqual(accumulationReservoirEntries(rows).map((e) => e.symbol));
   });
 
   it('a dica do botão diz que o clique abre o reservatório', () => {
-    const tip = accumulationShareTooltip(accumulationShare(rows));
+    const tip = accumulationCountsTooltip(accumulationCounts(rows), false);
     expect(tip).toContain('clique para abrir a Acumulação em 3 Zonas mais Ativas');
     expect(tip).not.toContain('filtrar');
-    expect(accumulationShareTooltip(accumulationShare([]))).toBe('Calculando…');
+    expect(accumulationCountsTooltip(accumulationCounts([]), true)).toBe('Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas');
   });
 
   it('mensagens de vazio e carregando', () => {

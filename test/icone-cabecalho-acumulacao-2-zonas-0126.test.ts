@@ -71,7 +71,7 @@ describe('spec 0126: ícone', () => {
     expect(renderer).toContain("const expectationIcon = $<HTMLSpanElement>('#market-expectation-icon');");
     expect(all(renderer, /expectationIcon\.innerHTML\s*=/g)).toHaveLength(1);
     expect(renderer).toContain('expectationIcon.innerHTML = EXPECTATION_RESERVOIR_ICON;');
-    expect(html).toContain('<span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct">—</span></button>');
+    expect(html).toContain('<span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct"><span class="accumulation-count-top">—</span><span class="accumulation-count-separator"> / </span><span class="accumulation-count-bottom">—</span></span></button>');
 
     const start = html.indexOf('id="expectation-reservoir-modal"');
     const head = html.slice(start, html.indexOf('id="expectation-reservoir-body"'));

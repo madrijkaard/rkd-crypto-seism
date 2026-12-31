@@ -52,8 +52,9 @@ describe('spec 0035: novos labels dos checkboxes de filtros', () => {
     expect(html).not.toContain('sequential-zones-filter');
     expect(html).not.toContain('adjacent-zones-filter');
     // Spec 0048; spec 0049: o botão começa com "Calculando…" e o tooltip dinâmico continua explicando a regra técnica.
-    expect(html).toMatch(/<button type="button" id="market-accumulation"[^>]*title="Calculando…"/);
-    expect(read('app', 'shared', 'accumulation-share.ts')).toContain('3 zonas mais ativas vizinhas imediatas');
+    expect(html).toMatch(/<button type="button" id="market-accumulation"[^>]*title="Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas"/);
+    expect(read('app', 'shared', 'accumulation-counts.ts')).toContain('accumulationReservoirEntries(rows)');
+    expect(read('app', 'shared', 'accumulation-reservoir.ts')).toContain('3 zonas mais ativas vizinhas imediatas');
   });
 
   it('os checkboxes continuam sem persistência (sem checked no HTML) e o renderer escuta as mudanças', () => {

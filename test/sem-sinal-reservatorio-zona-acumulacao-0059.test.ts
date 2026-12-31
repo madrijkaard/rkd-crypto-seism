@@ -5,7 +5,7 @@ import {
   accumulationReservoirRows,
   isAccumulationReservoirRow,
 } from '../app/shared/accumulation-reservoir';
-import { accumulationShare, accumulationShareTooltip } from '../app/shared/accumulation-share';
+import { accumulationCounts, accumulationCountsTooltip } from '../app/shared/accumulation-counts';
 import { marketSignal } from '../app/shared/market-signal';
 import { topMarketCapSymbols } from '../app/shared/reservoir-top-marketcap';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
@@ -143,21 +143,19 @@ describe('spec 0059: percentual, dica e top 10 coerentes com a nova elegibilidad
   ];
   const expected = ['BTCUSDT', 'SOLUSDT', 'XRPUSDT', 'ADAUSDT', 'DOGEUSDT'];
 
-  it('a soma dos círculos é igual à contagem do percentual e exclui Touro e Urso', () => {
+  it('as contagens dos extremos excluem Touro e Urso', () => {
     const entries = accumulationReservoirEntries(rows);
     expect(entries.map((e) => e.symbol)).toEqual(expected);
     expect(entries.map((e) => e.zone)).toEqual([5, 4, 3, 2, 1]);
-    const share = accumulationShare(rows);
-    expect(share.accumulationCount).toBe(entries.length);
-    expect(share.accumulationCount).toBe(5);
-    expect(share.total).toBe(8);
+    const counts = accumulationCounts(rows);
+    expect(counts).toEqual({ top: 1, bottom: 1, available: true });
     expect(accumulationReservoirRows(rows).map((r) => r.symbol)).toEqual(expected);
   });
 
-  it('a dica diz que são criptos ainda sem sinal', () => {
-    const tip = accumulationShareTooltip(accumulationShare(rows));
+  it('a dica mostra as contagens das criptos ainda sem sinal', () => {
+    const tip = accumulationCountsTooltip(accumulationCounts(rows), false);
     expect(tip).toBe(
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 5/8 (63%) · clique para abrir a Acumulação em 3 Zonas mais Ativas',
+      'Acumulação em 3 Zonas mais Ativas · Nível 5: 1 · Nível 1: 1 · clique para abrir a Acumulação em 3 Zonas mais Ativas',
     );
   });
 

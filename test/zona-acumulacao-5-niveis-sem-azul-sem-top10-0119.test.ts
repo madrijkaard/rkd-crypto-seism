@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import * as vm from 'node:vm';
 import ts from 'typescript';
 import * as acc from '../app/shared/accumulation-reservoir';
-import { accumulationShare, accumulationShareTooltip } from '../app/shared/accumulation-share';
+import { accumulationCounts, accumulationCountsTooltip } from '../app/shared/accumulation-counts';
 import { reservoirEntries } from '../app/shared/reservoir-layout';
 import { topMarketCapSymbols } from '../app/shared/reservoir-top-marketcap';
 import type { MonitorRow } from '../app/shared/monitor-types';
@@ -129,11 +129,16 @@ describe('spec 0119: título', () => {
 
   it('atualiza a dica do botão que abre a tela', () => {
     expect(html).toMatch(/<button[^>]*id="market-accumulation"[^>]*aria-controls="accumulation-reservoir-modal"/);
-    const tip = accumulationShareTooltip(accumulationShare([cases[0].r]));
-    expect(tip).toBe('Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/1 (100%) · clique para abrir a Acumulação em 3 Zonas mais Ativas');
+    const counts = accumulationCounts([cases[0].r]);
+    const tip = accumulationCountsTooltip(counts, false);
+    expect(counts.available).toBe(true);
+    expect(tip).toBe(
+      'Acumulação em 3 Zonas mais Ativas · Nível 5: ' + counts.top + ' · Nível 1: ' + counts.bottom +
+        ' · clique para abrir a Acumulação em 3 Zonas mais Ativas',
+    );
     expect(tip.endsWith('· clique para abrir a Acumulação em 3 Zonas mais Ativas')).toBe(true);
     expect(tip).not.toContain('abrir o reservatório');
-    expect(renderer).toContain('setTip(accumulationBtn, accumulationShareTooltip(share));');
+    expect(renderer).toContain('setTip(accumulationBtn, accumulationCountsTooltip(counts, loading));');
   });
 
   it('não deixa o nome antigo no código nem na documentação', () => {

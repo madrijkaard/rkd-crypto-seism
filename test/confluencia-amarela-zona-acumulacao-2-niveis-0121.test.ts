@@ -129,7 +129,7 @@ describe('spec 0121: novo nome da tela', () => {
     expect(html).toContain('<h2 id="expectation-reservoir-title">' + NAME + '</h2>');
     expect(html).toContain('<div id="expectation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="expectation-reservoir-title">');
     const button = html.match(/<button[^>]*id="market-expectation"[^>]*>/)![0];
-    expect(button).toContain('class="signal-share expectation-toggle neutral"');
+    expect(button).toContain('class="signal-share expectation-toggle"');
     expect(button).toContain('title="' + NAME + ' · Calculando… · clique para abrir a ' + NAME + '"');
     expect(button).toContain('aria-label="' + NAME + ' · Calculando… · clique para abrir a ' + NAME + '"');
     expect(button).toContain('aria-controls="expectation-reservoir-modal"');

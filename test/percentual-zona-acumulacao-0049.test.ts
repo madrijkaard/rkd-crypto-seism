@@ -1,12 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { accumulationShare, accumulationShareTooltip } from '../app/shared/accumulation-share';
+import { accumulationCounts, accumulationCountsTooltip, accumulationCountTexts } from '../app/shared/accumulation-counts';
 import { accumulationReservoirEntries } from '../app/shared/accumulation-reservoir';
-import { formatSignalSharePct } from '../app/shared/market-signal-share';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0049: percentual de paridades em Zona de Acumulação ao lado do botão de mola.
+// Spec 0049 e 0128: indicador de Zona de Acumulação ao lado do botão de mola.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -39,56 +38,56 @@ describe('spec 0049: cálculo do percentual', () => {
     other('E', 'error', [3, 4, 5]),
   ];
 
-  it('conta as paridades ok em Zona de Acumulação sobre as paridades ok (100%)', () => {
-    expect(accumulationShare(rows)).toEqual({ accumulationCount: 2, total: 4, accumulationPct: 50 });
+  it('conta as paridades ok nos níveis extremos do reservatório', () => {
+    expect(accumulationCounts(rows)).toEqual({ top: 0, bottom: 1, available: true });
   });
 
-  it('linhas não ok ficam fora da base e do numerador', () => {
-    expect(accumulationShare(rows).total).toBe(4);
-    expect(accumulationShare([other('L', 'loading', [3, 4, 5])])).toEqual({
-      accumulationCount: 0,
-      total: 0,
-      accumulationPct: undefined,
+  it('linhas não ok ficam fora da contagem', () => {
+    expect(accumulationCounts([other('L', 'loading', [3, 4, 5])])).toEqual({
+      top: 0,
+      bottom: 0,
+      available: false,
     });
   });
 
-  it('sem linhas devolve undefined', () => {
-    expect(accumulationShare([])).toEqual({ accumulationCount: 0, total: 0, accumulationPct: undefined });
+  it('sem linhas fica indisponível', () => {
+    expect(accumulationCounts([])).toEqual({ top: 0, bottom: 0, available: false });
   });
 
-  // Spec 0058: o botão abre o reservatório; o numerador é igual à quantidade de círculos do reservatório.
-  it('o numerador é igual à quantidade de círculos da Acumulação em 3 Zonas mais Ativas', () => {
-    expect(accumulationShare(rows).accumulationCount).toBe(accumulationReservoirEntries(rows).length);
-    expect(accumulationShare(rows).accumulationCount).toBe(2);
+  it('as contagens são iguais às quantidades de círculos dos níveis 5 e 1', () => {
+    const entries = accumulationReservoirEntries([{ ...ok('A', [3, 4, 5]), zone: 7 }, ...rows]);
+    const c = accumulationCounts([{ ...ok('A', [3, 4, 5]), zone: 7 }, ...rows]);
+    expect(c.top).toBe(entries.filter((x) => x.zone === 5).length);
+    expect(c.bottom).toBe(entries.filter((x) => x.zone === 1).length);
+    expect([c.top, c.bottom]).toEqual([1, 1]);
   });
 
-  it('o texto do percentual é inteiro arredondado, ou "—" sem base', () => {
-    const three = [ok('A', [3, 4, 5]), ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
-    expect(formatSignalSharePct(accumulationShare(three).accumulationPct)).toBe('33%');
-    expect(formatSignalSharePct(accumulationShare([]).accumulationPct)).toBe('—');
+  it('o texto é inteiro, ou "—" sem dados', () => {
+    const three = [{ ...ok('A', [3, 4, 5]), zone: 8 }, ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
+    expect(accumulationCountTexts(accumulationCounts(three))).toEqual(['1', '0']);
+    expect(accumulationCountTexts(accumulationCounts([]))).toEqual(['—', '—']);
   });
 });
 
 describe('spec 0049: tooltip dinâmico', () => {
-  it('mostra a regra, a contagem X/Y e o percentual arredondado', () => {
-    const rows = [ok('A', [3, 4, 5]), ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
-    expect(accumulationShareTooltip(accumulationShare(rows))).toBe(
-      // Spec 0059: a dica diz que são criptos ainda sem sinal.
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/3 (33%) · clique para abrir a Acumulação em 3 Zonas mais Ativas',
+  it('mostra as duas contagens e a ação de abrir a tela', () => {
+    const rows = [{ ...ok('A', [3, 4, 5]), zone: 1 }, ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
+    expect(accumulationCountsTooltip(accumulationCounts(rows), false)).toBe(
+      'Acumulação em 3 Zonas mais Ativas · Nível 5: 0 · Nível 1: 1 · clique para abrir a Acumulação em 3 Zonas mais Ativas',
     );
   });
 
   it('sem linhas ok mostra "Calculando…"', () => {
-    expect(accumulationShareTooltip(accumulationShare([]))).toBe('Calculando…');
+    expect(accumulationCountsTooltip(accumulationCounts([]), true)).toBe('Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas');
   });
 });
 
 describe('spec 0049: percentual na tela', () => {
-  it('o botão de mola tem o percentual logo à direita do ícone e começa com "Calculando…"', () => {
+  it('o botão de mola tem as contagens logo à direita do ícone e começa com "Calculando…"', () => {
     expect(status).toContain(
-      '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>',
+      '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct"><span class="accumulation-count-top">—</span><span class="accumulation-count-separator"> / </span><span class="accumulation-count-bottom">—</span></span></button>',
     );
-    expect(status).toMatch(/<button type="button" id="market-accumulation"[^>]*title="Calculando…" aria-label="Calculando…"/);
+    expect(status).toMatch(/<button type="button" id="market-accumulation"[^>]*title="Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas" aria-label="Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas"/);
   });
 
   it('o espaçamento do botão mantém 6 px (igual ao da Lateralização antes da spec 0051)', () => {
@@ -99,13 +98,12 @@ describe('spec 0049: percentual na tela', () => {
     expect(rule('.accumulation-toggle')).toMatch(/padding:\s*2px 6px/);
   });
 
-  it('renderer atualiza o percentual, a classe neutral e o tooltip com todas as linhas', () => {
-    expect(renderer).toMatch(/from '\.\.\/shared\/accumulation-share\.js'/);
-    expect(renderer).toContain('function renderAccumulation(rows: readonly MonitorRow[]): void {');
-    expect(renderer).toContain('setShareText(accumulationPctEl, formatSignalSharePct(share.accumulationPct));');
-    expect(renderer).toContain("accumulationBtn.classList.toggle('neutral', share.total === 0);");
-    expect(renderer).toContain('setTip(accumulationBtn, accumulationShareTooltip(share));');
-    expect(renderer).toContain('renderAccumulation(snap.rows);');
+  it('renderer atualiza as contagens e o tooltip com todas as linhas', () => {
+    expect(renderer).toMatch(/from '\.\.\/shared\/accumulation-counts\.js'/);
+    expect(renderer).toContain('function renderAccumulation(rows: readonly MonitorRow[], loading: boolean): void {');
+    expect(renderer).toContain('setAccumulationCounts(accumulationPctEl, counts);');
+    expect(renderer).toContain('setTip(accumulationBtn, accumulationCountsTooltip(counts, loading));');
+    expect(renderer).toContain('renderAccumulation(snap.rows, snap.loading);');
   });
 
   // Spec 0058: o botão não filtra mais a tabela; o clique abre a Acumulação em 3 Zonas mais Ativas.

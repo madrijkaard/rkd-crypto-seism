@@ -1,11 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { expectationReservoirShare, expectationReservoirShareTooltip } from '../app/shared/expectation-reservoir-share';
-import { expectationLevel, expectationReservoirEntries } from '../app/shared/expectation-reservoir';
-import { zoneChartPoints } from '../app/shared/zone-chart';
-import { formatSignalSharePct } from '../app/shared/market-signal-share';
-import { accumulationShareTooltip } from '../app/shared/accumulation-share';
+import { accumulationCountsTooltip, expectationReservoirCounts, expectationReservoirCountsTooltip, accumulationCountTexts } from '../app/shared/accumulation-counts';
+import { expectationLevel } from '../app/shared/expectation-reservoir';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
 // Spec 0125: novos nomes, nova posição e percentual do botão da tela "Acumulação em 2 Zonas mais Ativas".
@@ -40,7 +37,7 @@ const example = (): MonitorRow[] => [
   ...many(48, { zone: 4, mostActiveZones: [1, 4, 7] }),
 ];
 
-const shown = (rows: MonitorRow[]) => formatSignalSharePct(expectationReservoirShare(rows).pct);
+const shown = (rows: MonitorRow[]) => accumulationCountTexts(expectationReservoirCounts(rows)).join(' / ');
 
 const fn = (name: string): string => {
   const start = renderer.indexOf('function ' + name + '(');
@@ -67,10 +64,8 @@ describe('spec 0125: novos nomes', () => {
     expect(html).toContain('<h2 id="accumulation-reservoir-title">' + THREE + '</h2>');
     expect(html).toContain('<h2 id="expectation-reservoir-title">' + TWO + '</h2>');
 
-    const tip = accumulationShareTooltip({ accumulationCount: 16, total: 136, accumulationPct: (16 / 136) * 100 });
-    expect(tip).toBe(
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 16/136 (12%) · clique para abrir a ' + THREE,
-    );
+    const tip = accumulationCountsTooltip({ top: 12, bottom: 4, available: true }, false);
+    expect(tip).toBe(THREE + ' · Nível 5: 12 · Nível 1: 4 · clique para abrir a ' + THREE);
 
     const initial = TWO + ' · Calculando… · clique para abrir a ' + TWO;
     const b = button('market-expectation');
@@ -110,8 +105,8 @@ describe('spec 0125: ordem da barra de status', () => {
   });
 });
 
-describe('spec 0125: percentual da tela de 2 zonas', () => {
-  it('calcula 40/136 contando os três compartimentos', () => {
+describe('spec 0125: indicador da tela de 2 zonas', () => {
+  it('conta Acima e Abaixo e não conta o Meio (spec 0128)', () => {
     const rows = example();
     expect(rows).toHaveLength(136);
     const levels = rows.map(expectationLevel);
@@ -119,15 +114,11 @@ describe('spec 0125: percentual da tela de 2 zonas', () => {
     expect(levels.filter((l) => l === 2)).toHaveLength(12);
     expect(levels.filter((l) => l === 1)).toHaveLength(8);
 
-    const s = expectationReservoirShare(rows);
-    expect(s.count).toBe(40);
-    expect(s.total).toBe(136);
-    expect(s.pct).toBeCloseTo((40 / 136) * 100, 10);
-    expect(shown(rows)).toBe('29%');
-    expect(s.count).toBe(expectationReservoirEntries(rows).length);
-    expect(s.total).toBe(zoneChartPoints(rows).length);
-    expect(expectationReservoirShareTooltip(s, false)).toBe(
-      'Acumulação em 2 Zonas mais Ativas: 40/136 (29%) · clique para abrir a Acumulação em 2 Zonas mais Ativas',
+    const c = expectationReservoirCounts(rows);
+    expect(c).toEqual({ top: 20, bottom: 8, available: true });
+    expect(shown(rows)).toBe('20 / 8');
+    expect(expectationReservoirCountsTooltip(c, false)).toBe(
+      'Acumulação em 2 Zonas mais Ativas · Acima: 20 · Abaixo: 8 · clique para abrir a Acumulação em 2 Zonas mais Ativas',
     );
   });
 
@@ -136,21 +127,23 @@ describe('spec 0125: percentual da tela de 2 zonas', () => {
     const divergence2 = row({ zone: 8, mostActiveZones: [2, 3, 5], leastActiveZones: [1, 4] });
     const confluence = row({ zone: 8, mostActiveZones: [2, 3, 5], leastActiveZones: [6, 7] });
     const lowerDivergence = row({ zone: 1, mostActiveZones: [3, 4, 8], leastActiveZones: [6, 7] });
-    expect(expectationReservoirShare([divergence, divergence2, confluence, lowerDivergence]).count).toBe(4);
+    expect(expectationReservoirCounts([divergence, divergence2, confluence, lowerDivergence])).toEqual({
+      top: 3, bottom: 1, available: true,
+    });
   });
 
-  it('exclui do numerador as criptos que não entram na tela', () => {
+  it('não conta as criptos que não entram na tela', () => {
     const rows = [
-      row({ mostActiveZones: [3, 4, 5] }),
-      row({ mostActiveZones: [1, 4, 7] }),
+      row({ zone: 7, mostActiveZones: [3, 4, 5] }),
+      row({ zone: 8, mostActiveZones: [1, 4, 7] }),
       row({ mostActiveZones: undefined }),
       row({ mostActiveZones: [2, 2, 3] }),
-      row({ mostActiveZones: [7, 6, 1] }),
+      row({ zone: 8, mostActiveZones: [7, 6, 1] }),
     ];
-    expect(expectationReservoirShare(rows)).toEqual({ count: 1, total: 5, pct: 20 });
+    expect(expectationReservoirCounts(rows)).toEqual({ top: 1, bottom: 0, available: true });
   });
 
-  it('exclui linhas inválidas do numerador e do denominador e acompanha o tamanho do snapshot', () => {
+  it('não conta linhas inválidas e acompanha o tamanho do snapshot', () => {
     const invalid = [
       row({ status: 'loading' }),
       row({ status: 'error' }),
@@ -159,35 +152,35 @@ describe('spec 0125: percentual da tela de 2 zonas', () => {
       row({ zone: 9 }),
     ];
     const base = example();
-    expect(expectationReservoirShare([...base, ...invalid])).toEqual(expectationReservoirShare(base));
+    expect(expectationReservoirCounts([...base, ...invalid])).toEqual(expectationReservoirCounts(base));
 
-    const smaller = [...many(2), ...many(2, { mostActiveZones: [1, 4, 7] })];
-    expect(expectationReservoirShare(smaller)).toEqual({ count: 2, total: 4, pct: 50 });
+    const smaller = [...many(2, { zone: 1 }), ...many(2, { mostActiveZones: [1, 4, 7] })];
+    expect(expectationReservoirCounts(smaller)).toEqual({ top: 0, bottom: 2, available: true });
   });
 
-  it('mostra traço sem dados, 0% sem criptos na tela e usa as criptos disponíveis na carga parcial', () => {
+  it('mostra traços sem dados, 0 sem criptos na tela e usa as criptos disponíveis na carga parcial', () => {
     for (const rows of [[], [row({ status: 'loading' })]]) {
-      const s = expectationReservoirShare(rows);
-      expect(s).toEqual({ count: 0, total: 0, pct: undefined });
-      expect(shown(rows)).toBe('—');
-      expect(expectationReservoirShareTooltip(s, true)).toBe(TWO + ' · Calculando… · clique para abrir a ' + TWO);
-      expect(expectationReservoirShareTooltip(s, false)).toBe(TWO + ' · Nenhuma cripto disponível · clique para abrir a ' + TWO);
+      const c = expectationReservoirCounts(rows);
+      expect(c).toEqual({ top: 0, bottom: 0, available: false });
+      expect(shown(rows)).toBe('— / —');
+      expect(expectationReservoirCountsTooltip(c, true)).toBe(TWO + ' · Calculando… · clique para abrir a ' + TWO);
+      expect(expectationReservoirCountsTooltip(c, false)).toBe(TWO + ' · Nenhuma cripto disponível · clique para abrir a ' + TWO);
     }
 
     const none = many(136, { mostActiveZones: [3, 4, 5] });
-    expect(shown(none)).toBe('0%');
-    expect(expectationReservoirShareTooltip(expectationReservoirShare(none), false)).toContain('0/136 (0%)');
+    expect(shown(none)).toBe('0 / 0');
+    expect(expectationReservoirCountsTooltip(expectationReservoirCounts(none), false)).toContain('Acima: 0 · Abaixo: 0');
 
-    const partial = [row(), row({ mostActiveZones: [1, 4, 7] }), ...many(10, { status: 'loading' })];
-    expect(expectationReservoirShareTooltip(expectationReservoirShare(partial), true)).toContain('1/2 (50%)');
+    const partial = [row({ zone: 7 }), row({ mostActiveZones: [1, 4, 7] }), ...many(10, { status: 'loading' })];
+    expect(expectationReservoirCountsTooltip(expectationReservoirCounts(partial), true)).toContain('Acima: 1 · Abaixo: 0');
   });
 
   it('reutiliza o visual dos outros percentuais, à direita do ícone', () => {
     const b = button('market-expectation');
     expect(b).toContain(
-      '<span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct">—</span></button>',
+      '<span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct"><span class="accumulation-count-top">—</span><span class="accumulation-count-separator"> / </span><span class="accumulation-count-bottom">—</span></span></button>',
     );
-    expect(b).toContain('class="signal-share expectation-toggle neutral"');
+    expect(b).toContain('class="signal-share expectation-toggle"');
     expect(css).toContain('.status-levels .signal-share-pct { font-size: 13px; }');
     expect(css).toContain('.signal-share-pct { min-width: 34px; text-align: left; }');
     expect(css).toContain('.signal-share.neutral .signal-share-pct { color: var(--muted); }');
@@ -196,17 +189,16 @@ describe('spec 0125: percentual da tela de 2 zonas', () => {
   it('atualiza a cada ciclo com o snapshot completo, com a tela aberta ou fechada', () => {
     expect(fn('renderUnsafe')).toContain('\n  renderExpectationReservoirShare(snap);');
     const s = fn('renderExpectationReservoirShare');
-    expect(s).toContain('const share = expectationReservoirShare(snap.rows);');
-    expect(s).toContain('setShareText(expectationPctEl, formatSignalSharePct(share.pct));');
-    expect(s).toContain("expectationBtn.classList.toggle('neutral', share.total === 0);");
-    expect(s).toContain('setTip(expectationBtn, expectationReservoirShareTooltip(share, snap.loading));');
+    expect(s).toContain('const counts = expectationReservoirCounts(snap.rows);');
+    expect(s).toContain('setAccumulationCounts(expectationPctEl, counts);');
+    expect(s).toContain('setTip(expectationBtn, expectationReservoirCountsTooltip(counts, snap.loading));');
     expect(s).not.toMatch(/expectationReservoirOpen|filterMarketSignals|\bvisible\b|filterQuery/);
   });
 
-  it('o README documenta os novos nomes e o percentual', () => {
+  it('o README documenta os novos nomes e as contagens', () => {
     expect(readme).toContain('| "' + THREE + '" modal |');
     const line = readme.split('\n').find((l) => l.startsWith('| "' + TWO + '" modal |')) ?? '';
-    expect(line).toContain('Since spec 0125');
-    expect(line).toContain('40/136 (29%)');
+    expect(line).toContain('Since spec 0128');
+    expect(line).toContain('Acima: 20 · Abaixo: 8');
   });
 });

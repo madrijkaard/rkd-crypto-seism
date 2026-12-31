@@ -47,8 +47,8 @@ describe('spec 0048: botão de mola na linha de status', () => {
   it('é um botão desligado no início, com percentual (spec 0049) e tooltip inicial "Calculando…"', () => {
     expect(status).toContain(
       // Spec 0058: sem aria-pressed; o botão abre o modal do reservatório.
-      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal">' +
-        '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>',
+      '<button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas" aria-label="Acumulação em 3 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 3 Zonas mais Ativas" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal">' +
+        '<span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct"><span class="accumulation-count-top">—</span><span class="accumulation-count-separator"> / </span><span class="accumulation-count-bottom">—</span></span></button>',
     );
     expect(status).toContain('market-accumulation-pct');
     expect(html.match(/id="market-accumulation"/g)).toHaveLength(1);
