@@ -176,13 +176,13 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     expect((EXPECTATION_RESERVOIR_ICON.match(/<svg/g) ?? []).length).toBe(1);
   });
 
-  it('#market-expectation fica imediatamente à direita de #market-vs-btc', () => {
+  it('#market-expectation fica imediatamente à direita de #market-layers', () => {
     expect(html).toContain(
       '<button type="button" id="market-expectation" class="signal-share expectation-toggle" title="Expectativa de Mercado · clique para abrir" aria-label="Expectativa de Mercado · clique para abrir" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span></button>',
     );
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
+    expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-expectation');
     // Spec 0107: a previsão do tempo fica na última posição, à direita do "Expectativa de Mercado".
     expect(ids[ids.indexOf('market-expectation') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');

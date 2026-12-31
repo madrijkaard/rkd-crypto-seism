@@ -292,7 +292,7 @@ describe('spec 0117: integração no renderer', () => {
     ];
     for (const name of [
       'renderReservoir', 'applyBubbleMovement', 'renderExpectationReservoir',
-      'render', 'renderUnsafe', 'renderZoneChart', 'renderVsBtcChart', 'setAccumulationCell', 'setSignal',
+      'render', 'renderUnsafe', 'renderZoneChart', 'setAccumulationCell', 'setSignal',
     ]) {
       const block = functionBody(name);
       for (const token of tokens) expect(block, name + ': ' + token).not.toContain(token);

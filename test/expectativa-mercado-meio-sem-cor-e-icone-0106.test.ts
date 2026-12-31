@@ -81,7 +81,7 @@ describe('spec 0106: ícone de bola de cristal', () => {
     expect(html).toContain('id="market-expectation" class="signal-share expectation-toggle" title="Expectativa de Mercado · clique para abrir" aria-label="Expectativa de Mercado · clique para abrir"');
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
+    expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-expectation');
   });
 
   it('README não cita mais fundo branco no meio nem ícone de 3 faixas', () => {
