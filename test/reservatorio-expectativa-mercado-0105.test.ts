@@ -143,12 +143,12 @@ describe('spec 0105: entries, meta, vazio e tooltip', () => {
     expect(bottom.y + bottom.d / 2).toBeGreaterThan(2 * band);
   });
 
-  it('subtítulo com tempo gráfico, total e contagem por repartimento', () => {
-    expect(expectationReservoirMeta('15m', [6, 5, 7], 18)).toBe('15m · 18 criptos (7 acima · 5 no meio · 6 abaixo)');
-    expect(expectationReservoirMeta('1h', [0, 0, 1], 1)).toBe('1h · 1 cripto (1 acima · 0 no meio · 0 abaixo)');
+  it('subtítulo com tempo gráfico, total de paridades e último ciclo (spec 0126)', () => {
+    expect(expectationReservoirMeta('15m', 18)).toBe('15m · 18 paridades');
+    expect(expectationReservoirMeta('1h', 1)).toBe('1h · 1 paridade');
     const at = new Date(2026, 11, 20, 22, 0, 10).getTime();
-    expect(expectationReservoirMeta('15m', [6, 5, 7], 18, at)).toBe(
-      '15m · 18 criptos (7 acima · 5 no meio · 6 abaixo) · último ciclo ' + new Date(at).toLocaleTimeString(),
+    expect(expectationReservoirMeta('15m', 18, at)).toBe(
+      '15m · 18 paridades · último ciclo ' + new Date(at).toLocaleTimeString(),
     );
   });
 
@@ -167,10 +167,10 @@ describe('spec 0105: entries, meta, vazio e tooltip', () => {
 });
 
 describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
-  it('ícone SVG 22×22 (bola de cristal de previsão desde a spec 0106)', () => {
-    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/^<svg [^>]*width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">/);
+  it('ícone SVG 24×24 (ziguezague com linhas azuis desde a spec 0126)', () => {
+    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/^<svg [^>]*width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">/);
     expect(EXPECTATION_RESERVOIR_ICON.endsWith('</svg>')).toBe(true);
-    for (const c of ['#c4b5fd', '#6366f1', '#1e1b4b']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
+    for (const c of ['#4dabff', '#f0b90b', '#d1d4dc']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
     expect(EXPECTATION_RESERVOIR_ICON).not.toContain('#f4f6f8');
     expect((EXPECTATION_RESERVOIR_ICON.match(/<circle /g) ?? []).length).toBeGreaterThanOrEqual(1);
     expect((EXPECTATION_RESERVOIR_ICON.match(/<svg/g) ?? []).length).toBe(1);

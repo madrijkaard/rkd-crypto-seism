@@ -193,7 +193,7 @@ describe('spec 0114: estrutura compartilhada com a Acumulação em 3 Zonas mais 
       'Meio: zona atual em uma das 2 zonas mais ativas vizinhas',
       'Abaixo: zona atual abaixo das 2 zonas mais ativas vizinhas',
     ]);
-    expect(h.context.expectationMetaEl.textContent).toBe('15m · 6 criptos (2 acima · 1 no meio · 3 abaixo)');
+    expect(h.context.expectationMetaEl.textContent).toBe('15m · 6 paridades');
 
     const tank = h.tank();
     h.render([]);
@@ -443,7 +443,7 @@ describe('spec 0114: regras preservadas', () => {
     expect(eth.title).toBe('ETHUSDT · Zona Z2 · Abaixo do par Z4–Z5');
   });
 
-  it('mantém o modal, o ícone de bola de cristal e as 5 camadas da Acumulação em 3 Zonas mais Ativas', () => {
+  it('mantém o modal, o ícone de ziguezague azul e as 5 camadas da Acumulação em 3 Zonas mais Ativas', () => {
     const start = html.indexOf('id="expectation-reservoir-backdrop"');
     const modal = html.slice(start, html.indexOf('id="expectation-reservoir-body"'));
     expect(modal).toContain('class="reservoir-backdrop"');
@@ -451,7 +451,8 @@ describe('spec 0114: regras preservadas', () => {
     expect(modal).toContain('class="reservoir-head"');
     expect(modal).toContain('id="expectation-reservoir-close" class="reservoir-close"');
     expect(renderer).toContain('expectationIcon.innerHTML = EXPECTATION_RESERVOIR_ICON;');
-    expect(EXPECTATION_RESERVOIR_ICON).toContain('expectation-crystal-sphere-0106');
+    expect(EXPECTATION_RESERVOIR_ICON).toContain('expectation-band-0126');
+    expect(EXPECTATION_RESERVOIR_ICON).toContain('stroke="#4dabff"');
 
     const h = harness();
     h.context.buildAccumulation();

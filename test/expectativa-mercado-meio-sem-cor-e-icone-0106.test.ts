@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-icon';
 
-// Spec 0106: repartimento do meio da "Acumulação em 2 Zonas mais Ativas" sem cor e novo ícone de bola de cristal.
+// Spec 0106: repartimento do meio da "Acumulação em 2 Zonas mais Ativas" sem cor; ícone substituído pela spec 0126.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -50,30 +50,30 @@ describe('spec 0106: repartimento do meio sem cor', () => {
   });
 });
 
-describe('spec 0106: ícone de bola de cristal', () => {
-  it('mantém constante, tamanho 22×22, viewBox e aria-hidden', () => {
-    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/^<svg [^>]*width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">/);
+describe('spec 0106 e 0126: ícone, botão e README', () => {
+  it('mantém constante, tamanho 24×24, viewBox e aria-hidden', () => {
+    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/^<svg [^>]*width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">/);
     expect(EXPECTATION_RESERVOIR_ICON.endsWith('</svg>')).toBe(true);
     expect((EXPECTATION_RESERVOIR_ICON.match(/<svg/g) ?? []).length).toBe(1);
   });
 
-  it('desenha esfera violeta/índigo com gradiente radial e borda luminosa', () => {
-    expect(EXPECTATION_RESERVOIR_ICON).toContain('<radialGradient id="expectation-crystal-sphere-0106"');
-    for (const c of ['#c4b5fd', '#6366f1', '#1e1b4b']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
-    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/<circle [^>]*fill="url\(#expectation-crystal-sphere-0106\)"[^>]*stroke="#ddd6fe"/);
+  it('desenha duas linhas paralelas azuis (spec 0126)', () => {
+    expect(EXPECTATION_RESERVOIR_ICON.match(/<line [^>]*>/g)).toEqual([
+      '<line x1="2" y1="5" x2="22" y2="5" stroke="#4dabff" stroke-width="1.6"/>',
+      '<line x1="2" y1="19" x2="22" y2="19" stroke="#4dabff" stroke-width="1.6"/>',
+    ]);
   });
 
-  it('tem brilho especular, faísca de 4 pontas, traço de tendência e pedestal', () => {
-    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/<path d="M6\.3 8\.6[^"]*" fill="none" stroke="#ffffff"/);
-    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/fill="#fef9c3" stroke="#ffffff"/);
-    expect(EXPECTATION_RESERVOIR_ICON).toContain('stroke="#6ee7b7"');
-    expect(EXPECTATION_RESERVOIR_ICON).toContain('stroke="#a7f3d0"');
-    expect(EXPECTATION_RESERVOIR_ICON).toContain('fill="url(#expectation-crystal-base-0106)"');
-    for (const c of ['#94a3b8', '#475569', '#cbd5e1']) expect(EXPECTATION_RESERVOIR_ICON).toContain(c);
+  it('mantém a faixa translúcida âmbar e o ziguezague claro', () => {
+    expect(EXPECTATION_RESERVOIR_ICON).toContain('<linearGradient id="expectation-band-0126"');
+    expect(EXPECTATION_RESERVOIR_ICON).toContain('stop-color="#f0b90b"');
+    expect(EXPECTATION_RESERVOIR_ICON).toMatch(/<polyline [^>]*stroke="#d1d4dc"/);
   });
 
-  it('não usa mais o ícone antigo de 3 faixas', () => {
-    for (const c of ['#f4f6f8', '#22c55e', '#ef4444', 'expectation-icon-clip-0105']) expect(EXPECTATION_RESERVOIR_ICON).not.toContain(c);
+  it('não usa mais o ícone antigo de 3 faixas nem a bola de cristal', () => {
+    for (const c of ['#f4f6f8', '#22c55e', '#ef4444', 'expectation-icon-clip-0105', 'expectation-crystal']) {
+      expect(EXPECTATION_RESERVOIR_ICON).not.toContain(c);
+    }
   });
 
   it('hover do botão em violeta translúcido, mantendo posição, title e aria-label', () => {
@@ -84,9 +84,10 @@ describe('spec 0106: ícone de bola de cristal', () => {
     expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');
   });
 
-  it('README não cita mais fundo branco no meio nem ícone de 3 faixas', () => {
+  it('README descreve o novo ícone e não cita mais fundo branco no meio nem ícone de 3 faixas', () => {
     expect(readme).not.toContain('with a white background and dark high-contrast circles');
     expect(readme).not.toContain('a button with a 3-layer reservoir icon');
-    expect(readme).toContain('crystal ball icon');
+    expect(readme).toContain('Since spec 0126, this button uses the same zigzag icon');
+    expect(readme).not.toContain('crystal ball icon');
   });
 });
