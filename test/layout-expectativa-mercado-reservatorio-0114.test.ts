@@ -10,7 +10,7 @@ import { zoneColor } from '../app/shared/zone-colors';
 import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-icon';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
-// Spec 0114: a Expectativa de Mercado segue o visual da Zona de Acumulação em 5 Níveis, sem mudar as regras.
+// Spec 0114: a Zona de Acumulação dos 2 Níveis Mais Ativos segue o visual da Zona de Acumulação em 5 Níveis, sem mudar as regras.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -434,7 +434,7 @@ describe('spec 0114: regras preservadas', () => {
       }
     }
 
-    h.render([{ ...top, leastActiveZones: [6, 7] }, { ...bottom, leastActiveZones: [3, 6] }, mid]);
+    h.render([{ ...top, leastActiveZones: [3, 6] }, { ...bottom, leastActiveZones: [3, 6] }, mid]);
     expect(h.dot('SOL')).toBe(sol);
     expect(h.dot('ETH')).toBe(eth);
     expect(sol.className).toBe('expectation-dot expectation-dot--top');

@@ -310,7 +310,11 @@ describe('spec 0117: integração no renderer', () => {
       const rel = path.join('app', file).split(path.sep).join('/');
       if (rel === 'app/renderer/renderer.ts' || rel === 'app/shared/accumulation-reservoir.ts') continue;
       const content = read('app', file);
-      for (const token of tokens) expect(content, rel).not.toContain(token);
+      for (const token of tokens) {
+        // Spec 0121: a Zona de Acumulação dos 2 Níveis Mais Ativos tem a própria dica de confluência.
+        if (rel === 'app/shared/expectation-reservoir.ts' && (token === 'Confluência de alta' || token === 'Confluência de baixa')) continue;
+        expect(content, rel).not.toContain(token);
+      }
     }
   });
 
@@ -483,11 +487,15 @@ describe('spec 0117: CSS', () => {
     }
   });
 
-  it('toda regra de confluência fica restrita à Zona de Acumulação em 5 Níveis', () => {
+  it('toda regra de confluência fica restrita às duas telas de Zona de Acumulação', () => {
     const found = rules.filter((r) => r.selector.includes('confluence'));
-    expect(found.map((r) => r.selector)).toEqual([selector]);
+    const expectationSelector = '#expectation-reservoir-bubbles .expectation-dot.expectation-dot--confluence .expectation-dot-inner';
+    expect(found.map((r) => r.selector)).toEqual([selector, expectationSelector]);
     for (const r of found) {
-      for (const part of r.selector.split(',')) expect(part.trim().startsWith('#accumulation-reservoir-bubbles ')).toBe(true);
+      for (const part of r.selector.split(',')) {
+        const prefix = r.selector === selector ? '#accumulation-reservoir-bubbles ' : '#expectation-reservoir-bubbles ';
+        expect(part.trim().startsWith(prefix)).toBe(true);
+      }
       expect(r.selector).not.toContain(':hover');
       expect(r.body).not.toMatch(/border|outline|transition|width|height|!important|pointer-events/);
     }

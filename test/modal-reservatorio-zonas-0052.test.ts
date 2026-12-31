@@ -137,13 +137,13 @@ describe('layout do reservatório', () => {
 });
 
 describe('tela', () => {
-  it('#market-weather é botão de #status-levels, com ícone e percentual (spec 0107: último da linha, após o botão Expectativa de Mercado)', () => {
+  it('#market-weather é botão de #status-levels, com ícone e percentual (spec 0107: último da linha, após o botão Zona de Acumulação dos 2 Níveis Mais Ativos)', () => {
     expect(html).toContain('<button type="button" id="market-weather" class="weather weather-toggle"');
     expect(html).not.toContain('<span id="market-weather"');
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct') && !id.endsWith('-2x'));
     expect(ids).toContain('market-weather');
-    // Spec 0107: a previsão do tempo passou para a última posição, imediatamente à direita do botão "Expectativa de Mercado".
+    // Spec 0107: a previsão do tempo passou para a última posição, imediatamente à direita do botão "Zona de Acumulação dos 2 Níveis Mais Ativos".
     expect(ids[ids.indexOf('market-expectation') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
     const btn = html.slice(html.indexOf('id="market-weather"'), html.indexOf('</button>', html.indexOf('id="market-weather"')));

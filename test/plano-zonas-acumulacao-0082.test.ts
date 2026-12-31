@@ -28,7 +28,7 @@ const rule = (selector: string): string => {
 };
 
 describe('spec 0082: botão de camadas', () => {
-  it('fica entre o botão Zona de Acumulação e o botão Expectativa de Mercado, sem percentual', () => {
+  it('fica entre o botão Zona de Acumulação e o botão Zona de Acumulação dos 2 Níveis Mais Ativos, sem percentual', () => {
     expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>');
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([

@@ -15,7 +15,7 @@ import {
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 import { zoneColor } from '../app/shared/zone-colors';
 
-// Spec 0113: na Expectativa de Mercado, círculos cinza claro quando a zona atual ("Acima" ou "Abaixo")
+// Spec 0113: na Zona de Acumulação dos 2 Níveis Mais Ativos, círculos cinza claro quando a zona atual ("Acima" ou "Abaixo")
 // e as 2 zonas menos ativas estão em lados opostos do par de zonas mais ativas vizinhas.
 
 const root = path.resolve(__dirname, '..');
@@ -260,7 +260,7 @@ describe('spec 0113: integração no renderer', () => {
 
   it('adiciona e remove a classe no mesmo círculo e restaura a dica', () => {
     for (const [divergent, least, normalClass] of [
-      [above(), [6, 7], 'expectation-dot expectation-dot--top'],
+      [above(), [3, 6], 'expectation-dot expectation-dot--top'],
       [below(), [3, 6], 'expectation-dot expectation-dot--bottom'],
     ] as [MonitorRow, number[], string][]) {
       const h = harness();
@@ -315,7 +315,7 @@ describe('spec 0113: integração no renderer', () => {
 
   it('avalia cada cripto separadamente e trata linha não encontrada como sem divergência', () => {
     const h = harness();
-    h.render([above(), { ...above(), symbol: 'ETHUSDT', leastActiveZones: [6, 7] }]);
+    h.render([above(), { ...above(), symbol: 'ETHUSDT', leastActiveZones: [3, 6] }]);
     expect(h.sol().dot.className).toContain('expectation-dot--divergence');
     expect(h.elements.get('ETHUSDT')!.dot.className).toBe('expectation-dot expectation-dot--top');
 
@@ -340,7 +340,7 @@ describe('spec 0113: integração no renderer', () => {
     expect(h.elements.has('SOLUSDT')).toBe(false);
     expect(first.dot.removed).toBe(true);
 
-    h.render([{ ...above(), leastActiveZones: [6, 7] }]);
+    h.render([{ ...above(), leastActiveZones: [3, 6] }]);
     const second = h.sol();
     expect(second).not.toBe(first);
     expect(second.dot.className).toBe('expectation-dot expectation-dot--top');
@@ -351,7 +351,7 @@ describe('spec 0113: integração no renderer', () => {
     expect(h.sol().dot.className).toBe('expectation-dot expectation-dot--top expectation-dot--divergence');
 
     h.context.close();
-    h.snapshot([above()].map((r) => ({ ...r, leastActiveZones: [6, 7] })));
+    h.snapshot([above()].map((r) => ({ ...r, leastActiveZones: [3, 6] })));
     h.context.open();
     expect(h.sol().dot.className).toBe('expectation-dot expectation-dot--top');
   });
@@ -458,9 +458,9 @@ describe('spec 0113: README', () => {
   it('documenta a divergência na linha do modal em Mapped features', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| Market Expectation 3-layer reservoir button and modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação dos 2 Níveis Mais Ativos" modal |'));
     expect(line).toBeDefined();
-    const added = line!.slice(line!.indexOf('Since spec 0113'));
+    const added = line!.slice(line!.indexOf('Since spec 0113'), line!.indexOf('Since spec 0121'));
     expect(line).toContain('Since spec 0113');
     for (const text of [
       'light gray',

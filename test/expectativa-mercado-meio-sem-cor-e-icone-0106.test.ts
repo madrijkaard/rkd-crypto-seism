@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-icon';
 
-// Spec 0106: repartimento do meio da "Expectativa de Mercado" sem cor e novo ícone de bola de cristal.
+// Spec 0106: repartimento do meio da "Zona de Acumulação dos 2 Níveis Mais Ativos" sem cor e novo ícone de bola de cristal.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -78,7 +78,7 @@ describe('spec 0106: ícone de bola de cristal', () => {
 
   it('hover do botão em violeta translúcido, mantendo posição, title e aria-label', () => {
     expect(rule('.expectation-toggle:hover')).toContain('background: rgba(139, 92, 246, 0.16)');
-    expect(html).toContain('id="market-expectation" class="signal-share expectation-toggle" title="Expectativa de Mercado · clique para abrir" aria-label="Expectativa de Mercado · clique para abrir"');
+    expect(html).toContain('id="market-expectation" class="signal-share expectation-toggle" title="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir" aria-label="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir"');
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-expectation');
