@@ -1,5 +1,5 @@
 /**
- * Spec 0105: Zona de Acumulação dos 2 Níveis Mais Ativos (3 camadas), aberta pelo botão à direita do "Plano cartesiano de Zonas e Acumulação".
+ * Spec 0105: Zona de Acumulação dos 2 Níveis Mais Ativos (3 camadas), aberta pelo botão à direita do "Criptos em Sobrecompra ou Sobrevenda".
  * Entram as criptos ok, com zona atual válida (1..8), cujas 3 zonas mais ativas têm exatamente 2 zonas vizinhas
  * imediatas sem lacunas (em qualquer ordem). Quando as 3 já são vizinhas imediatas, a cripto pertence ao estágio
  * seguinte (Zona de Acumulação em 5 Níveis) e fica de fora.

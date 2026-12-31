@@ -254,9 +254,6 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 .stack-chart-axis-label { position: absolute; color: var(--text); font-size: 13px; white-space: nowrap; }
 .stack-chart-axis-label.x { left: 50%; bottom: -44px; transform: translateX(-50%); }
 .stack-chart-axis-label.y { left: -56px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
-.stack-chart-circles { position: absolute; inset: 0; }
-.stack-chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
-.stack-chart-empty[hidden] { display: none; }
 
 /* Spec 0076: faixa do label das zonas contabilizadas no plano cartesiano. */
 .stack-chart-selection { flex: none; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; color: var(--muted); font-size: 13px; overflow-x: auto; white-space: nowrap; }
@@ -264,18 +261,11 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 /* Spec 0077: contornos do "Detalhe" nos quadrados do label do plano cartesiano; espaçamento para o brilho não ser cortado. */
 .stack-chart-selection { min-height: 48px; padding: 10px 6px; }
 
-/* Spec 0078: barra superior com o label e a tabela de grupos. */
+/* Spec 0078; spec 0122: barra superior com a instrução de clique. */
 .stack-chart-toolbar { flex: none; display: flex; align-items: center; gap: 12px; }
-.stack-chart-groups { flex: none; border-collapse: collapse; }
-.stack-chart-groups td { border: 1px solid var(--border); padding: 0; text-align: center; }
-.stack-chart-groups button { display: block; min-width: 44px; padding: 5px 8px; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
-.stack-chart-groups button:hover { background: rgba(56, 189, 248, 0.10); }
-.stack-chart-groups button[aria-pressed="true"] { background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 600; box-shadow: inset 0 0 0 1px #38bdf8; }
-.stack-chart-groups button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-/* Spec 0079: isola a tabela de grupos das regras globais da tabela principal (table { width: 100% } e tbody tr:hover). */
 .stack-chart-toolbar { flex-wrap: nowrap; }
 
-/* Spec 0082: botão de camadas e modal do Plano cartesiano de Zonas e Acumulação. */
+/* Spec 0082: botão de camadas e modal da tela "Criptos em Sobrecompra ou Sobrevenda". */
 .layers-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .layers-toggle:hover { background: rgba(245, 158, 11, 0.12); }
 .layers-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
@@ -284,23 +274,50 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 #zone-chart-close:hover { background: var(--border); }
 #zone-chart-meta { color: var(--muted); font-size: 12px; }
 .zone-chart-band { position: absolute; top: 0; bottom: 0; width: 12.5%; opacity: 0.08; pointer-events: none; }
-.zone-chart-circle { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 2px solid #9ca3af; color: #f8fafc; font-size: 11px; font-weight: 600; overflow: visible; cursor: pointer; z-index: 1; transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), top 900ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms ease, height 300ms ease, font-size 300ms ease, border-color 200ms ease; }
+.zone-chart-circle { position: relative; flex: none; width: 44px; height: 44px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 2px solid #9ca3af; color: #f8fafc; font-size: 11px; font-weight: 600; overflow: visible; cursor: pointer; z-index: 1; transition: width 300ms ease, height 300ms ease, font-size 300ms ease, border-color 200ms ease; }
 .zone-chart-circle--top { border-color: #4dabff; }
 .zone-chart-circle--bottom { border-color: #ff9f1c; }
 .zone-chart-circle:hover { z-index: 10; }
 .zone-chart-circle--selected { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #38bdf8; z-index: 9; }
-.zone-chart[data-group="20"] .zone-chart-circle { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 12px; }
-.zone-chart[data-group="40"] .zone-chart-circle { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 11px; }
-.zone-chart[data-group="60"] .zone-chart-circle { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 10px; }
-.zone-chart[data-group="80"] .zone-chart-circle { width: 28px; height: 28px; margin: -14px 0 0 -14px; font-size: 9px; border-width: 1.5px; }
-.zone-chart[data-group="100+"] .zone-chart-circle { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 8px; border-width: 1.5px; }
-/* Spec 0082: isola a tabela de grupos do novo modal das regras globais (table { width: 100% } e tbody tr:hover) e mantém a instrução flexível à esquerda. */
+/* Spec 0082; spec 0122: mantém a instrução de clique flexível na barra superior. */
 .stack-chart-toolbar #zone-chart-selection { flex: 1; min-width: 0; }
-#zone-chart-groups { width: auto; flex: none; border-collapse: collapse; }
-#zone-chart-groups td { padding: 0; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
-#zone-chart-groups tr:hover, #zone-chart-groups tbody tr:hover { background: none; }
 #zone-chart-detail.stack-chart-detail { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; pointer-events: auto; max-width: min(560px, calc(100% - 32px)); }
 @media (prefers-reduced-motion: reduce) { .zone-chart-circle { transition: none; } }
+
+
+/* Spec 0122: círculos lado a lado dentro dos quadrados neon azul e laranja. */
+.zone-chart-list {
+  position: absolute;
+  bottom: 0%;
+  width: 37.5%;
+  height: 40%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  z-index: 1;
+}
+.zone-chart-list--blue { left: 0%; }
+.zone-chart-list--orange { left: 62.5%; }
+.zone-chart-list-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+.zone-chart-list-empty[hidden] { display: none; }
 
 /* Spec 0083: contorno externo neon azul (igual ao de sobrecompra, .zone-aura-up) de Z1 a Z3 entre 0% e 40% de Acumulação. */
 .zone-chart-highlight { position: absolute; left: 0%; bottom: 0%; width: 37.5%; height: 40%; box-sizing: border-box; background: transparent; pointer-events: none; z-index: 0; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
@@ -322,7 +339,7 @@ td.extreme-var { overflow: visible; }
 @keyframes extreme-reservoir-flash-high { 0% { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(77, 171, 255, 0.6), 0 0 6px 2px rgba(77, 171, 255, 0.35); } }
 @keyframes extreme-reservoir-flash-low { 0% { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.6), 0 0 6px 2px rgba(255, 159, 28, 0.35); } }
 @keyframes extreme-reservoir-flash-extreme { 0% { box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); } 100% { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 0 6px 2px rgba(255, 255, 255, 0.35); } }
-/* Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Plano cartesiano de Zonas e Acumulação") e reservatório de 3 camadas. */
+/* Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Criptos em Sobrecompra ou Sobrevenda") e reservatório de 3 camadas. */
 .expectation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .expectation-toggle:hover { background: rgba(139, 92, 246, 0.16); }
 .expectation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }

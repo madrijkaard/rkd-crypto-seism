@@ -55,7 +55,7 @@ import { applySnapshotToBtcVariationQueue, btcVariationCellTrend, btcVariationSl
 import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVariationFillMap, zoneVariationTooltip, type ZoneVariationFlash } from '../shared/zone-variation-reservoir.js';
 // Spec 0067: pilha de 5 níveis na coluna "Acumulação".
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
-// Spec 0082: plano cartesiano de zonas e acumulação.
+// Spec 0082: tela "Criptos em Sobrecompra ou Sobrevenda".
 import { LAYERS_ICON } from '../shared/layers-icon.js';
 // Spec 0105: reservatório de 3 camadas "Zona de Acumulação dos 2 Níveis Mais Ativos".
 import { EXPECTATION_RESERVOIR_ICON } from '../shared/expectation-reservoir-icon.js';
@@ -79,16 +79,20 @@ import {
   scheduleSoundAlarmBurst,
   type MarketSoundSignal,
 } from '../shared/market-sound-alarm.js';
-import { zoneChartPoints, zoneChartXRatio, zoneChartPointTooltip, ZONE_CHART_ZONES, type ZoneChartPoint } from '../shared/zone-chart.js';
-// Spec 0082; spec 0118: utilitários do Plano cartesiano de Zonas e Acumulação.
 import {
-  stackChartYRatio,
+  zoneChartPoints,
+  zoneChartXRatio,
+  zoneChartPointTooltip,
+  zoneChartRegion,
+  zoneChartSortPoints,
+  zoneChartLayoutSize,
+  ZONE_CHART_ZONES,
+  type ZoneChartPoint,
+  type ZoneChartRegion,
+} from '../shared/zone-chart.js';
+// Spec 0082; spec 0118: utilitários da tela "Criptos em Sobrecompra ou Sobrevenda".
+import {
   stackChartEmptyMessage,
-  stackChartGroupRows,
-  stackChartGroupKey,
-  stackChartGroupTitle,
-  STACK_CHART_DEFAULT_GROUP,
-  type StackChartGroup,
   STACK_CHART_Y_TICKS,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
@@ -476,7 +480,7 @@ function renderTooltip(): void {
   const highlights = zoneHighlights(row.path);
   row.path.forEach((z, i) => {
     const badge = zoneBadge(z);
-    // Spec 0077; spec 0118: contornos aplicados pelo mesmo auxiliar usado no painel do Plano cartesiano de Zonas e Acumulação.
+    // Spec 0077; spec 0118: contornos aplicados pelo mesmo auxiliar usado no painel da tela "Criptos em Sobrecompra ou Sobrevenda".
     applyZoneAura(badge, i, highlights);
     path.appendChild(badge);
   });
@@ -1314,7 +1318,7 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Spec 0118: auxiliares mantidos para o Plano cartesiano de Zonas e Acumulação (a tela "Volatilidade por Acumulação" foi removida).
+// Spec 0118: auxiliares mantidos para a tela "Criptos em Sobrecompra ou Sobrevenda" (a tela "Volatilidade por Acumulação" foi removida).
 
 const STACK_SELECTION_HINT = 'Clique em um círculo para ver as zonas contabilizadas';
 function stackEl(cls: string, text?: string): HTMLDivElement {
@@ -1347,7 +1351,7 @@ function applyZoneAura(badge: HTMLSpanElement, i: number, highlights: ZoneHighli
 }
 
 // ---------------------------------------------------------------------------
-// Spec 0082: botão de camadas e modal do Plano cartesiano de Zonas e Acumulação.
+// Spec 0082: botão de camadas e modal da tela "Criptos em Sobrecompra ou Sobrevenda".
 
 const layersBtn = $<HTMLButtonElement>('#market-layers');
 const layersIcon = $<HTMLSpanElement>('#market-layers-icon');
@@ -1355,16 +1359,14 @@ const zoneBackdrop = $<HTMLDivElement>('#zone-chart-backdrop');
 const zoneCloseBtn = $<HTMLButtonElement>('#zone-chart-close');
 const zoneMetaEl = $<HTMLSpanElement>('#zone-chart-meta');
 const zoneBody = $<HTMLDivElement>('#zone-chart-body');
-const zoneTitleEl = $<HTMLHeadingElement>('#zone-chart-title');
-const zoneGroupButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#zone-chart-groups button'));
 let zoneChartOpen = false;
-let zoneChartGroup: StackChartGroup = STACK_CHART_DEFAULT_GROUP;
 let zoneSelectedSymbol: string | undefined;
 let zoneSelectionEl: HTMLDivElement | undefined;
 let zoneDetailEl: HTMLDivElement | undefined;
 let zoneChart: HTMLDivElement | undefined;
 let zonePlot: HTMLDivElement | undefined;
-let zoneEmpty: HTMLDivElement | undefined;
+const zoneListEls = new Map<ZoneChartRegion, HTMLDivElement>();
+const zoneListEmptyEls = new Map<ZoneChartRegion, HTMLDivElement>();
 const zoneCircleEls = new Map<string, HTMLDivElement>();
 layersIcon.innerHTML = LAYERS_ICON;
 
@@ -1373,12 +1375,20 @@ function buildZoneChart(): void {
   const chart = document.createElement('div');
   chart.id = 'zone-chart';
   chart.className = 'stack-chart zone-chart';
-  chart.dataset.group = stackChartGroupKey(zoneChartGroup);
   const plot = document.createElement('div');
   plot.className = 'stack-chart-plot';
-  const circles = document.createElement('div');
-  circles.className = 'stack-chart-circles';
-  plot.append(circles);
+  // Spec 0122: círculos lado a lado dentro dos quadrados azul e laranja.
+  for (const region of ['blue', 'orange'] as ZoneChartRegion[]) {
+    const list = document.createElement('div');
+    list.className = 'zone-chart-list zone-chart-list--' + region;
+    const message = document.createElement('div');
+    message.className = 'zone-chart-list-empty';
+    message.hidden = true;
+    list.append(message);
+    plot.append(list);
+    zoneListEls.set(region, list);
+    zoneListEmptyEls.set(region, message);
+  }
   // Spec 0083: contorno externo neon azul de Z1 a Z3 entre 0% e 40% de Acumulação.
   const highlight = document.createElement('div');
   highlight.className = 'zone-chart-highlight';
@@ -1389,10 +1399,7 @@ function buildZoneChart(): void {
   highlightDown.className = 'zone-chart-highlight zone-chart-highlight--down';
   highlightDown.setAttribute('aria-hidden', 'true');
   plot.append(highlightDown);
-  const empty = document.createElement('div');
-  empty.className = 'stack-chart-empty';
-  empty.hidden = true;
-  chart.append(plot, empty);
+  chart.append(plot);
   const detail = document.createElement('div');
   detail.id = 'zone-chart-detail';
   detail.className = 'tooltip stack-chart-detail';
@@ -1405,23 +1412,17 @@ function buildZoneChart(): void {
   zoneSelectionEl = zoneBody.querySelector<HTMLDivElement>('#zone-chart-selection') ?? undefined;
   zoneChart = chart;
   zonePlot = plot;
-  zoneEmpty = empty;
 }
 
 function renderZoneChart(): void {
   buildZoneChart();
   const plot = zonePlot!;
-  const circles = plot.querySelector<HTMLDivElement>('.stack-chart-circles')!;
-  const points = snapshot ? zoneChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, zoneChartGroup)) : [];
-  const groupKey = stackChartGroupKey(zoneChartGroup);
-  if (zoneChart!.dataset.group !== groupKey) zoneChart!.dataset.group = groupKey;
-  const title = 'Plano cartesiano de Zonas e Acumulação · ' + stackChartGroupTitle(zoneChartGroup);
-  if (zoneTitleEl.textContent !== title) zoneTitleEl.textContent = title;
-  syncZoneGroupButtons();
+  // Spec 0122: analisa todas as criptos válidas do snapshot, sem recorte por marketcap.
+  const points = snapshot ? zoneChartPoints(snapshot.rows) : [];
   const meta = snapshot ? reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt) : '';
   if (zoneMetaEl.textContent !== meta) zoneMetaEl.textContent = meta;
 
-  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles):not(.zone-chart-highlight)'))) el.remove();
+  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.zone-chart-list):not(.zone-chart-highlight)'))) el.remove();
   for (const t of STACK_CHART_Y_TICKS) {
     const bottom = (t / 100) * 100 + '%';
     if (t > 0) {
@@ -1450,35 +1451,63 @@ function renderZoneChart(): void {
   plot.append(stackEl('stack-chart-axis-label x', 'Zona atual'));
   plot.append(stackEl('stack-chart-axis-label y', 'Acumulação (%)'));
 
-  const emptyMsg = points.length === 0 ? stackChartEmptyMessage(!snapshot || snapshot.loading) : undefined;
-  if (emptyMsg !== undefined && zoneEmpty!.textContent !== emptyMsg) zoneEmpty!.textContent = emptyMsg;
-  zoneEmpty!.hidden = emptyMsg === undefined;
-
-  const seen = new Set<string>();
+  const loading = !snapshot || (snapshot.loading && points.length === 0);
+  const byRegion: Record<ZoneChartRegion, ZoneChartPoint[]> = { blue: [], orange: [] };
   for (const p of points) {
-    seen.add(p.symbol);
-    let el = zoneCircleEls.get(p.symbol);
-    if (!el) {
-      el = document.createElement('div');
-      el.className = 'zone-chart-circle';
-      el.dataset.symbol = p.symbol;
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        zoneSelectedSymbol = el!.dataset.symbol;
-        renderZoneChart();
-      });
-      zoneCircleEls.set(p.symbol, el);
-      circles.append(el);
+    const region = zoneChartRegion(p);
+    if (region) byRegion[region].push(p);
+  }
+  const shownPoints: ZoneChartPoint[] = [];
+  const seen = new Set<string>();
+  for (const region of ['blue', 'orange'] as ZoneChartRegion[]) {
+    const list = zoneListEls.get(region)!;
+    const message = zoneListEmptyEls.get(region)!;
+    const items = zoneChartSortPoints(byRegion[region]);
+    shownPoints.push(...items);
+    const size = zoneChartLayoutSize(items.length, list.clientWidth, list.clientHeight);
+    for (const p of items) {
+      seen.add(p.symbol);
+      let el = zoneCircleEls.get(p.symbol);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'zone-chart-circle';
+        el.dataset.symbol = p.symbol;
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          zoneSelectedSymbol = el!.dataset.symbol;
+          renderZoneChart();
+        });
+        zoneCircleEls.set(p.symbol, el);
+      }
+      if (el.parentElement !== list) list.append(el);
+      if (el.textContent !== p.label) el.textContent = p.label;
+      el.classList.toggle('zone-chart-circle--top', p.lastExtreme === 'top');
+      el.classList.toggle('zone-chart-circle--bottom', p.lastExtreme === 'bottom');
+      const tip = zoneChartPointTooltip(p);
+      if (el.title !== tip) el.title = tip;
+      const diameter = size.diameter + 'px';
+      if (el.style.width !== diameter) {
+        el.style.width = diameter;
+        el.style.height = diameter;
+      }
+      const fontSize = size.fontSize + 'px';
+      if (el.style.fontSize !== fontSize) el.style.fontSize = fontSize;
+      const borderWidth = size.borderWidth + 'px';
+      if (el.style.borderWidth !== borderWidth) el.style.borderWidth = borderWidth;
     }
-    if (el.textContent !== p.label) el.textContent = p.label;
-    el.classList.toggle('zone-chart-circle--top', p.lastExtreme === 'top');
-    el.classList.toggle('zone-chart-circle--bottom', p.lastExtreme === 'bottom');
-    const tip = zoneChartPointTooltip(p);
-    if (el.title !== tip) el.title = tip;
-    const left = (zoneChartXRatio(p.zone) * 100).toFixed(2) + '%';
-    const top = (stackChartYRatio(p.pct) * 100).toFixed(2) + '%';
-    if (el.style.left !== left) el.style.left = left;
-    if (el.style.top !== top) el.style.top = top;
+    // Mantém a ordem alfabética sem recriar os círculos que já estão no lugar.
+    let cursor: ChildNode | null = message.nextSibling;
+    for (const p of items) {
+      const el = zoneCircleEls.get(p.symbol)!;
+      if (cursor === el) {
+        cursor = cursor.nextSibling;
+      } else {
+        list.insertBefore(el, cursor);
+      }
+    }
+    const text = items.length === 0 ? (loading ? stackChartEmptyMessage(true) : 'Nenhuma cripto') : '';
+    if (message.textContent !== text) message.textContent = text;
+    message.hidden = text === '';
   }
   for (const [symbol, el] of zoneCircleEls) {
     if (!seen.has(symbol)) {
@@ -1491,7 +1520,7 @@ function renderZoneChart(): void {
     el.classList.toggle('zone-chart-circle--selected', symbol === zoneSelectedSymbol);
   }
   if (zoneSelectionEl && zoneSelectionEl.textContent !== STACK_SELECTION_HINT) zoneSelectionEl.textContent = STACK_SELECTION_HINT;
-  renderZoneDetail(points);
+  renderZoneDetail(shownPoints);
 }
 
 function renderZoneDetail(points: readonly ZoneChartPoint[]): void {
@@ -1535,7 +1564,7 @@ function renderZoneDetail(points: readonly ZoneChartPoint[]): void {
 function openZoneChart(): void {
   zoneChartOpen = true;
   zoneSelectedSymbol = undefined;
-  zoneChartGroup = STACK_CHART_DEFAULT_GROUP;
+  for (const list of zoneListEls.values()) list.scrollTop = 0;
   zoneBackdrop.hidden = false;
   buildZoneChart();
   renderZoneChart();
@@ -1548,25 +1577,6 @@ function closeZoneChart(): void {
   zoneSelectedSymbol = undefined;
   zoneBackdrop.hidden = true;
   layersBtn.focus();
-}
-
-function syncZoneGroupButtons(): void {
-  const key = stackChartGroupKey(zoneChartGroup);
-  for (const b of zoneGroupButtons) {
-    const on = b.dataset.group === key;
-    b.setAttribute('aria-pressed', String(on));
-    b.classList.toggle('active', on);
-  }
-}
-
-for (const b of zoneGroupButtons) {
-  b.addEventListener('click', () => {
-    const key = b.dataset.group;
-    const group: StackChartGroup = key === '100+' ? 'all' : (Number(key) as StackChartGroup);
-    if (group === zoneChartGroup) return;
-    zoneChartGroup = group;
-    renderZoneChart();
-  });
 }
 
 layersBtn.addEventListener('click', () => openZoneChart());
@@ -1601,7 +1611,7 @@ window.addEventListener('resize', () => {
 
 
 // ---------------------------------------------------------------------------
-// Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Plano cartesiano de Zonas e Acumulação") e modal do reservatório de 3 camadas.
+// Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Criptos em Sobrecompra ou Sobrevenda") e modal do reservatório de 3 camadas.
 // Cima (verde): zona atual acima do par de 2 zonas mais ativas vizinhas; meio (branco): dentro do par;
 // baixo (vermelho): abaixo do par. As bolhas flutuam (elemento interno) e deslizam entre repartimentos (elemento externo).
 
