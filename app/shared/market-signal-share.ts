@@ -1,6 +1,6 @@
 // Percentuais de sinais de compra (Touro) e de venda (Urso) na barra de cima (spec 0028).
 import type { MonitorRow } from './monitor-types';
-import { marketSignal } from './market-signal.js';
+import { marketSignal, type MarketSignal } from './market-signal.js';
 
 export interface MarketSignalShare {
   /** Linhas carregadas (status ok) com sinal de Touro (compra). */
@@ -50,4 +50,45 @@ export function bullShareTooltip(s: MarketSignalShare): string {
 export function bearShareTooltip(s: MarketSignalShare): string {
   if (s.total === 0 || s.bearPct === undefined) return 'Calculando…';
   return 'Sinais de venda (Urso): ' + s.bearCount + '/' + s.total + ' (' + Math.round(s.bearPct) + '%)';
+}
+
+/**
+ * Spec 0116: filtro da tabela principal pelos botões do Touro (compra) e do Urso (venda).
+ * Usa o mesmo marketSignal(row) da coluna "Sinal" e dos percentuais. Com os dois ligados, vale OU entre eles.
+ * Sempre devolve uma lista nova, na ordem recebida.
+ */
+export function filterMarketSignals(
+  rows: readonly MonitorRow[],
+  bullOnly: boolean,
+  bearOnly: boolean,
+): MonitorRow[] {
+  if (!bullOnly && !bearOnly) return [...rows];
+  return rows.filter((r) => {
+    const signal = marketSignal(r);
+    return (bullOnly && signal === 'bull') || (bearOnly && signal === 'bear');
+  });
+}
+
+/** Spec 0116: dica atual do percentual seguida da ação do próximo clique no botão. */
+export function signalFilterTooltip(
+  share: MarketSignalShare | undefined,
+  signal: MarketSignal,
+  active: boolean,
+): string {
+  const current = !share ? 'Calculando…' : signal === 'bull' ? bullShareTooltip(share) : bearShareTooltip(share);
+  const kind = signal === 'bull' ? 'compra' : 'venda';
+  const action = active ? 'Remover filtro de criptos com sinal de ' : 'Filtrar criptos com sinal de ';
+  return current + ' · ' + action + kind;
+}
+
+/** Spec 0116: sincroniza aria-pressed e a classe active, preservando as demais classes do botão. */
+export function syncSignalFilterButton(
+  el: {
+    setAttribute(name: string, value: string): void;
+    classList: { toggle(token: string, force?: boolean): unknown };
+  },
+  active: boolean,
+): void {
+  el.setAttribute('aria-pressed', active ? 'true' : 'false');
+  el.classList.toggle('active', active);
 }

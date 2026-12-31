@@ -40,7 +40,7 @@ import { topMarketCapSymbols } from '../shared/reservoir-top-marketcap.js';
 import { movementLabel, ReservoirMovementTracker, Movement } from '../shared/reservoir-movement.js';
 import { zoneListRenderKey, zoneListTooltip } from '../shared/zone-activity.js';
 import { marketSignal, SIGNAL_ICONS, SIGNAL_TOOLTIPS, MarketSignal } from '../shared/market-signal.js';
-import { bearShareTooltip, bullShareTooltip, formatSignalSharePct, marketSignalShare } from '../shared/market-signal-share.js';
+import { filterMarketSignals, formatSignalSharePct, marketSignalShare, signalFilterTooltip, syncSignalFilterButton } from '../shared/market-signal-share.js';
 import {
   resistanceShareTooltip,
   supportResistanceShare,
@@ -158,10 +158,10 @@ const weatherIcon = $<HTMLSpanElement>('#market-weather-icon');
 const weatherPct = $<HTMLSpanElement>('#market-weather-pct');
 let weatherLevelShown = -1;
 // Spec 0028: percentuais de sinais de compra (Touro) e de venda (Urso), com os mesmos ícones da coluna "Sinal".
-const bullBox = $<HTMLSpanElement>('#market-bull');
+const bullBox = $<HTMLButtonElement>('#market-bull');
 const bullIcon = $<HTMLSpanElement>('#market-bull-icon');
 const bullPct = $<HTMLSpanElement>('#market-bull-pct');
-const bearBox = $<HTMLSpanElement>('#market-bear');
+const bearBox = $<HTMLButtonElement>('#market-bear');
 const bearIcon = $<HTMLSpanElement>('#market-bear-icon');
 const bearPct = $<HTMLSpanElement>('#market-bear-pct');
 bullIcon.innerHTML = SIGNAL_ICONS.bull;
@@ -208,6 +208,9 @@ let oversoldOnly = false;
 // Spec 0072: filtros dos botões de Suporte e Resistência.
 let supportOnly = false;
 let resistanceOnly = false;
+// Spec 0116: filtros dos botões do Touro e do Urso, só em memória.
+let bullOnly = false;
+let bearOnly = false;
 /** Fila da variação do BTCUSDT (spec 0023). Só muda quando chega um snapshot com nova atualização carregada. */
 let btcQueueState = createBtcVariationQueueState();
 // Spec 0093: estado da coluna "Variação Zona" de cada paridade.
@@ -558,8 +561,8 @@ function renderSignalShare(rows: readonly MonitorRow[]): void {
   setShareText(bearPct, formatSignalSharePct(share.bearPct));
   bullBox.classList.toggle('neutral', share.total === 0);
   bearBox.classList.toggle('neutral', share.total === 0);
-  setTip(bullBox, bullShareTooltip(share));
-  setTip(bearBox, bearShareTooltip(share));
+  setTip(bullBox, signalFilterTooltip(share, 'bull', bullOnly));
+  setTip(bearBox, signalFilterTooltip(share, 'bear', bearOnly));
 }
 
 /**
@@ -742,6 +745,7 @@ function renderUnsafe(): void {
   renderDirectionShare(snap.rows);
   syncDirectionButtons();
   syncSupportResistanceButtons();
+  syncSignalFilterButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
   // Sem coluna escolhida, vale a ordem por marketcap decrescente (sem marketcap: ordem atual).
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, zoneVariationFillMap(zoneVariationState)) : sortByMarketCap(snap.rows, marketCaps);
@@ -752,8 +756,9 @@ function renderUnsafe(): void {
   // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
   const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
   // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
-  const visible = srFiltered;
-  const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;
+  // Spec 0116: Touro e/ou Urso (OU entre eles), última etapa da filtragem da tabela principal.
+  const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);
+  const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -855,6 +860,34 @@ supportBox.addEventListener('click', () => {
 resistanceBox.addEventListener('click', () => {
   resistanceOnly = !resistanceOnly;
   syncSupportResistanceButtons();
+  render();
+});
+
+/** Spec 0116: deixa aria-pressed, a classe active e as dicas dos botões do Touro e do Urso coerentes com os filtros. */
+function syncSignalFilterButtons(): void {
+  syncSignalFilterButton(bullBox, bullOnly);
+  syncSignalFilterButton(bearBox, bearOnly);
+  if (snapshot) {
+    const share = marketSignalShare(snapshot.rows);
+    setTip(bullBox, signalFilterTooltip(share, 'bull', bullOnly));
+    setTip(bearBox, signalFilterTooltip(share, 'bear', bearOnly));
+  } else {
+    setTip(bullBox, signalFilterTooltip(undefined, 'bull', bullOnly));
+    setTip(bearBox, signalFilterTooltip(undefined, 'bear', bearOnly));
+  }
+}
+
+// Spec 0116: botão do Touro: cada clique liga ou desliga o filtro das criptos com sinal de compra.
+bullBox.addEventListener('click', () => {
+  bullOnly = !bullOnly;
+  syncSignalFilterButtons();
+  render();
+});
+
+// Spec 0116: botão do Urso: cada clique liga ou desliga o filtro das criptos com sinal de venda.
+bearBox.addEventListener('click', () => {
+  bearOnly = !bearOnly;
+  syncSignalFilterButtons();
   render();
 });
 

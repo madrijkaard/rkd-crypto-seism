@@ -78,6 +78,13 @@ select:focus { outline: 1px solid var(--accent); }
 .support-toggle.active, .support-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: #26a69a; }
 .resistance-toggle.active, .resistance-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: #ef5350; }
 .sr-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+/* Spec 0116: botões de filtro do Touro (compra) e do Urso (venda). */
+.signal-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.bull-toggle:hover { background: rgba(38, 166, 154, 0.12); }
+.bear-toggle:hover { background: rgba(239, 83, 80, 0.12); }
+.bull-toggle.active, .bull-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: #26a69a; }
+.bear-toggle.active, .bear-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: #ef5350; }
+.signal-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 /* Spec 0048: botão de mola "Zona de Acumulação" na linha de status, em azul-ciano #38bdf8. */
 .accumulation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin: -2px -6px; font: inherit; cursor: pointer; }
 .accumulation-toggle:hover { background: rgba(56, 189, 248, 0.12); }
