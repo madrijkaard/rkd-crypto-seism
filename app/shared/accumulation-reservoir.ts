@@ -98,6 +98,42 @@ export function accumulationDivergenceTooltip(divergence: 'level1' | 'level5' | 
   return '';
 }
 
+export type AccumulationConfluence = 'level1' | 'level5';
+
+/**
+ * Spec 0117: confluência nos níveis 1 e 5 do Reservatório de Zona de Acumulação.
+ * A zona atual e as 2 menos ativas estão ambas do mesmo lado das 3 mais ativas.
+ * level5 = confluência de alta; level1 = confluência de baixa.
+ */
+export function accumulationReservoirConfluence(row: MonitorRow): AccumulationConfluence | undefined {
+  // Verifica antes do nível: marketSignal supõe que leastActiveZones seja um array.
+  if (!Array.isArray(row.leastActiveZones)) return undefined;
+  const level = accumulationLevel(row);
+  if (level !== 1 && level !== 5) return undefined;
+  const top = row.mostActiveZones as number[];
+  const bottom = row.leastActiveZones;
+  if (!Array.isArray(bottom) || bottom.length !== 2 || !bottom.every(validZone)) return undefined;
+  if (bottom[0] === bottom[1] || bottom.some((z) => top.includes(z))) return undefined;
+  const zone = row.zone as number;
+  const low = Math.min(...top);
+  const high = Math.max(...top);
+  if (level === 5 && zone > high && bottom.every((z) => z > high)) return 'level5';
+  if (level === 1 && zone < low && bottom.every((z) => z < low)) return 'level1';
+  return undefined;
+}
+
+export function isConfluenceInAccumulationReservoir(row: MonitorRow): boolean {
+  const confluence = accumulationReservoirConfluence(row);
+  return confluence === 'level1' || confluence === 'level5';
+}
+
+/** Spec 0117: complemento da dica do círculo quando há confluência. */
+export function accumulationConfluenceTooltip(confluence: AccumulationConfluence | undefined): string {
+  if (confluence === 'level5') return ' · Confluência de alta: preço e zonas menos ativas acima das mais ativas';
+  if (confluence === 'level1') return ' · Confluência de baixa: preço e zonas menos ativas abaixo das mais ativas';
+  return '';
+}
+
 /** Texto do nível para a dica do círculo, ex.: "Nível 4 · Maior". */
 export function accumulationLevelLabel(level: AccumulationLevel): string {
   const l = ACCUMULATION_LEVEL_LABELS[level];

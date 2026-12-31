@@ -33,6 +33,9 @@ import {
   // Spec 0112: divergência entre a zona atual e as 2 zonas menos ativas (níveis 1 e 5).
   accumulationReservoirDivergence,
   accumulationDivergenceTooltip,
+  // Spec 0117: confluência entre a zona atual e as 2 zonas menos ativas (níveis 1 e 5).
+  accumulationReservoirConfluence,
+  accumulationConfluenceTooltip,
 } from '../shared/accumulation-reservoir.js';
 // Spec 0055: contorno amarelo nas bolhas do top 10 por marketcap.
 import { topMarketCapSymbols } from '../shared/reservoir-top-marketcap.js';
@@ -1298,12 +1301,16 @@ function renderAccumulationReservoir(): void {
     // Spec 0112: recalculada a cada renderização, pois o círculo é reaproveitado.
     const divergence = row !== undefined ? accumulationReservoirDivergence(row) : undefined;
     el.classList.toggle('reservoir-bubble--divergence', divergence !== undefined);
+    // Spec 0117: recalculada a cada renderização, pois o círculo é reaproveitado.
+    const confluence = row !== undefined ? accumulationReservoirConfluence(row) : undefined;
+    el.classList.toggle('reservoir-bubble--confluence', confluence !== undefined);
     const level = b.zone as AccumulationLevel;
     const tip =
       b.symbol + ' · Z' + zone + ' · ' + accumulationLevelLabel(level) + ' · ' + movementLabel(movement) +
       (isTop ? ' · Top 10 por marketcap' : '') +
       (isNearSignal ? (level === 5 ? ' · A 1 zona de sinal de compra' : ' · A 1 zona de sinal de venda') : '') +
-      accumulationDivergenceTooltip(divergence);
+      accumulationDivergenceTooltip(divergence) +
+      accumulationConfluenceTooltip(confluence);
     if (el.title !== tip) el.title = tip;
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
     if (el.style.transform !== tr) el.style.transform = tr;

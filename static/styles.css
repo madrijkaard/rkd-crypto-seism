@@ -234,6 +234,16 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
   color: #111827;
   text-shadow: none;
 }
+/* Spec 0117: fundo amarelo quando há confluência nos níveis 1 e 5 do Reservatório de Zona de Acumulação. */
+#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--confluence {
+  background: #facc15;
+  color: #111827;
+  text-shadow: none;
+}
+/* Spec 0117: separa o fundo amarelo da confluência do contorno amarelo do top 10 por marketcap. */
+#accumulation-reservoir-bubbles .reservoir-bubble.reservoir-bubble--confluence.reservoir-bubble--top10 {
+  box-shadow: inset 0 0 0 2px #111827, 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 8px 1px rgba(255, 230, 0, 0.75);
+}
 #accumulation-reservoir-bubbles .reservoir-bubble { pointer-events: auto; }
 /* Spec 0058: Reservatório de Zona de Acumulação (5 níveis), no mesmo visual do reservatório de zonas. */
 #accumulation-reservoir-meta { color: var(--muted); font-size: 12px; }
