@@ -13,8 +13,8 @@ import { overboughtShareTooltip, oversoldShareTooltip, sequentialOccurrencesShar
 import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
 import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
-// Spec 0049: percentual do botão de mola "Zona de Acumulação".
-import { accumulationShare, accumulationShareTooltip } from '../shared/accumulation-share.js';
+// Spec 0049 e 0128: indicador do botão de mola "Zona de Acumulação".
+import { accumulationCounts, accumulationCountsTooltip, accumulationCountTexts, expectationReservoirCounts, expectationReservoirCountsTooltip, type AccumulationCounts } from '../shared/accumulation-counts.js';
 import { rowHighlightClass, zoneHighlights, type ZoneHighlights } from '../shared/zone-highlights.js';
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
@@ -108,7 +108,6 @@ import {
   type BtcPanoramaColumn,
 } from '../shared/btc-panorama.js';
 import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
-import { expectationReservoirShare, expectationReservoirShareTooltip } from '../shared/expectation-reservoir-share.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
 declare global {
@@ -577,10 +576,8 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
   setTip(resistanceBox, resistanceShareTooltip(share) + hint);
 }
 
-/**
- * Spec 0049: percentual da Zona de Acumulação, calculado sobre todas as linhas do snapshot,
- * sem considerar os filtros da tabela.
- */
+// Spec 0128: contagens dos compartimentos extremos, calculadas sobre todas as linhas do snapshot,
+// sem considerar os filtros da tabela.
 /** Spec 0068: percentuais de Sobrecomprado e Sobrevendido, calculados sobre todas as linhas ok do snapshot. */
 function renderDirectionShare(rows: readonly MonitorRow[]): void {
   const share = sequentialOccurrencesShare(rows);
@@ -592,11 +589,16 @@ function renderDirectionShare(rows: readonly MonitorRow[]): void {
   setTip(oversoldBtn, oversoldShareTooltip(share));
 }
 
-function renderAccumulation(rows: readonly MonitorRow[]): void {
-  const share = accumulationShare(rows);
-  setShareText(accumulationPctEl, formatSignalSharePct(share.accumulationPct));
-  accumulationBtn.classList.toggle('neutral', share.total === 0);
-  setTip(accumulationBtn, accumulationShareTooltip(share));
+function setAccumulationCounts(el: HTMLElement, counts: AccumulationCounts): void {
+  const [top, bottom] = accumulationCountTexts(counts);
+  setShareText(el.querySelector<HTMLSpanElement>('.accumulation-count-top')!, top);
+  setShareText(el.querySelector<HTMLSpanElement>('.accumulation-count-bottom')!, bottom);
+}
+
+function renderAccumulation(rows: readonly MonitorRow[], loading: boolean): void {
+  const counts = accumulationCounts(rows);
+  setAccumulationCounts(accumulationPctEl, counts);
+  setTip(accumulationBtn, accumulationCountsTooltip(counts, loading));
 }
 
 /** Ícone de tempo do mercado: calculado sobre todas as linhas do snapshot, sem considerar os filtros. */
@@ -735,7 +737,7 @@ function renderUnsafe(): void {
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
   // Zona de Acumulação na linha de status (todas as paridades, independente dos filtros).
-  renderAccumulation(snap.rows);
+  renderAccumulation(snap.rows, snap.loading);
   // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
   renderDirectionShare(snap.rows);
   // Spec 0123: Criptos em Sobrecompra ou Sobrevenda na linha de status (todas as paridades, independente dos filtros).
@@ -1660,14 +1662,13 @@ const expectationCountEls = new Map<number, HTMLElement>();
 const expectationDotEls = new Map<string, { dot: HTMLDivElement; inner: HTMLDivElement; label: HTMLSpanElement }>();
 expectationIcon.innerHTML = EXPECTATION_RESERVOIR_ICON;
 
-// Spec 0125: percentual do botão da tela "Acumulação em 2 Zonas mais Ativas", com o modal aberto ou fechado.
+// Spec 0128: contagens do botão da tela "Acumulação em 2 Zonas mais Ativas", com o modal aberto ou fechado.
 const expectationPctEl = $<HTMLSpanElement>('#market-expectation-pct');
 
 function renderExpectationReservoirShare(snap: MonitorSnapshot): void {
-  const share = expectationReservoirShare(snap.rows);
-  setShareText(expectationPctEl, formatSignalSharePct(share.pct));
-  expectationBtn.classList.toggle('neutral', share.total === 0);
-  setTip(expectationBtn, expectationReservoirShareTooltip(share, snap.loading));
+  const counts = expectationReservoirCounts(snap.rows);
+  setAccumulationCounts(expectationPctEl, counts);
+  setTip(expectationBtn, expectationReservoirCountsTooltip(counts, snap.loading));
 }
 
 /** Largura da coluna de rótulos dos repartimentos ("Acima", "Dentro", "Abaixo" e contagem). */

@@ -453,3 +453,9 @@ td.extreme-var { overflow: visible; }
 .btc-panorama-legend .btc-panorama-circle--most { background: #4dabff; }
 .btc-panorama-legend .btc-panorama-circle--least { background: #ff9f1c; }
 .btc-panorama-legend .btc-panorama-circle--price { background: #ffffff; }
+
+/* Spec 0128: contagens dos compartimentos extremos nos botões de acumulação. */
+#market-accumulation-pct, #market-expectation-pct { min-width: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.accumulation-count-top { color: #4dabff; }
+.accumulation-count-separator { color: #ffffff; }
+.accumulation-count-bottom { color: #ff9f1c; }
