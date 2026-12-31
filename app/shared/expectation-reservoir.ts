@@ -8,7 +8,7 @@
  */
 
 import type { MonitorRow } from './monitor-types';
-import { cryptoLabel, ReservoirEntry } from './reservoir-layout.js';
+import { cryptoLabel, ReservoirEntry, reservoirMeta } from './reservoir-layout.js';
 
 export type ExpectationLevel = 1 | 2 | 3;
 
@@ -145,25 +145,9 @@ export function expectationReservoirEntries(rows: readonly MonitorRow[]): Expect
   return out;
 }
 
-/**
- * Subtítulo do cabeçalho: "15m · 18 criptos (7 acima · 5 no meio · 6 abaixo) · último ciclo 22:00:10".
- * `counts` é indexado por nível - 1 (índice 0 = abaixo, 1 = meio, 2 = acima), como layoutReservoir.counts.
- */
-export function expectationReservoirMeta(
-  timeframe: string,
-  counts: readonly number[],
-  total: number,
-  lastCycleAt?: number,
-): string {
-  const below = counts[0] ?? 0;
-  const mid = counts[1] ?? 0;
-  const above = counts[2] ?? 0;
-  const parts = [
-    timeframe,
-    total + (total === 1 ? ' cripto' : ' criptos') + ' (' + above + ' acima · ' + mid + ' no meio · ' + below + ' abaixo)',
-  ];
-  if (lastCycleAt) parts.push('último ciclo ' + new Date(lastCycleAt).toLocaleTimeString());
-  return parts.join(' · ');
+/** Subtítulo do cabeçalho (spec 0126): "15m · 77 paridades · último ciclo 18:43:15", igual à tela de 3 zonas. */
+export function expectationReservoirMeta(timeframe: string, total: number, lastCycleAt?: number): string {
+  return reservoirMeta(timeframe, total, lastCycleAt);
 }
 
 /** Mensagem quando não há círculos. */

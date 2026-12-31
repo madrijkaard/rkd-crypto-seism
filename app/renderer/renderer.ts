@@ -1749,9 +1749,7 @@ function renderExpectationReservoir(): void {
   }
   const snap = snapshot;
   const entries = expectationReservoirEntries(snap.rows);
-  const counts = [0, 0, 0];
-  for (const e of entries) counts[e.zone - 1]++;
-  const meta = expectationReservoirMeta(snap.timeframe, counts, entries.length, snap.lastCycleAt);
+  const meta = expectationReservoirMeta(snap.timeframe, entries.length, snap.lastCycleAt);
   if (expectationMetaEl.textContent !== meta) expectationMetaEl.textContent = meta;
   if (entries.length === 0) {
     showExpectationEmpty(expectationReservoirEmptyMessage(snap.loading));
