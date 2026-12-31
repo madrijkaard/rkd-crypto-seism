@@ -4,12 +4,13 @@ import type { MonitorSnapshot } from '../shared/monitor-types';
 import type { SeismApi } from '../shared/bridge-types';
 
 // Valores repetidos de IPC (a preload em sandbox só pode importar 'electron').
-const IPC = { getSnapshot: 'monitor:get-snapshot', setTimeframe: 'monitor:set-timeframe', snapshot: 'monitor:snapshot', getMarketCaps: 'marketcap:get' };
+const IPC = { getSnapshot: 'monitor:get-snapshot', setTimeframe: 'monitor:set-timeframe', snapshot: 'monitor:snapshot', getMarketCaps: 'marketcap:get', setBtcPanorama: 'monitor:set-btc-panorama' };
 
 const api: SeismApi = {
   getSnapshot: () => ipcRenderer.invoke(IPC.getSnapshot),
   setTimeframe: (timeframe: string) => ipcRenderer.invoke(IPC.setTimeframe, timeframe),
   getMarketCaps: () => ipcRenderer.invoke(IPC.getMarketCaps),
+  setBtcPanoramaOpen: (open: boolean) => ipcRenderer.invoke(IPC.setBtcPanorama, open),
   onSnapshot: (listener) => {
     const handler = (_e: IpcRendererEvent, snap: MonitorSnapshot) => listener(snap);
     ipcRenderer.on(IPC.snapshot, handler);

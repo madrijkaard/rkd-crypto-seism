@@ -1,3 +1,4 @@
+import type { BtcPanoramaSnapshot } from './btc-panorama';
 /** Tipos trocados entre o processo principal e a tela (somente tipos, sem código). */
 
 import type { BtcChangeSource } from './btc-relative';
@@ -62,4 +63,6 @@ export interface MonitorSnapshot {
   lastCycleAt?: number;
   /** Pausa por limite de requisições em vigor até este horário (ms), se houver. */
   pausedUntil?: number;
+  /** Spec 0127: estado do panorama do BTCUSDT por tempo gráfico. */
+  btcPanorama?: BtcPanoramaSnapshot;
 }

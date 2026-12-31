@@ -96,6 +96,17 @@ import {
   STACK_CHART_Y_TICKS,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
+// Spec 0127: panorama do BTCUSDT por tempo gráfico.
+import { BTC_PANORAMA_ICON } from '../shared/btc-panorama-icon.js';
+import {
+  BTC_PANORAMA_COLUMNS,
+  BTC_PANORAMA_IPC_ERROR,
+  btcPanoramaCells,
+  btcPanoramaColumnMessage,
+  btcPanoramaMeta,
+  btcPanoramaTooltip,
+  type BtcPanoramaColumn,
+} from '../shared/btc-panorama.js';
 import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
 import { expectationReservoirShare, expectationReservoirShareTooltip } from '../shared/expectation-reservoir-share.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -718,6 +729,8 @@ function renderUnsafe(): void {
   if (zoneChartOpen) renderZoneChart();
   // Spec 0105: com o modal aberto, o reservatório da Acumulação em 2 Zonas mais Ativas acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
+  // Spec 0127: com o modal aberto, o panorama do BTCUSDT acompanha cada atualização.
+  if (btcPanoramaOpen) renderBtcPanorama();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -1850,4 +1863,213 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (expectationReservoirOpen) renderExpectationReservoir();
+});
+
+// ---------------------------------------------------------------------------
+// Spec 0127: botão e modal "Panorama do BTCUSDT por Tempo Gráfico".
+// Grade de 8 zonas (Z8 no topo, Z1 embaixo) por 4 tempos gráficos (15min, 30min, 1h, 4h), somente do BTCUSDT.
+// Cada célula reserva dois espaços: à esquerda, azul (mais ativa) ou laranja (menos ativa); à direita, branco (preço atual).
+
+const panoramaBtn = $<HTMLButtonElement>('#market-panorama');
+const panoramaIcon = $<HTMLSpanElement>('#market-panorama-icon');
+const panoramaBackdrop = $<HTMLDivElement>('#btc-panorama-backdrop');
+const panoramaCloseBtn = $<HTMLButtonElement>('#btc-panorama-close');
+const panoramaMetaEl = $<HTMLSpanElement>('#btc-panorama-meta');
+const panoramaBody = $<HTMLDivElement>('#btc-panorama-body');
+let btcPanoramaOpen = false;
+let panoramaBuilt = false;
+let panoramaIpcError = false;
+const panoramaStatusEls = new Map<string, HTMLElement>();
+const panoramaCellEls = new Map<string, { left: HTMLElement; right: HTMLElement }>();
+let panoramaErrorEl: HTMLDivElement | undefined;
+
+panoramaIcon.innerHTML = BTC_PANORAMA_ICON;
+
+function buildBtcPanorama(): void {
+  if (panoramaBuilt) return;
+  panoramaBuilt = true;
+  const error = document.createElement('div');
+  error.className = 'btc-panorama-error';
+  error.hidden = true;
+  panoramaErrorEl = error;
+
+  const columns = document.createElement('div');
+  columns.className = 'btc-panorama-columns';
+  columns.setAttribute('role', 'row');
+  const corner = document.createElement('div');
+  corner.className = 'btc-panorama-corner';
+  corner.setAttribute('role', 'columnheader');
+  corner.textContent = 'Zona';
+  columns.append(corner);
+  for (const col of BTC_PANORAMA_COLUMNS) {
+    const head = document.createElement('div');
+    head.className = 'btc-panorama-column';
+    head.setAttribute('role', 'columnheader');
+    const label = document.createElement('div');
+    label.className = 'btc-panorama-column-label';
+    label.textContent = col.label;
+    const status = document.createElement('div');
+    status.className = 'btc-panorama-column-status';
+    head.append(label, status);
+    columns.append(head);
+    panoramaStatusEls.set(col.timeframe, status);
+  }
+
+  const tank = document.createElement('div');
+  tank.id = 'btc-panorama-tank';
+  tank.className = 'reservoir-tank btc-panorama-tank';
+  const grid = document.createElement('div');
+  grid.className = 'btc-panorama-grid';
+  grid.setAttribute('role', 'table');
+  grid.setAttribute('aria-label', 'Panorama do BTCUSDT por zona e tempo gráfico');
+  for (let zone = 8; zone >= 1; zone--) {
+    const rowLabel = document.createElement('div');
+    rowLabel.className = 'btc-panorama-rowlabel reservoir-label';
+    rowLabel.setAttribute('role', 'rowheader');
+    rowLabel.dataset.zone = String(zone);
+    rowLabel.style.color = zoneColor(zone);
+    rowLabel.textContent = 'Z' + zone;
+    grid.append(rowLabel);
+    for (const col of BTC_PANORAMA_COLUMNS) {
+      const cell = document.createElement('div');
+      cell.className = 'btc-panorama-cell' + (zone % 2 === 0 ? ' btc-panorama-row--even' : '');
+      cell.setAttribute('role', 'cell');
+      cell.dataset.zone = String(zone);
+      cell.dataset.timeframe = col.timeframe;
+      const left = document.createElement('span');
+      left.className = 'btc-panorama-slot btc-panorama-slot--left';
+      const right = document.createElement('span');
+      right.className = 'btc-panorama-slot btc-panorama-slot--right';
+      cell.append(left, right);
+      grid.append(cell);
+      panoramaCellEls.set(col.timeframe + ':' + zone, { left, right });
+    }
+  }
+  tank.append(grid);
+
+  const legend = document.createElement('div');
+  legend.className = 'btc-panorama-legend';
+  const items: [string, string][] = [
+    ['most', '3 zonas mais ativas'],
+    ['least', '2 zonas menos ativas'],
+    ['price', 'Preço atual'],
+  ];
+  for (const [kind, text] of items) {
+    const item = document.createElement('span');
+    const dot = document.createElement('i');
+    dot.className = 'btc-panorama-circle--' + kind;
+    const label = document.createElement('span');
+    label.textContent = text;
+    item.append(dot, label);
+    legend.append(item);
+  }
+  panoramaBody.append(error, columns, tank, legend);
+}
+
+function setPanoramaCircle(slot: HTMLElement, kind: 'most' | 'least' | 'price' | undefined, tip: string): void {
+  const current = slot.firstElementChild as HTMLElement | null;
+  if (!kind) {
+    if (current) slot.replaceChildren();
+    return;
+  }
+  const cls = 'btc-panorama-circle btc-panorama-circle--' + kind;
+  if (current && current.className === cls) {
+    if (current.title !== tip) {
+      current.title = tip;
+      current.setAttribute('aria-label', tip);
+    }
+    return;
+  }
+  const circle = document.createElement('span');
+  circle.className = cls;
+  circle.setAttribute('role', 'img');
+  circle.title = tip;
+  circle.setAttribute('aria-label', tip);
+  slot.replaceChildren(circle);
+}
+
+function renderBtcPanoramaColumn(column: BtcPanoramaColumn | undefined, timeframe: string): void {
+  const statusEl = panoramaStatusEls.get(timeframe);
+  if (statusEl) {
+    const msg = column ? btcPanoramaColumnMessage(column) : { text: 'Carregando…', tip: '' };
+    if (statusEl.textContent !== msg.text) statusEl.textContent = msg.text;
+    if (statusEl.title !== msg.tip) statusEl.title = msg.tip;
+  }
+  const data = column && column.status !== 'unavailable' ? column.data : undefined;
+  const cells = data ? btcPanoramaCells(data) : [];
+  const label = column?.label ?? timeframe;
+  for (let zone = 1; zone <= 8; zone++) {
+    const slots = panoramaCellEls.get(timeframe + ':' + zone);
+    if (!slots) continue;
+    const cell = cells.find((c) => c.zone === zone);
+    if (!data || !cell) {
+      setPanoramaCircle(slots.left, undefined, '');
+      setPanoramaCircle(slots.right, undefined, '');
+      continue;
+    }
+    setPanoramaCircle(
+      slots.left,
+      cell.left,
+      cell.left ? btcPanoramaTooltip(data, label, zone, cell.left, cell.leftRank) : '',
+    );
+    setPanoramaCircle(slots.right, cell.price ? 'price' : undefined, cell.price ? btcPanoramaTooltip(data, label, zone, 'price') : '');
+  }
+}
+
+function renderBtcPanorama(): void {
+  if (!btcPanoramaOpen) return;
+  buildBtcPanorama();
+  const panorama = snapshot?.btcPanorama;
+  const meta = btcPanoramaMeta(panorama?.updatedAt);
+  if (panoramaMetaEl.textContent !== meta) panoramaMetaEl.textContent = meta;
+  if (panoramaErrorEl) {
+    panoramaErrorEl.hidden = !panoramaIpcError;
+    panoramaErrorEl.textContent = panoramaIpcError ? BTC_PANORAMA_IPC_ERROR : '';
+  }
+  for (const col of BTC_PANORAMA_COLUMNS) {
+    renderBtcPanoramaColumn(panorama?.columns.find((c) => c.timeframe === col.timeframe), col.timeframe);
+  }
+}
+
+function openBtcPanorama(): void {
+  btcPanoramaOpen = true;
+  panoramaIpcError = false;
+  panoramaBackdrop.hidden = false;
+  buildBtcPanorama();
+  renderBtcPanorama();
+  panoramaCloseBtn.focus();
+  void window.seism
+    .setBtcPanoramaOpen(true)
+    .then((panorama) => {
+      if (!btcPanoramaOpen) return;
+      if (snapshot) snapshot = { ...snapshot, btcPanorama: panorama };
+      panoramaIpcError = false;
+      renderBtcPanorama();
+    })
+    .catch((err) => {
+      console.error('Falha ao abrir o panorama do BTCUSDT:', err);
+      if (!btcPanoramaOpen) return;
+      panoramaIpcError = true;
+      renderBtcPanorama();
+    });
+}
+
+function closeBtcPanorama(): void {
+  if (!btcPanoramaOpen) return;
+  btcPanoramaOpen = false;
+  panoramaBackdrop.hidden = true;
+  panoramaBtn.focus();
+  void window.seism.setBtcPanoramaOpen(false).catch((err) => console.error('Falha ao fechar o panorama do BTCUSDT:', err));
+}
+
+panoramaBtn.addEventListener('click', () => openBtcPanorama());
+panoramaCloseBtn.addEventListener('click', () => closeBtcPanorama());
+panoramaBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === panoramaBackdrop) closeBtcPanorama();
+});
+document.addEventListener('keydown', (ev) => {
+  if (btcPanoramaOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeBtcPanorama();
+  }
 });

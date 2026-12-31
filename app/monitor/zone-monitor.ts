@@ -9,6 +9,8 @@ import type { MonitorRow, MonitorSnapshot, RowStatus } from '../shared/monitor-t
 import { zoneBodyActivity } from '../shared/zone-activity';
 import { BTC_REFERENCE_SYMBOL, btcPairFor, changePct, isBtcReference, resolveBtcChange, splitUsdSymbol } from '../shared/btc-relative';
 import { runPool } from './pool';
+import { BtcPanoramaMonitor } from './btc-panorama-monitor';
+import type { BtcPanoramaSnapshot } from '../shared/btc-panorama';
 import { defaultSleep, RateGate, Sleep } from './rate-gate';
 
 export interface ZoneMonitorDeps {
@@ -71,6 +73,8 @@ export class ZoneMonitor {
   private done = 0;
   private lastCycleAt: number | undefined;
   private readonly listeners = new Set<() => void>();
+  /** Spec 0127: panorama do BTCUSDT nos quatro tempos gráficos. */
+  private readonly panorama: BtcPanoramaMonitor;
 
   constructor(deps: ZoneMonitorDeps) {
     this.config = deps.config;
@@ -81,6 +85,29 @@ export class ZoneMonitor {
     this.maxRetries = deps.maxRateLimitRetries ?? 3;
     this.timeframe = deps.config.timeframe;
     this.resetStates();
+    this.panorama = new BtcPanoramaMonitor({
+      config: this.config,
+      source: this.source,
+      logger: this.logger,
+      now: this.now,
+      request: (fn, signal) => this.request(fn, signal),
+      emit: () => this.emit(),
+      pausedUntil: () => this.gate.pausedUntil(),
+      timeframe: () => this.timeframe,
+      btcRow: () => {
+        const st = this.states.get('BTCUSDT');
+        return st ? this.toRow(st) : undefined;
+      },
+      btcWindow: () => this.states.get('BTCUSDT')?.window?.list(),
+      tradable: () => this.tradable,
+      lastCycleAt: () => this.lastCycleAt,
+      mainLoading: () => this.loading,
+    });
+  }
+
+  /** Spec 0127: abre ou fecha o panorama do BTCUSDT e devolve o estado atual, sem esperar a Binance. */
+  setBtcPanoramaOpen(open: boolean): BtcPanoramaSnapshot {
+    return this.panorama.setOpen(open);
   }
 
   /** Recebe um aviso a cada mudança de estado (progresso, ciclo concluído, troca de tempo gráfico). */
@@ -118,6 +145,7 @@ export class ZoneMonitor {
     this.generation++;
     this.clearTimer();
     this.controller?.abort();
+    this.panorama.stop();
     this.logger.info('Monitor de zonas encerrado: temporizador parado e requisições canceladas.');
   }
 
@@ -136,6 +164,7 @@ export class ZoneMonitor {
     };
     if (this.lastCycleAt !== undefined) snap.lastCycleAt = this.lastCycleAt;
     if (pausedUntil) snap.pausedUntil = pausedUntil;
+    snap.btcPanorama = this.panorama.snapshot();
     return snap;
   }
 

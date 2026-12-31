@@ -419,3 +419,37 @@ td.extreme-var { overflow: visible; }
   .expectation-dot { transition: none; }
   .expectation-dot-inner { animation: none; transition: none; }
 }
+
+/* Spec 0127: botão e modal "Panorama do BTCUSDT por Tempo Gráfico". */
+.panorama-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.panorama-toggle:hover { background: rgba(77, 171, 255, 0.12); }
+.panorama-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.panorama-toggle svg { display: block; }
+#btc-panorama-meta { color: var(--muted); font-size: 12px; }
+#btc-panorama-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#btc-panorama-close:hover { background: var(--border); }
+#btc-panorama-body { flex: 1; padding: 14px 18px 18px; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.btc-panorama-error { flex: none; text-align: center; color: #ff9f1c; font-size: 13px; }
+.btc-panorama-error[hidden] { display: none; }
+.btc-panorama-columns { flex: none; display: grid; grid-template-columns: 64px repeat(4, minmax(120px, 1fr)); min-width: 544px; }
+.btc-panorama-corner { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; }
+.btc-panorama-column { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.btc-panorama-column-label { font-weight: 700; font-size: 14px; color: var(--text); }
+.btc-panorama-column-status { height: 16px; line-height: 16px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.btc-panorama-tank { flex: 1 0 288px; min-height: 288px; min-width: 544px; }
+.btc-panorama-grid { position: absolute; inset: 0; display: grid; grid-template-columns: 64px repeat(4, minmax(120px, 1fr)); grid-template-rows: repeat(8, minmax(36px, 1fr)); z-index: 2; }
+.btc-panorama-rowlabel { display: flex; align-items: center; justify-content: center; border-right: 1px solid rgba(170, 210, 255, .10); border-bottom: 1px solid rgba(170, 210, 255, .10); background: rgba(8, 14, 30, .22); font-weight: 700; font-size: 14px; text-shadow: 0 0 6px rgba(0, 0, 0, .6); }
+.btc-panorama-cell { display: flex; align-items: center; justify-content: center; gap: 8px; border-bottom: 1px solid rgba(170, 210, 255, .10); }
+.btc-panorama-cell + .btc-panorama-cell { border-left: 1px solid rgba(170, 210, 255, .18); }
+.btc-panorama-row--even .btc-panorama-cell { background: rgba(255, 255, 255, .015); }
+.btc-panorama-slot { width: 28px; height: 28px; flex: none; display: flex; align-items: center; justify-content: center; }
+.btc-panorama-circle { width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box; box-shadow: inset -3px -4px 8px rgba(0, 0, 0, .25), inset 2px 2px 4px rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .35); }
+.btc-panorama-circle--most { background: #4dabff; }
+.btc-panorama-circle--least { background: #ff9f1c; }
+.btc-panorama-circle--price { background: #ffffff; }
+.btc-panorama-legend { flex: none; display: flex; justify-content: center; gap: 22px; color: var(--text); font-size: 12px; }
+.btc-panorama-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.btc-panorama-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.btc-panorama-legend .btc-panorama-circle--most { background: #4dabff; }
+.btc-panorama-legend .btc-panorama-circle--least { background: #ff9f1c; }
+.btc-panorama-legend .btc-panorama-circle--price { background: #ffffff; }

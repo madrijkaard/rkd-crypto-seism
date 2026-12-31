@@ -52,6 +52,8 @@
       <button type="button" id="market-expectation" class="signal-share expectation-toggle neutral" title="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-label="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0082: botão de camadas (spec 0118); abre a tela "Criptos em Sobrecompra ou Sobrevenda". Spec 0123: percentuais azul e laranja à direita do ícone. Spec 0125: à direita do botão da tela "Acumulação em 2 Zonas mais Ativas" e à esquerda da Previsão do Tempo. -->
       <button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span><span id="market-layers-pct" class="signal-share-pct layers-share"><span class="layers-share-blue">—</span><span class="layers-share-separator"> / </span><span class="layers-share-orange">—</span></span></button>
+      <!-- Spec 0127: abre o modal "Panorama do BTCUSDT por Tempo Gráfico"; fica à esquerda da Previsão do Tempo, que continua por último. -->
+      <button type="button" id="market-panorama" class="signal-share panorama-toggle" title="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir" aria-label="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir" aria-haspopup="dialog" aria-controls="btc-panorama-modal"><span id="market-panorama-icon" class="signal-share-icon"></span></button>
       <!-- Spec 0107: botão de previsão do tempo movido para a última posição da linha de status. Spec 0125: à direita do botão "Criptos em Sobrecompra ou Sobrevenda". -->
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
     </div>
@@ -132,6 +134,17 @@
         <button type="button" id="expectation-reservoir-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="expectation-reservoir-body" class="reservoir-body"></div>
+    </div>
+  </div>
+  <!-- Spec 0127: modal do panorama do BTCUSDT, com as 8 zonas por 4 tempos gráficos (15min, 30min, 1h e 4h). -->
+  <div id="btc-panorama-backdrop" class="reservoir-backdrop" hidden>
+    <div id="btc-panorama-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="btc-panorama-title">
+      <div class="reservoir-head">
+        <h2 id="btc-panorama-title">Panorama do BTCUSDT por Tempo Gráfico</h2>
+        <span id="btc-panorama-meta" class="reservoir-meta"></span>
+        <button type="button" id="btc-panorama-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="btc-panorama-body" class="reservoir-body"></div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>

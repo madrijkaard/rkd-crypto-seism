@@ -155,6 +155,12 @@ app.whenReady().then(async () => {
 
   ipcMain.handle(IPC.getSnapshot, () => m.getSnapshot());
   ipcMain.handle(IPC.getMarketCaps, () => marketCapsPromise);
+  // Spec 0127: o panorama do BTCUSDT só busca os outros tempos gráficos enquanto o modal está aberto.
+  ipcMain.handle(IPC.setBtcPanorama, (_e, open: unknown) => {
+    if (typeof open !== 'boolean') return m.getSnapshot().btcPanorama;
+    return m.setBtcPanoramaOpen(open);
+  });
+
   ipcMain.handle(IPC.setTimeframe, (_e, timeframe: unknown) => {
     if (typeof timeframe !== 'string' || !config.timeframes.includes(timeframe)) return false;
     if (timeframe !== m.getTimeframe()) void m.setTimeframe(timeframe);
@@ -164,6 +170,10 @@ app.whenReady().then(async () => {
   win = createWindow();
   win.on('closed', () => {
     win = undefined;
+  });
+  // Spec 0127: ao recarregar ou fechar a janela, o panorama volta a ser considerado fechado.
+  win.webContents.on('did-start-loading', () => {
+    m.setBtcPanoramaOpen(false);
   });
   wirePush(m);
   if (process.env.SEISM_CAPTURE_DIR) wireCapture(m, path.resolve(process.env.SEISM_CAPTURE_DIR));
