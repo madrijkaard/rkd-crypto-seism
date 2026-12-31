@@ -1,5 +1,5 @@
 /**
- * Spec 0058: Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
+ * Spec 0058: Acumulação em 3 Zonas mais Ativas (5 níveis), aberto pelo botão "Zona de Acumulação".
  * Só entram criptos ok, com zona atual válida e 3 zonas mais ativas vizinhas imediatas (matchesAdjacentTopZones).
  * Spec 0059: além disso, só entram criptos ainda sem sinal (marketSignal(row) === undefined), para mostrar as que
  * provavelmente estão mais próximas de iniciar um sinal de compra ou venda.
@@ -50,7 +50,7 @@ export function accumulationLevel(row: MonitorRow): AccumulationLevel | undefine
 export type AccumulationDivergence = 'level1' | 'level5';
 
 /**
- * Spec 0112: divergência nos níveis 1 e 5 da Zona de Acumulação em 5 Níveis.
+ * Spec 0112: divergência nos níveis 1 e 5 da Acumulação em 3 Zonas mais Ativas.
  * A zona atual está de um lado das 3 mais ativas, e as 2 menos ativas estão ambas do lado oposto.
  */
 export function accumulationReservoirDivergence(row: MonitorRow): AccumulationDivergence | undefined {
@@ -83,7 +83,7 @@ export function accumulationDivergenceTooltip(divergence: 'level1' | 'level5' | 
 export type AccumulationConfluence = 'level1' | 'level5';
 
 /**
- * Spec 0117: confluência nos níveis 1 e 5 da Zona de Acumulação em 5 Níveis.
+ * Spec 0117: confluência nos níveis 1 e 5 da Acumulação em 3 Zonas mais Ativas.
  * A zona atual e as 2 menos ativas estão ambas do mesmo lado das 3 mais ativas.
  * level5 = confluência de alta; level1 = confluência de baixa.
  */

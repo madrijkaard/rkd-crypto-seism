@@ -1,8 +1,8 @@
 /**
- * Spec 0105: Zona de Acumulação dos 2 Níveis Mais Ativos (3 camadas), aberta pelo botão à direita do "Criptos em Sobrecompra ou Sobrevenda".
+ * Spec 0105: Acumulação em 2 Zonas mais Ativas (3 camadas), aberta pelo botão à direita do botão da tela "Acumulação em 3 Zonas mais Ativas" (spec 0125).
  * Entram as criptos ok, com zona atual válida (1..8), cujas 3 zonas mais ativas têm exatamente 2 zonas vizinhas
  * imediatas sem lacunas (em qualquer ordem). Quando as 3 já são vizinhas imediatas, a cripto pertence ao estágio
- * seguinte (Zona de Acumulação em 5 Níveis) e fica de fora.
+ * seguinte (Acumulação em 3 Zonas mais Ativas) e fica de fora.
  * O nível compara a zona atual com o par de 2 zonas vizinhas [low, high]:
  * 3 = acima do par (repartimento de cima, verde); 2 = dentro do par (meio, branco); 1 = abaixo do par (baixo, vermelho).
  */
@@ -63,7 +63,7 @@ export function expectationLevel(row: MonitorRow): ExpectationLevel | undefined 
 export type ExpectationDivergence = 'level1' | 'level3';
 
 /**
- * Spec 0113: divergência nas camadas "Acima" e "Abaixo" da Zona de Acumulação dos 2 Níveis Mais Ativos.
+ * Spec 0113: divergência nas camadas "Acima" e "Abaixo" da Acumulação em 2 Zonas mais Ativas.
  * A zona atual está de um lado do par de zonas mais ativas vizinhas, e as 2 menos ativas estão ambas do lado oposto.
  */
 export function expectationReservoirDivergence(row: MonitorRow): ExpectationDivergence | undefined {
@@ -96,7 +96,7 @@ export function expectationDivergenceTooltip(divergence: ExpectationDivergence |
 export type ExpectationConfluence = 'level1' | 'level3';
 
 /**
- * Spec 0121: confluência nas camadas "Acima" e "Abaixo" da Zona de Acumulação dos 2 Níveis Mais Ativos.
+ * Spec 0121: confluência nas camadas "Acima" e "Abaixo" da Acumulação em 2 Zonas mais Ativas.
  * A zona atual e as 2 menos ativas estão do mesmo lado do par de zonas mais ativas vizinhas.
  * level3 = confluência de alta; level1 = confluência de baixa.
  */

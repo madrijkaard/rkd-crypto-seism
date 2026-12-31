@@ -1,4 +1,4 @@
-// Spec 0105/0106: ícone do botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Criptos em Sobrecompra ou Sobrevenda"), 22×22 px.
+// Spec 0105/0106: ícone do botão "Acumulação em 2 Zonas mais Ativas" (à direita do botão da tela "Acumulação em 3 Zonas mais Ativas", spec 0125), 22×22 px.
 // Spec 0106: bola de cristal de previsão de mercado — esfera violeta/índigo luminosa com brilho especular,
 // faísca de 4 pontas e traço ascendente de tendência no interior, sobre um pedestal curvo.
 export const EXPECTATION_RESERVOIR_ICON =

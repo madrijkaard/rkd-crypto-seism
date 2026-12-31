@@ -19,7 +19,7 @@ import { rowHighlightClass, zoneHighlights, type ZoneHighlights } from '../share
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
-// Spec 0058: Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
+// Spec 0058: Acumulação em 3 Zonas mais Ativas (5 níveis), aberto pelo botão "Zona de Acumulação".
 import {
   ACCUMULATION_LEVEL_COUNT,
   ACCUMULATION_LEVEL_LABELS,
@@ -57,7 +57,7 @@ import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVaria
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: tela "Criptos em Sobrecompra ou Sobrevenda".
 import { LAYERS_ICON } from '../shared/layers-icon.js';
-// Spec 0105: reservatório de 3 camadas "Zona de Acumulação dos 2 Níveis Mais Ativos".
+// Spec 0105: reservatório de 3 camadas "Acumulação em 2 Zonas mais Ativas".
 import { EXPECTATION_RESERVOIR_ICON } from '../shared/expectation-reservoir-icon.js';
 import {
   EXPECTATION_LEVEL_COUNT,
@@ -97,6 +97,7 @@ import {
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
+import { expectationReservoirShare, expectationReservoirShareTooltip } from '../shared/expectation-reservoir-share.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
 declare global {
@@ -715,7 +716,7 @@ function renderUnsafe(): void {
   if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Acumulação em 2 Zonas mais Ativas acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
@@ -726,6 +727,8 @@ function renderUnsafe(): void {
   renderDirectionShare(snap.rows);
   // Spec 0123: Criptos em Sobrecompra ou Sobrevenda na linha de status (todas as paridades, independente dos filtros).
   renderZoneChartShare(snap);
+  // Spec 0125: Acumulação em 2 Zonas mais Ativas na linha de status (todas as paridades, independente dos filtros).
+  renderExpectationReservoirShare(snap);
   syncDirectionButtons();
   syncSupportResistanceButtons();
   syncSignalFilterButtons();
@@ -738,7 +741,7 @@ function renderUnsafe(): void {
   const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);
   // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
   const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
-  // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre a Zona de Acumulação em 5 Níveis.
+  // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre a Acumulação em 3 Zonas mais Ativas.
   // Spec 0116: Touro e/ou Urso (OU entre eles), última etapa da filtragem da tabela principal.
   const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);
   const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;
@@ -941,11 +944,11 @@ void window.seism
     marketCaps = caps ?? {};
     // Spec 0055: com o modal aberto, o top 10 do reservatório acompanha o marketcap.
     if (reservoirOpen) renderReservoir(false);
-    // Spec 0058: com o modal aberto, Zona de Acumulação em 5 Níveis também é redesenhada quando o marketcap chega.
+    // Spec 0058: com o modal aberto, Acumulação em 3 Zonas mais Ativas também é redesenhada quando o marketcap chega.
     if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Acumulação em 2 Zonas mais Ativas acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
     render();
   })
@@ -1136,7 +1139,7 @@ function applyBubbleMovement(el: HTMLElement, movement: Movement, zone: number):
 }
 
 // ---------------------------------------------------------------------------
-// Spec 0058: modal da Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
+// Spec 0058: modal da Acumulação em 3 Zonas mais Ativas (5 níveis), aberto pelo botão "Zona de Acumulação".
 // Mesmo padrão do reservatório de zonas (spec 0052): mesmo visual, mesmo posicionamento (layoutReservoir com 5 faixas),
 // e mesmas cores pelo último movimento.
 // ---------------------------------------------------------------------------
@@ -1209,7 +1212,7 @@ function showAccumulationEmpty(message: string | undefined): void {
   if (!tank.hidden) tank.hidden = true;
 }
 
-/** Redesenha a Zona de Acumulação em 5 Níveis com o último snapshot. */
+/** Redesenha a Acumulação em 3 Zonas mais Ativas com o último snapshot. */
 function renderAccumulationReservoir(): void {
   buildAccumulationReservoir();
   const tank = accTank!;
@@ -1334,7 +1337,7 @@ function stackEl(cls: string, text?: string): HTMLDivElement {
 window.addEventListener('resize', () => {
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Acumulação em 2 Zonas mais Ativas acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
@@ -1620,13 +1623,13 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Acumulação em 2 Zonas mais Ativas acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
 
 // ---------------------------------------------------------------------------
-// Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Criptos em Sobrecompra ou Sobrevenda") e modal do reservatório de 3 camadas.
+// Spec 0105: botão "Acumulação em 2 Zonas mais Ativas" (à direita do botão da tela "Acumulação em 3 Zonas mais Ativas", spec 0125) e modal do reservatório de 3 camadas.
 // Cima (verde): zona atual acima do par de 2 zonas mais ativas vizinhas; meio (branco): dentro do par;
 // baixo (vermelho): abaixo do par. As bolhas flutuam (elemento interno) e deslizam entre repartimentos (elemento externo).
 
@@ -1643,6 +1646,16 @@ const expectationCountEls = new Map<number, HTMLElement>();
 /** Bolhas existentes, por símbolo: o mesmo elemento é reaproveitado e desliza até a nova posição. */
 const expectationDotEls = new Map<string, { dot: HTMLDivElement; inner: HTMLDivElement; label: HTMLSpanElement }>();
 expectationIcon.innerHTML = EXPECTATION_RESERVOIR_ICON;
+
+// Spec 0125: percentual do botão da tela "Acumulação em 2 Zonas mais Ativas", com o modal aberto ou fechado.
+const expectationPctEl = $<HTMLSpanElement>('#market-expectation-pct');
+
+function renderExpectationReservoirShare(snap: MonitorSnapshot): void {
+  const share = expectationReservoirShare(snap.rows);
+  setShareText(expectationPctEl, formatSignalSharePct(share.pct));
+  expectationBtn.classList.toggle('neutral', share.total === 0);
+  setTip(expectationBtn, expectationReservoirShareTooltip(share, snap.loading));
+}
 
 /** Largura da coluna de rótulos dos repartimentos ("Acima", "Dentro", "Abaixo" e contagem). */
 const EXPECTATION_LABEL_WIDTH = 84;
@@ -1725,7 +1738,7 @@ function clearExpectationDots(): void {
   expectationDotEls.clear();
 }
 
-/** Redesenha o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos com o último snapshot. */
+/** Redesenha o reservatório da Acumulação em 2 Zonas mais Ativas com o último snapshot. */
 function renderExpectationReservoir(): void {
   buildExpectationReservoir();
   const tank = expectationTank!;

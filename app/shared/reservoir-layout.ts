@@ -83,7 +83,7 @@ export const RESERVOIR_BANDS = 8;
 
 /**
  * Posições das bolhas: faixa mais alta no topo, faixa 1 na base; ordem alfabética dentro da faixa.
- * `zone` é a faixa da bolha (zona 1..8 no reservatório de zonas; nível 1..5 na Zona de Acumulação em 5 Níveis, spec 0058).
+ * `zone` é a faixa da bolha (zona 1..8 no reservatório de zonas; nível 1..5 na Acumulação em 3 Zonas mais Ativas, spec 0058).
  * `bandCount` é o número de faixas (padrão 8); com o padrão o resultado é o mesmo da spec 0052.
  */
 export function layoutReservoir(
