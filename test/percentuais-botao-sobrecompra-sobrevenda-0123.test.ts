@@ -50,23 +50,21 @@ const fn = (name: string): string => {
 };
 
 describe('spec 0123: cálculo', () => {
-  it('divide o azul pelas criptos de topo e o laranja pelas de fundo', () => {
+  it('divide o azul e o laranja pelo total de criptos válidas analisadas (spec 0124)', () => {
     const rows = example();
     const s = zoneChartShare(rows);
     expect(s).toEqual({
       total: 63,
       blueCount: 4,
-      topCount: 40,
-      bluePct: 10,
+      bluePct: (4 / 63) * 100,
       orangeCount: 5,
-      bottomCount: 20,
-      orangePct: 25,
+      orangePct: (5 / 63) * 100,
     });
-    expect(shown(rows)).toBe('10% / 25%');
-    expect(shown(rows)).not.toBe(formatSignalSharePct(4 / 63 * 100) + ' / ' + formatSignalSharePct(5 / 63 * 100));
+    expect(shown(rows)).toBe('6% / 8%');
+    expect(shown(rows)).toBe(formatSignalSharePct(4 / 63 * 100) + ' / ' + formatSignalSharePct(5 / 63 * 100));
   });
 
-  it('ignora linhas inválidas e criptos sem último extremo', () => {
+  it('ignora linhas inválidas e conta no total as criptos válidas sem último extremo', () => {
     const invalid: MonitorRow[] = [
       row({ ...blue(), status: 'loading' }),
       row({ ...orange(), status: 'error' }),
@@ -78,7 +76,7 @@ describe('spec 0123: cálculo', () => {
     ];
     expect(zoneChartShare([...example(), ...invalid])).toEqual(zoneChartShare(example()));
     expect(zoneChartShare([row({ zone: 1, sinceExtremePct: 0 })])).toEqual({
-      total: 1, blueCount: 0, topCount: 0, bluePct: 0, orangeCount: 0, bottomCount: 0, orangePct: 0,
+      total: 1, blueCount: 0, bluePct: 0, orangeCount: 0, orangePct: 0,
     });
   });
 
@@ -92,8 +90,8 @@ describe('spec 0123: cálculo', () => {
       row({ zone: 6, sinceExtremePct: 40.04, lastExtreme: 'bottom' }),
     ];
     const s = zoneChartShare(rows);
-    expect([s.blueCount, s.topCount, s.orangeCount, s.bottomCount]).toEqual([1, 3, 1, 3]);
-    expect(shown(rows)).toBe('33% / 33%');
+    expect([s.blueCount, s.orangeCount, s.total]).toEqual([1, 1, 6]);
+    expect(shown(rows)).toBe('17% / 17%');
   });
 
   it('os numeradores são os mesmos pontos que os quadrados desenham', () => {
@@ -111,8 +109,9 @@ describe('spec 0123: cálculo', () => {
       ...many(2, orange()),
       row({ lastExtreme: 'bottom' }),
     ];
-    expect(shown(rows)).toBe('13% / 67%');
-    expect(shown([row(blue()), row(orange())])).toBe('100% / 100%');
+    expect(shown(rows)).toBe('9% / 18%');
+    expect(shown([row(blue()), row(orange())])).toBe('50% / 50%');
+    expect(shown([row(blue()), ...many(3, {}), row(orange()), ...many(3, {})])).toBe('13% / 13%');
   });
 
   it('não altera a lista original', () => {
@@ -125,19 +124,20 @@ describe('spec 0123: cálculo', () => {
 });
 
 describe('spec 0123: denominador zero, carregamento e dica', () => {
-  it('mostra 0% no lado sem criptos do seu extremo quando existem criptos válidas', () => {
+  it('usa o total analisado mesmo quando não há criptos de um dos extremos', () => {
     const onlyBottom = [...many(5, orange()), ...many(15, { lastExtreme: 'bottom' })];
     expect(shown(onlyBottom)).toBe('0% / 25%');
-    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Topo no quadrado azul: 0/0 (0%)');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Topo no quadrado azul: 0/20 (0%)');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Fundo no quadrado laranja: 5/20 (25%)');
 
     const onlyTop = [...many(4, blue()), ...many(36, { lastExtreme: 'top' })];
     expect(shown(onlyTop)).toBe('10% / 0%');
-    expect(zoneChartShareTooltip(zoneChartShare(onlyTop), false)).toContain('Fundo no quadrado laranja: 0/0 (0%)');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyTop), false)).toContain('Fundo no quadrado laranja: 0/40 (0%)');
 
     expect(shown([row(), row()])).toBe('0% / 0%');
   });
 
-  it('mostra 0% quando o denominador existe e o quadrado está vazio', () => {
+  it('mostra 0% quando existem criptos válidas e o quadrado está vazio', () => {
     const rows = many(40, { lastExtreme: 'top' });
     expect(zoneChartShareTooltip(zoneChartShare(rows), false)).toContain('Topo no quadrado azul: 0/40 (0%)');
   });
@@ -157,11 +157,12 @@ describe('spec 0123: denominador zero, carregamento e dica', () => {
     const s = zoneChartShare([row(blue()), row({ lastExtreme: 'top' }), row({ status: 'loading' })]);
     expect(formatSignalSharePct(s.bluePct)).toBe('50%');
     expect(zoneChartShareTooltip(s, true)).toContain('Topo no quadrado azul: 1/2 (50%)');
+    expect(zoneChartShareTooltip(s, true)).toContain('Fundo no quadrado laranja: 0/2 (0%)');
   });
 
   it('a dica traz o nome da tela, as duas contagens e os percentuais', () => {
     expect(zoneChartShareTooltip(zoneChartShare(example()), false)).toBe(
-      'Criptos em Sobrecompra ou Sobrevenda · Topo no quadrado azul: 4/40 (10%) · Fundo no quadrado laranja: 5/20 (25%) · clique para abrir',
+      'Criptos em Sobrecompra ou Sobrevenda · Topo no quadrado azul: 4/63 (6%) · Fundo no quadrado laranja: 5/63 (8%) · clique para abrir',
     );
     expect(fn('renderZoneChartShare')).toContain('setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));');
     const tip = fn('setTip');
