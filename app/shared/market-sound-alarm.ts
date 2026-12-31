@@ -19,7 +19,7 @@ export type MarketSoundSignal = 'bullish' | 'bearish';
 
 /**
  * Avalia as condições compostas sobre todas as linhas do snapshot (sem filtros da tabela e sem depender
- * de o modal do Reservatório de Zona de Acumulação estar aberto). Usa os percentuais inteiros exibidos.
+ * de o modal da Zona de Acumulação em 5 Níveis estar aberto). Usa os percentuais inteiros exibidos.
  * Bullish: Suporte - Resistência >= 25, Compra > Venda e Compra > 0, Nível 5 > Nível 1 e Nível 4 > Nível 2.
  * Bearish: Resistência - Suporte >= 25, Venda > Compra e Venda > 0, Nível 1 > Nível 5 e Nível 2 > Nível 4.
  * Sem base carregada (percentuais indefinidos), devolve undefined.

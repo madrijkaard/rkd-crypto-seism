@@ -1,5 +1,5 @@
 /**
- * Spec 0058: Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+ * Spec 0058: Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
  * Só entram criptos ok, com zona atual válida e 3 zonas mais ativas vizinhas imediatas (matchesAdjacentTopZones).
  * Spec 0059: além disso, só entram criptos ainda sem sinal (marketSignal(row) === undefined), para mostrar as que
  * provavelmente estão mais próximas de iniciar um sinal de compra ou venda.
@@ -47,28 +47,10 @@ export function accumulationLevel(row: MonitorRow): AccumulationLevel | undefine
   return 1;
 }
 
-/**
- * Spec 0060: destaque de cripto a 1 zona de entrar em sinal, só nos níveis 5 e 1 do Reservatório de Zona de Acumulação.
- * true somente quando a linha está no nível 5 ou 1, leastActiveZones tem exatamente 2 inteiros válidos (1..8) e
- * pelo menos uma delas, z, é vizinha imediata da zona atual (|zona - z| === 1) e fica do mesmo lado das 3 mais ativas
- * (z > maior das 3 no nível 5; z < menor das 3 no nível 1). Nos demais casos, false.
- */
-export function isNearSignalInAccumulationReservoir(row: MonitorRow): boolean {
-  const level = accumulationLevel(row);
-  if (level !== 5 && level !== 1) return false;
-  const bottom = row.leastActiveZones;
-  if (!bottom || bottom.length !== 2 || !bottom.every(validZone)) return false;
-  const zone = row.zone as number;
-  const top = row.mostActiveZones as number[];
-  const high = Math.max(...top);
-  const low = Math.min(...top);
-  return bottom.some((z) => Math.abs(zone - z) === 1 && (level === 5 ? z > high : z < low));
-}
-
 export type AccumulationDivergence = 'level1' | 'level5';
 
 /**
- * Spec 0112: divergência nos níveis 1 e 5 do Reservatório de Zona de Acumulação.
+ * Spec 0112: divergência nos níveis 1 e 5 da Zona de Acumulação em 5 Níveis.
  * A zona atual está de um lado das 3 mais ativas, e as 2 menos ativas estão ambas do lado oposto.
  */
 export function accumulationReservoirDivergence(row: MonitorRow): AccumulationDivergence | undefined {
@@ -101,7 +83,7 @@ export function accumulationDivergenceTooltip(divergence: 'level1' | 'level5' | 
 export type AccumulationConfluence = 'level1' | 'level5';
 
 /**
- * Spec 0117: confluência nos níveis 1 e 5 do Reservatório de Zona de Acumulação.
+ * Spec 0117: confluência nos níveis 1 e 5 da Zona de Acumulação em 5 Níveis.
  * A zona atual e as 2 menos ativas estão ambas do mesmo lado das 3 mais ativas.
  * level5 = confluência de alta; level1 = confluência de baixa.
  */
@@ -154,7 +136,7 @@ export function accumulationReservoirEntries(rows: readonly MonitorRow[]): Reser
   return out;
 }
 
-/** Linhas que entram no reservatório. Mantida exportada por compatibilidade (spec 0064: o contorno amarelo usa o top 10 geral da tabela). */
+/** Linhas que entram na tela de 5 níveis. Mantida exportada por compatibilidade. */
 export function accumulationReservoirRows(rows: readonly MonitorRow[]): MonitorRow[] {
   return rows.filter(isAccumulationReservoirRow);
 }

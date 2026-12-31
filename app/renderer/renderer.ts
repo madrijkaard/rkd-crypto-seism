@@ -19,7 +19,7 @@ import { rowHighlightClass, zoneHighlights, type ZoneHighlights } from '../share
 import { zoneColor } from '../shared/zone-colors.js';
 // Spec 0052: modal do reservatório de zonas, aberto pelo botão de previsão do tempo.
 import { bubbleFontSize, layoutReservoir, reservoirEntries, reservoirMeta } from '../shared/reservoir-layout.js';
-// Spec 0058: Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+// Spec 0058: Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
 import {
   ACCUMULATION_LEVEL_COUNT,
   ACCUMULATION_LEVEL_LABELS,
@@ -27,8 +27,6 @@ import {
   accumulationLevelLabel,
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
-  // Spec 0060: destaque do nome em azul escuro quando a cripto está a 1 zona de entrar em sinal (níveis 5 e 1).
-  isNearSignalInAccumulationReservoir,
   // Spec 0112: divergência entre a zona atual e as 2 zonas menos ativas (níveis 1 e 5).
   accumulationReservoirDivergence,
   accumulationDivergenceTooltip,
@@ -745,7 +743,7 @@ function renderUnsafe(): void {
   const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);
   // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
   const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
-  // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre o Reservatório de Zona de Acumulação.
+  // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre a Zona de Acumulação em 5 Níveis.
   // Spec 0116: Touro e/ou Urso (OU entre eles), última etapa da filtragem da tabela principal.
   const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);
   const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;
@@ -948,7 +946,7 @@ void window.seism
     marketCaps = caps ?? {};
     // Spec 0055: com o modal aberto, o top 10 do reservatório acompanha o marketcap.
     if (reservoirOpen) renderReservoir(false);
-    // Spec 0058: com o modal aberto, o top 10 do Reservatório de Zona de Acumulação acompanha o marketcap.
+    // Spec 0058: com o modal aberto, Zona de Acumulação em 5 Níveis também é redesenhada quando o marketcap chega.
     if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
@@ -1145,9 +1143,9 @@ function applyBubbleMovement(el: HTMLElement, movement: Movement, zone: number):
 }
 
 // ---------------------------------------------------------------------------
-// Spec 0058: modal do Reservatório de Zona de Acumulação (5 níveis), aberto pelo botão "Zona de Acumulação".
+// Spec 0058: modal da Zona de Acumulação em 5 Níveis (5 níveis), aberto pelo botão "Zona de Acumulação".
 // Mesmo padrão do reservatório de zonas (spec 0052): mesmo visual, mesmo posicionamento (layoutReservoir com 5 faixas),
-// mesmas cores pelo último movimento e mesmo contorno do top 10 por marketcap.
+// e mesmas cores pelo último movimento.
 // ---------------------------------------------------------------------------
 const accBackdrop = $<HTMLDivElement>('#accumulation-reservoir-backdrop');
 const accCloseBtn = $<HTMLButtonElement>('#accumulation-reservoir-close');
@@ -1218,7 +1216,7 @@ function showAccumulationEmpty(message: string | undefined): void {
   if (!tank.hidden) tank.hidden = true;
 }
 
-/** Redesenha o Reservatório de Zona de Acumulação com o último snapshot. */
+/** Redesenha a Zona de Acumulação em 5 Níveis com o último snapshot. */
 function renderAccumulationReservoir(): void {
   buildAccumulationReservoir();
   const tank = accTank!;
@@ -1241,9 +1239,6 @@ function renderAccumulationReservoir(): void {
   const width = tank.clientWidth;
   const height = tank.clientHeight;
   if (!(width > 0) || !(height > 0)) return;
-  // Spec 0064: o contorno amarelo marca apenas as criptos que pertencem ao top 10 geral por marketcap da tabela
-  // (todas as linhas de snap.rows), igual ao reservatório de 8 zonas; posições da 11ª em diante não são promovidas.
-  const topMarketCap = topMarketCapSymbols(snap.rows, marketCaps);
   const layout = layoutReservoir(entries, { width, height }, ACCUMULATION_LEVEL_COUNT, ACCUMULATION_LABEL_WIDTH);
   for (let level = 1; level <= ACCUMULATION_LEVEL_COUNT; level++) {
     const el = accCountEls.get(level)!;
@@ -1251,7 +1246,7 @@ function renderAccumulationReservoir(): void {
     if (el.textContent !== text) el.textContent = text;
   }
   const zoneOf = new Map(snap.rows.map((r) => [r.symbol, r.zone ?? 0]));
-  // Spec 0060: linha do snapshot atual por símbolo, para avaliar o destaque de proximidade de sinal.
+  // Linha do snapshot atual por símbolo, para avaliar a divergência e a confluência.
   const rowOf = new Map(snap.rows.map((r) => [r.symbol, r]));
   const seen = new Set<string>();
   for (const b of layout.bubbles) {
@@ -1277,12 +1272,7 @@ function renderAccumulationReservoir(): void {
     applyBubbleMovement(el, movement, zone);
     const span = el.firstElementChild as HTMLElement;
     if (span.textContent !== b.label) span.textContent = b.label;
-    const isTop = topMarketCap.has(b.symbol);
-    el.classList.toggle('reservoir-bubble--top10', isTop);
-    // Spec 0060: nome em azul escuro e dica complementar quando a cripto está a 1 zona de entrar em sinal.
     const row = rowOf.get(b.symbol);
-    const isNearSignal = row !== undefined && isNearSignalInAccumulationReservoir(row);
-    el.classList.toggle('reservoir-bubble--near-signal', isNearSignal);
     // Spec 0112: recalculada a cada renderização, pois o círculo é reaproveitado.
     const divergence = row !== undefined ? accumulationReservoirDivergence(row) : undefined;
     el.classList.toggle('reservoir-bubble--divergence', divergence !== undefined);
@@ -1292,8 +1282,6 @@ function renderAccumulationReservoir(): void {
     const level = b.zone as AccumulationLevel;
     const tip =
       b.symbol + ' · Z' + zone + ' · ' + accumulationLevelLabel(level) + ' · ' + movementLabel(movement) +
-      (isTop ? ' · Top 10 por marketcap' : '') +
-      (isNearSignal ? (level === 5 ? ' · A 1 zona de sinal de compra' : ' · A 1 zona de sinal de venda') : '') +
       accumulationDivergenceTooltip(divergence) +
       accumulationConfluenceTooltip(confluence);
     if (el.title !== tip) el.title = tip;
