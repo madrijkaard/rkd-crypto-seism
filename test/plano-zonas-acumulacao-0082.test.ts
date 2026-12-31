@@ -3,10 +3,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { LAYERS_ICON } from '../app/shared/layers-icon';
 import { ZONE_CHART_ZONES, zoneChartPoints, zoneChartPointTooltip, zoneChartXRatio } from '../app/shared/zone-chart';
-import { stackChartGroupRows, stackChartGroupKey, stackChartYRatio, stackChartEmptyMessage } from '../app/shared/stack-chart';
+import { stackChartEmptyMessage, stackChartYRatio } from '../app/shared/stack-chart';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
-// Spec 0082: botão de camadas e modal "Plano cartesiano de Zonas e Acumulação".
+// Spec 0082: botão de camadas e modal "Criptos em Sobrecompra ou Sobrevenda".
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -29,7 +29,7 @@ const rule = (selector: string): string => {
 
 describe('spec 0082: botão de camadas', () => {
   it('fica entre o botão Zona de Acumulação e o botão Zona de Acumulação dos 2 Níveis Mais Ativos, sem percentual', () => {
-    expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>');
+    expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>');
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
@@ -66,19 +66,14 @@ describe('spec 0082: modal', () => {
   it('estrutura no padrão do modal do plano cartesiano da Acumulação', () => {
     expect(html).toContain('<div id="zone-chart-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('<div id="zone-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="zone-chart-title">');
-    expect(html).toContain('<h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por Marketcap</h2>');
+    expect(html).toContain('<h2 id="zone-chart-title">Criptos em Sobrecompra ou Sobrevenda</h2>');
     expect(html).toContain('id="zone-chart-meta"');
     expect(html).toContain('id="zone-chart-close"');
     const body = html.slice(html.indexOf('id="zone-chart-body"'), html.indexOf('id="tooltip"'));
     expect(body).toContain('id="zone-chart-selection"');
     expect(body).toContain('Clique em um círculo para ver as zonas contabilizadas');
-    expect(body.indexOf('id="zone-chart-selection"')).toBeLessThan(body.indexOf('id="zone-chart-groups"'));
-    const table = body.slice(body.indexOf('id="zone-chart-groups"'));
-    expect(table).toContain('class="stack-chart-groups"');
-    expect(table.match(/<tr>/g)).toHaveLength(1);
-    expect(table.match(/<td>/g)).toHaveLength(5);
-    for (const g of ['20', '40', '60', '80', '100+']) expect(table).toContain('data-group="' + g + '"');
-    expect(table).toContain('<button type="button" data-group="20" aria-pressed="true">20</button>');
+    expect(body).not.toContain('zone-chart-groups');
+    expect(html).toContain('<h2 id="zone-chart-title">Criptos em Sobrecompra ou Sobrevenda</h2>');
   });
 
   it('ocupa toda a altura útil do modal', () => {
@@ -155,10 +150,12 @@ describe('spec 0082: pontos', () => {
     expect(a.countedZones).toEqual([]);
   });
 
-  it('posiciona cada círculo em (zona atual, Acumulação) com o nome sem USDT', () => {
+  it('coloca os círculos lado a lado dentro dos quadrados, com o nome sem USDT', () => {
     const fn = renderer.slice(renderer.indexOf('function renderZoneChart('), renderer.indexOf('function renderZoneDetail('));
-    expect(fn).toContain('const left = (zoneChartXRatio(p.zone) * 100).toFixed(2)');
-    expect(fn).toContain('const top = (stackChartYRatio(p.pct) * 100).toFixed(2)');
+    expect(fn).not.toContain('el.style.left');
+    expect(fn).not.toContain('el.style.top');
+    expect(fn).toContain('zoneChartRegion(p)');
+    expect(fn).toContain('zoneChartSortPoints(byRegion[region])');
     expect(fn).toContain('if (el.textContent !== p.label) el.textContent = p.label;');
   });
 
@@ -174,48 +171,9 @@ describe('spec 0082: pontos', () => {
     expect(zoneChartPointTooltip(none)).toBe('XRPUSDT · Z3 · Acumulação 50,0%');
   });
 
-  it('sem pontos mostra "Carregando…" durante a carga, senão "Nenhuma cripto disponível"', () => {
+  it('quadrado vazio mostra "Carregando…" durante a carga, senão "Nenhuma cripto"', () => {
     expect(stackChartEmptyMessage(true)).toBe('Carregando…');
-    expect(stackChartEmptyMessage(false)).toBe('Nenhuma cripto disponível');
-    expect(renderer).toContain("stackChartEmptyMessage(!snapshot || snapshot.loading)");
-  });
-});
-
-describe('spec 0082: grupos e tamanho dos círculos', () => {
-  it('usa o ranking global por marketcap do plano existente', () => {
-    const rows = ['A', 'B', 'C'].map((s) => row({ symbol: s + 'USDT', zone: 1, sinceExtremePct: 1 }));
-    const caps = { AUSDT: 1, BUSDT: 3, CUSDT: 2 };
-    expect(stackChartGroupRows(rows, caps, 20).map((r) => r.symbol)).toEqual(['BUSDT', 'CUSDT', 'AUSDT']);
-    expect(renderer).toContain('zoneChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, zoneChartGroup))');
-  });
-
-  it('começa em 20 ao abrir e é independente do grupo do outro modal', () => {
-    const open = renderer.slice(renderer.indexOf('function openZoneChart('), renderer.indexOf('function closeZoneChart('));
-    expect(open).toContain('zoneChartGroup = STACK_CHART_DEFAULT_GROUP;');
-    expect(renderer).toContain('let zoneChartGroup: StackChartGroup = STACK_CHART_DEFAULT_GROUP;');
-    expect(renderer).not.toContain('zoneChartGroup = stackChartGroup');
-    expect(renderer).not.toContain('stackChartGroup = zoneChartGroup');
-    expect(renderer).toContain("const zoneGroupButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#zone-chart-groups button'));");
-  });
-
-  it('título mostra o grupo ativo e o contador mostra as paridades desenhadas', () => {
-    expect(renderer).toContain("'Plano cartesiano de Zonas e Acumulação · ' + stackChartGroupTitle(zoneChartGroup)");
-    expect(renderer).toContain('reservoirMeta(snapshot.timeframe, points.length, snapshot.lastCycleAt)');
-  });
-
-  it('círculos diminuem progressivamente: 44, 38, 32, 28 e 24 px', () => {
-    const sizes: Record<string, number> = { '20': 44, '40': 38, '60': 32, '80': 28, '100+': 24 };
-    for (const [g, px] of Object.entries(sizes)) {
-      expect(rule('.zone-chart[data-group="' + g + '"] .zone-chart-circle')).toContain('width: ' + px + 'px');
-    }
-    expect([20, 40, 60, 80].map((g) => stackChartGroupKey(g as 20))).toEqual(['20', '40', '60', '80']);
-    expect(stackChartGroupKey('all')).toBe('100+');
-  });
-
-  it('a tabela de grupos não herda o width 100% nem o hover da tabela principal', () => {
-    expect(rule('#zone-chart-groups')).toContain('width: auto');
-    expect(css).toContain('#zone-chart-groups tr:hover, #zone-chart-groups tbody tr:hover { background: none; }');
-    expect(rule('.stack-chart-toolbar #zone-chart-selection')).toContain('flex: 1');
+    expect(renderer).toContain("loading ? stackChartEmptyMessage(true) : 'Nenhuma cripto'");
   });
 });
 
@@ -285,7 +243,7 @@ describe('spec 0082: painel de percurso de zonas', () => {
 
   it('abrir e fechar o modal deixam o painel fechado', () => {
     const open = renderer.slice(renderer.indexOf('function openZoneChart('), renderer.indexOf('function closeZoneChart('));
-    const close = renderer.slice(renderer.indexOf('function closeZoneChart('), renderer.indexOf('function syncZoneGroupButtons('));
+    const close = renderer.slice(renderer.indexOf('function closeZoneChart('), renderer.indexOf("layersBtn.addEventListener('click', () => openZoneChart());"));
     expect(open).toContain('zoneSelectedSymbol = undefined;');
     expect(close).toContain('zoneSelectedSymbol = undefined;');
   });
@@ -298,6 +256,6 @@ describe('spec 0082: atualização dinâmica', () => {
 
   it('fecha o painel se a cripto saiu dos pontos desenhados', () => {
     expect(renderer).toContain('if (zoneSelectedSymbol !== undefined && !seen.has(zoneSelectedSymbol)) zoneSelectedSymbol = undefined;');
-    expect(renderer).toContain('renderZoneDetail(points);');
+    expect(renderer).toContain('renderZoneDetail(shownPoints);');
   });
 });

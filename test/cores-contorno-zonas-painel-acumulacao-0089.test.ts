@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { zoneHighlights } from '../app/shared/zone-highlights';
 
 // Spec 0089: cores de contorno das zonas (azul na sobrecompra, laranja na sobrevenda, branco na lateralização)
-// no painel flutuante #zone-chart-detail do Plano cartesiano de Zonas e Acumulação e no Detalhe.
+// no painel flutuante #zone-chart-detail da tela "Criptos em Sobrecompra ou Sobrevenda" e no Detalhe.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -65,7 +65,7 @@ describe('spec 0089: mesma estrutura nos dois lugares', () => {
   const zone = renderer.slice(renderer.indexOf('function renderZoneDetail('), renderer.indexOf('function openZoneChart('));
   const tooltip = renderer.slice(renderer.indexOf("path.className = 'tt-path';"), renderer.indexOf('tooltip.replaceChildren(title, path);'));
 
-  it('o painel do Plano cartesiano de Zonas e Acumulação usa .tt-path, zoneHighlights e applyZoneAura', () => {
+  it('o painel da tela "Criptos em Sobrecompra ou Sobrevenda" usa .tt-path, zoneHighlights e applyZoneAura', () => {
     expect(zone).toContain("path.className = 'tt-path';");
     expect(zone).toContain('zoneHighlights(p.countedZones)');
     expect(zone).toContain('applyZoneAura(badge, i, highlights);');

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-// Spec 0079: enquadramento da barra superior do plano cartesiano. Spec 0118: verificado no Plano cartesiano de Zonas e Acumulação.
+// Spec 0079: enquadramento da barra superior do plano cartesiano. Spec 0118: verificado na tela "Criptos em Sobrecompra ou Sobrevenda".
 
 const root = path.resolve(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'static', 'styles.css'), 'utf8');
@@ -12,26 +12,13 @@ const rule = (sel: string) => {
   return css.slice(at, css.indexOf('}', at));
 };
 
-describe('spec 0079: tabela de grupos isolada dos estilos globais', () => {
+describe('spec 0079: estilos globais da tabela principal', () => {
   it('a regra global table { width: 100% } continua existindo para a tabela principal', () => {
     expect(css).toContain('table { width: 100%; border-collapse: collapse; }');
   });
 
-  it('#zone-chart-groups define width: auto e flex: none', () => {
-    const r = rule('#zone-chart-groups');
-    expect(r).toContain('width: auto');
-    expect(r).toContain('flex: none');
-    expect(css.lastIndexOf('#zone-chart-groups {')).toBeGreaterThan(css.indexOf('table { width: 100%'));
-  });
-
-  it('as células da tabela de grupos têm padding próprio', () => {
-    const r = rule('#zone-chart-groups td');
-    expect(r).toContain('padding: 0');
-    expect(r).toContain('white-space: nowrap');
-  });
-
-  it('a linha da tabela de grupos não recebe o hover global', () => {
-    expect(css).toContain('#zone-chart-groups tr:hover, #zone-chart-groups tbody tr:hover { background: none; }');
+  it('a tabela de grupos do plano de zonas não existe mais', () => {
+    expect(css).not.toContain('#zone-chart-groups');
   });
 });
 

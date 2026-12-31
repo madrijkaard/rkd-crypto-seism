@@ -5,7 +5,7 @@ import { countedZones } from '../app/shared/stack-chart';
 import { zoneChartPoints } from '../app/shared/zone-chart';
 import { zoneHighlights } from '../app/shared/zone-highlights';
 
-// Spec 0077: todas as zonas percorridas e contornos do "Detalhe" no plano cartesiano. Spec 0118: a tela "Volatilidade por Acumulação" foi removida; os testes usam o Plano cartesiano de Zonas e Acumulação.
+// Spec 0077: todas as zonas percorridas e contornos do "Detalhe" no plano cartesiano. Spec 0118: a tela "Volatilidade por Acumulação" foi removida; os testes usam a tela "Criptos em Sobrecompra ou Sobrevenda".
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');

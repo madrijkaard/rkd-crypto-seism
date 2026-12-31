@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { countedZones, stackChartYRatio, stackChartEmptyMessage, STACK_CHART_Y_TICKS } from '../app/shared/stack-chart';
 
-// Spec 0073: plano cartesiano da Acumulação. Spec 0118: a tela foi removida; ficam os utilitários compartilhados com o Plano cartesiano de Zonas e Acumulação.
+// Spec 0073: plano cartesiano da Acumulação. Spec 0118: a tela foi removida; ficam os utilitários compartilhados com a tela "Criptos em Sobrecompra ou Sobrevenda".
 
 describe('spec 0073: contagem de zonas percorridas', () => {
   const cases: Array<[number[], number]> = [

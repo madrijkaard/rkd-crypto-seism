@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { countedZones } from '../app/shared/stack-chart';
 import { zoneChartPoints } from '../app/shared/zone-chart';
 
-// Spec 0076: label das zonas contabilizadas no plano cartesiano. Spec 0118: a tela "Volatilidade por Acumulação" foi removida; os testes usam o Plano cartesiano de Zonas e Acumulação.
+// Spec 0076: label das zonas contabilizadas no plano cartesiano. Spec 0118: a tela "Volatilidade por Acumulação" foi removida; os testes usam a tela "Criptos em Sobrecompra ou Sobrevenda".
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');

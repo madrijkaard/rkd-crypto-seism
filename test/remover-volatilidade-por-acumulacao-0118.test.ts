@@ -5,7 +5,7 @@ import * as shared from '../app/shared/stack-chart';
 import { zoneChartPoints } from '../app/shared/zone-chart';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
-// Spec 0118: remoção da tela aberta pelo botão da pilha; o Plano cartesiano de Zonas e Acumulação continua existindo.
+// Spec 0118: remoção da tela aberta pelo botão da pilha; a tela "Criptos em Sobrecompra ou Sobrevenda" continua existindo.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -89,8 +89,8 @@ describe('spec 0118: tela removida', () => {
       expect(present.has(name), name).toBe(false);
     }
     expect(Object.keys(shared).sort()).toEqual([
-      'STACK_CHART_DEFAULT_GROUP', 'STACK_CHART_GROUPS', 'STACK_CHART_Y_TICKS', 'countedZones',
-      'stackChartEmptyMessage', 'stackChartGroupKey', 'stackChartGroupRows', 'stackChartGroupTitle',
+      'STACK_CHART_Y_TICKS', 'countedZones',
+      'stackChartEmptyMessage',
       'stackChartYRatio',
     ].sort());
   });
@@ -140,9 +140,9 @@ describe('spec 0118: outras telas preservadas', () => {
   const caps: Record<string, number> = {};
   rows.forEach((r, i) => (caps[r.symbol] = i + 1));
 
-  it('o botão e o modal do Plano cartesiano de Zonas e Acumulação continuam presentes', () => {
+  it('o botão e o modal da tela "Criptos em Sobrecompra ou Sobrevenda" continuam presentes', () => {
     expect(html).toMatch(/<button\b[^>]*id="market-layers"[^>]*aria-controls="zone-chart-modal"/);
-    for (const id of ['zone-chart-backdrop', 'zone-chart-modal', 'zone-chart-title', 'zone-chart-body', 'zone-chart-selection', 'zone-chart-groups', 'zone-chart-close']) {
+    for (const id of ['zone-chart-backdrop', 'zone-chart-modal', 'zone-chart-title', 'zone-chart-body', 'zone-chart-selection', 'zone-chart-close']) {
       expect(html, id).toContain('id="' + id + '"');
     }
     expect(renderer).toContain("layersBtn.addEventListener('click', () => openZoneChart());");
@@ -154,8 +154,8 @@ describe('spec 0118: outras telas preservadas', () => {
   it('o plano de zonas usa os grupos, o eixo Y e as zonas contabilizadas', () => {
     const render = fn('renderZoneChart');
     for (const text of [
-      'stackChartGroupRows(', 'stackChartGroupKey(', 'stackChartGroupTitle(', 'STACK_CHART_Y_TICKS',
-      'stackChartYRatio(', 'stackChartEmptyMessage(', '.stack-chart-circles',
+      'STACK_CHART_Y_TICKS',
+      'stackChartEmptyMessage(', '.zone-chart-list',
     ]) expect(render, text).toContain(text);
     expect(zoneSource).toContain('countedZones(');
     expect(fn('renderZoneDetail')).toContain('zoneHighlights(p.countedZones)');
@@ -176,15 +176,6 @@ describe('spec 0118: outras telas preservadas', () => {
   });
 
   it('os utilitários compartilhados mantêm os mesmos valores', () => {
-    for (const g of [20, 40, 60, 80] as const) {
-      const group = shared.stackChartGroupRows(rows, caps, g);
-      expect(group).toHaveLength(g);
-      expect(group[0].symbol).toBe('C089USDT');
-      expect(shared.stackChartGroupTitle(g)).toBe('Top ' + g + ' por Marketcap');
-    }
-    expect(shared.stackChartGroupRows(rows, caps, 'all')).toHaveLength(90);
-    expect(shared.stackChartGroupTitle('all')).toBe('Todas por Marketcap');
-    expect(shared.STACK_CHART_DEFAULT_GROUP).toBe(20);
     expect(shared.STACK_CHART_Y_TICKS).toEqual([0, 20, 40, 60, 80, 100]);
     expect(shared.stackChartYRatio(-10)).toBe(1);
     expect(shared.stackChartYRatio(0)).toBe(1);
@@ -199,9 +190,9 @@ describe('spec 0118: outras telas preservadas', () => {
     for (const s of [
       '.stack-chart', '.stack-chart-plot', '.stack-chart-grid', '.stack-chart-grid.h', '.stack-chart-grid.v',
       '.stack-chart-tick', '.stack-chart-tick.x', '.stack-chart-tick.y', '.stack-chart-axis-label',
-      '.stack-chart-axis-label.x', '.stack-chart-axis-label.y', '.stack-chart-circles',
-      '.stack-chart-empty', '.stack-chart-empty[hidden]', '.stack-chart-toolbar', '.stack-chart-selection',
-      '.stack-chart-groups', '.stack-chart-toolbar #zone-chart-selection', '#zone-chart-detail.stack-chart-detail',
+      '.stack-chart-axis-label.x', '.stack-chart-axis-label.y',
+      '.stack-chart-toolbar', '.stack-chart-selection',
+      '.stack-chart-toolbar #zone-chart-selection', '#zone-chart-detail.stack-chart-detail',
     ]) expect(selectors, s).toContain(s);
   });
 
