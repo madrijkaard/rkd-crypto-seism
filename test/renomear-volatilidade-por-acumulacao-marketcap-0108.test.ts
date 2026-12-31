@@ -5,16 +5,11 @@ import { stackChartGroupTitle } from '../app/shared/stack-chart';
 
 // Spec 0108: a tela "Plano cartesiano da Acumulação" passa a se chamar "Volatilidade por Acumulação"
 // e o sufixo dinâmico do título usa "Marketcap" com "M" maiúsculo.
+// Spec 0118: a tela "Volatilidade por Acumulação" foi removida; ficam os testes do sufixo e do plano de zonas.
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'static', 'index.html'), 'utf8');
 const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
-
-function buttonTag(id: string): string {
-  const start = html.indexOf('<button type="button" id="' + id + '"');
-  expect(start).toBeGreaterThan(-1);
-  return html.slice(start, html.indexOf('>', start) + 1);
-}
 
 describe('spec 0108: sufixo "Top N por Marketcap"', () => {
   it('stackChartGroupTitle devolve "Top N por Marketcap" para 20, 40, 60 e 80', () => {
@@ -36,29 +31,14 @@ describe('spec 0108: sufixo "Top N por Marketcap"', () => {
   });
 });
 
-describe('spec 0108: tela "Volatilidade por Acumulação"', () => {
-  it('#market-stack tem title e aria-label "Volatilidade por Acumulação · clique para abrir"', () => {
-    const btn = buttonTag('market-stack');
-    expect(btn).toContain('title="Volatilidade por Acumulação · clique para abrir"');
-    expect(btn).toContain('aria-label="Volatilidade por Acumulação · clique para abrir"');
-    expect(btn).toContain('aria-controls="stack-chart-modal"');
-    expect(html).not.toContain('Plano cartesiano da Acumulação · clique para abrir');
-  });
-
-  it('#stack-chart-title contém "Volatilidade por Acumulação · Top 20 por Marketcap"', () => {
-    expect(html).toContain('<h2 id="stack-chart-title">Volatilidade por Acumulação · Top 20 por Marketcap</h2>');
-    expect(html).not.toContain('Plano cartesiano da Acumulação · Top 20');
-  });
-
+describe('spec 0108: título do Plano cartesiano de Zonas e Acumulação', () => {
   it('#zone-chart-title mantém o nome da tela e usa "Top 20 por Marketcap"', () => {
     expect(html).toContain('<h2 id="zone-chart-title">Plano cartesiano de Zonas e Acumulação · Top 20 por Marketcap</h2>');
     expect(html).not.toContain('Zonas e Acumulação · Top 20 por marketcap');
   });
 
-  it('o renderer monta \'Volatilidade por Acumulação · \' + stackChartGroupTitle(stackChartGroup)', () => {
-    expect(renderer).toContain("'Volatilidade por Acumulação · ' + stackChartGroupTitle(stackChartGroup)");
-    expect(renderer).not.toContain("'Plano cartesiano da Acumulação · '");
-    // O título do modal de Zonas e Acumulação continua com o nome anterior.
+  it("o renderer monta o título do plano de zonas com stackChartGroupTitle(zoneChartGroup)", () => {
     expect(renderer).toContain("'Plano cartesiano de Zonas e Acumulação · ' + stackChartGroupTitle(zoneChartGroup)");
+    expect(renderer).not.toContain("'Plano cartesiano da Acumulação · '");
   });
 });

@@ -38,10 +38,6 @@ describe('spec 0083: elemento de destaque', () => {
     expect(render).not.toContain('zone-chart-highlight\').remove');
   });
 
-  it('não é criado no plano cartesiano da Acumulação', () => {
-    const stackBuild = renderer.slice(renderer.indexOf('function buildStackChart('), renderer.indexOf('function stackEl('));
-    expect(stackBuild).not.toContain('zone-chart-highlight');
-  });
 });
 
 describe('spec 0083: geometria', () => {

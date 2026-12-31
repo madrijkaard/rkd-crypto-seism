@@ -380,7 +380,7 @@ describe('spec 0113: integração no renderer', () => {
       expect(outside, token).not.toContain(token);
     }
     expect(render).toContain('expectation-dot--divergence');
-    for (const name of ['renderAccumulationReservoir', 'renderReservoir', 'applyBubbleMovement', 'renderStackChart']) {
+    for (const name of ['renderAccumulationReservoir', 'renderReservoir', 'applyBubbleMovement']) {
       const other = functionBody(name);
       expect(other).not.toContain('expectation-dot--divergence');
       expect(other).not.toContain('expectationReservoirDivergence');

@@ -63,7 +63,6 @@ describe('spec 0048: botão de mola na linha de status', () => {
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-stack',
       'market-layers',
       'market-expectation',
       'market-weather',

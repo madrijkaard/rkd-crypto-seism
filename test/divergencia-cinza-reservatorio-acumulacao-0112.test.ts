@@ -190,7 +190,7 @@ describe('spec 0112: integração no renderer', () => {
   });
 
   it('não aplica a classe nem a dica em outras telas', () => {
-    for (const name of ['renderReservoir', 'applyBubbleMovement', 'renderStackChart']) {
+    for (const name of ['renderReservoir', 'applyBubbleMovement']) {
       const block = functionBody(name);
       expect(block).not.toContain('reservoir-bubble--divergence');
       expect(block).not.toContain('accumulationReservoirDivergence');

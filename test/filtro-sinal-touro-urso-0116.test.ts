@@ -418,7 +418,7 @@ describe('spec 0116: tabela sem resultados', () => {
 
 describe('spec 0116: demais elementos', () => {
   it('modais, percentuais e alarme não dependem do filtro de sinal', () => {
-    for (const name of ['renderReservoir', 'renderAccumulationReservoir', 'renderStackChart', 'renderZoneChart', 'renderVsBtcChart', 'renderExpectationReservoir', 'renderSignalShare', 'checkMarketSoundAlarm']) {
+    for (const name of ['renderReservoir', 'renderAccumulationReservoir', 'renderZoneChart', 'renderVsBtcChart', 'renderExpectationReservoir', 'renderSignalShare', 'checkMarketSoundAlarm']) {
       const body = fn(name);
       expect(body, name).not.toMatch(/\bvisible\b|filterMarketSignals/);
       if (name !== 'renderSignalShare') expect(body, name).not.toMatch(/bullOnly|bearOnly/);

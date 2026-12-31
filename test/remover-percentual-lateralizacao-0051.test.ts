@@ -62,7 +62,6 @@ describe('spec 0051: o resto continua igual', () => {
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-stack',
       'market-layers',
       'market-expectation',
       'market-weather',

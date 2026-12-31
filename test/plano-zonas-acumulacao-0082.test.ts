@@ -28,14 +28,14 @@ const rule = (selector: string): string => {
 };
 
 describe('spec 0082: botão de camadas', () => {
-  it('fica entre o botão da pilha e a Previsão do tempo, sem percentual', () => {
+  it('fica entre o botão Zona de Acumulação e o botão Top 50 Marketcap vs BTC, sem percentual', () => {
     expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>');
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-stack', 'market-layers', 'market-expectation', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-layers', 'market-expectation', 'market-weather',
     ]);
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(10);
     const btn = html.slice(html.indexOf('id="market-layers"'), html.indexOf('</button>', html.indexOf('id="market-layers"')));
     expect(btn).not.toContain('-pct');
   });

@@ -187,7 +187,6 @@ describe('spec 0115: integração e elementos preservados', () => {
   it('mantém o contorno branco do Detalhe e dos gráficos, as tarjas azul e laranja e o hover comum', () => {
     const aura = '0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45)';
     expect(rule('.tt-path .zone-badge.zone-aura')['box-shadow']).toBe(aura);
-    expect(rule('.stack-chart-selection-zones .zone-badge.zone-aura')['box-shadow']).toBe(aura);
     expect(rule('tbody tr.row-seq-up')).toEqual({ background: 'rgba(77, 171, 255, 0.16)', 'box-shadow': 'inset 3px 0 0 #4dabff' });
     expect(rule('tbody tr.row-seq-up:hover')).toEqual({ background: 'rgba(77, 171, 255, 0.26)' });
     expect(rule('tbody tr.row-seq-down')).toEqual({ background: 'rgba(255, 159, 28, 0.16)', 'box-shadow': 'inset 3px 0 0 #ff9f1c' });

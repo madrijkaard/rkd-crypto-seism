@@ -294,7 +294,7 @@ describe('spec 0117: integração no renderer', () => {
       'Confluência de baixa',
     ];
     for (const name of [
-      'renderReservoir', 'applyBubbleMovement', 'renderStackChart', 'renderExpectationReservoir',
+      'renderReservoir', 'applyBubbleMovement', 'renderExpectationReservoir',
       'render', 'renderUnsafe', 'renderZoneChart', 'renderVsBtcChart', 'setAccumulationCell', 'setSignal',
     ]) {
       const block = functionBody(name);

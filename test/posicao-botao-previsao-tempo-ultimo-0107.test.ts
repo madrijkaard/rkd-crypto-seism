@@ -22,7 +22,6 @@ const ORDER = [
   'market-oversold',
   'market-overbought',
   'market-accumulation',
-  'market-stack',
   'market-layers',
   'market-vs-btc',
   'market-expectation',
@@ -30,10 +29,10 @@ const ORDER = [
 ];
 
 describe('spec 0107: botão de previsão do tempo na última posição', () => {
-  it('a linha de status tem os 12 elementos na ordem exata', () => {
+  it('a linha de status tem os 11 elementos na ordem exata', () => {
     expect(levelsStart).toBeGreaterThan(-1);
     expect(ids).toEqual(ORDER);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(11);
   });
 
   it('#market-weather é o último elemento, imediatamente após #market-expectation', () => {
@@ -45,8 +44,8 @@ describe('spec 0107: botão de previsão do tempo na última posição', () => {
     expect(levels.slice(weatherEnd).replace(/<!--[\s\S]*?-->/g, '').replace(/<\/div>/g, '').trim()).toBe('');
   });
 
-  it('os demais 11 indicadores mantêm a ordem relativa anterior', () => {
-    expect(ids.filter((id) => id !== 'market-weather')).toEqual(ORDER.slice(0, 11));
+  it('os demais 10 indicadores mantêm a ordem relativa anterior', () => {
+    expect(ids.filter((id) => id !== 'market-weather')).toEqual(ORDER.slice(0, 10));
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-vs-btc');
     expect(ids[ids.indexOf('market-vs-btc') + 1]).toBe('market-expectation');
   });

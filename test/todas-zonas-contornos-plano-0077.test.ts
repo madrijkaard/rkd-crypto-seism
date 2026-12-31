@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { countedZones, zonesTraveled, stackChartPoints } from '../app/shared/stack-chart';
+import { countedZones } from '../app/shared/stack-chart';
+import { zoneChartPoints } from '../app/shared/zone-chart';
 import { zoneHighlights } from '../app/shared/zone-highlights';
 
-// Spec 0077: todas as zonas percorridas e contornos do "Detalhe" no plano cartesiano.
+// Spec 0077: todas as zonas percorridas e contornos do "Detalhe" no plano cartesiano. Spec 0118: a tela "Volatilidade por Acumulação" foi removida; os testes usam o Plano cartesiano de Zonas e Acumulação.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -25,7 +26,7 @@ describe('spec 0077: todas as zonas percorridas', () => {
   for (const [p, z, n] of cases) {
     it(JSON.stringify(p) + ' = ' + n, () => {
       expect(countedZones(p)).toEqual(z);
-      expect(zonesTraveled(p)).toBe(n);
+      expect(countedZones(p).length).toBe(n);
     });
   }
 
@@ -35,16 +36,16 @@ describe('spec 0077: todas as zonas percorridas', () => {
     expect(countedZones(undefined)).toEqual([]);
   });
 
-  it('stackChartPoints usa a sequência completa', () => {
-    const [p] = stackChartPoints([{ symbol: 'HYPEUSDT', status: 'ok', sinceExtremePct: 7.5, path: [8, 7, 6, 7, 6, 7] }]);
+  it('zoneChartPoints usa a sequência completa', () => {
+    const [p] = zoneChartPoints([{ symbol: 'HYPEUSDT', status: 'ok', zone: 1, sinceExtremePct: 7.5, path: [8, 7, 6, 7, 6, 7] }]);
     expect(p.countedZones).toEqual([8, 7, 6, 7, 6, 7]);
-    expect(p.zones).toBe(6);
+    expect(p.countedZones.length).toBe(6);
   });
 });
 
 describe('spec 0077: contornos do "Detalhe" no label', () => {
   it('o label calcula zoneHighlights da sequência e aplica o mesmo auxiliar do "Detalhe"', () => {
-    const fn = renderer.slice(renderer.indexOf('function renderStackSelection('), renderer.indexOf('function openStackChart'));
+    const fn = renderer.slice(renderer.indexOf('function renderZoneDetail('), renderer.indexOf('function openZoneChart'));
     expect(fn).toContain('const highlights = zoneHighlights(p.countedZones);');
     expect(fn).toContain('applyZoneAura(badge, i, highlights);');
     const tip = renderer.slice(renderer.indexOf('zoneHighlights(row.path)'), renderer.indexOf('tooltip.replaceChildren(title, path)'));
@@ -71,7 +72,7 @@ describe('spec 0077: contornos do "Detalhe" no label', () => {
       return css.slice(at + sel.length + 2, css.indexOf('}', at)).replace(/\s+/g, ' ').trim();
     };
     for (const suffix of ['zone-aura', 'zone-aura.zone-aura-up', 'zone-aura.zone-aura-down']) {
-      expect(body('.stack-chart-selection-zones .zone-badge.' + suffix)).toBe(body('.tt-path .zone-badge.' + suffix));
+      expect(body('.tt-path .zone-badge.' + suffix)).not.toBe('');
     }
     expect(css).toContain('.stack-chart-selection { min-height: 48px; padding: 10px 6px; }');
   });

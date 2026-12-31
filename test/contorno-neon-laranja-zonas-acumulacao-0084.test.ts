@@ -44,10 +44,6 @@ describe('spec 0084: elemento de destaque laranja', () => {
     expect(render).toContain("':scope > :not(.stack-chart-circles):not(.zone-chart-highlight)'");
   });
 
-  it('não é criado no plano cartesiano da Acumulação', () => {
-    const stackBuild = renderer.slice(renderer.indexOf('function buildStackChart('), renderer.indexOf('function stackEl('));
-    expect(stackBuild).not.toContain('zone-chart-highlight');
-  });
 });
 
 describe('spec 0084: geometria', () => {

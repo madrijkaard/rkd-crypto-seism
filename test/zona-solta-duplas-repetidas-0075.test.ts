@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { zonesTraveled, stackChartPoints, stackChartPointTooltip } from '../app/shared/stack-chart';
+import { countedZones } from '../app/shared/stack-chart';
 
-// Spec 0075: a zona solta após duplas repetidas completas passa a ser contada.
+// Spec 0075: a zona solta após duplas repetidas completas passa a ser contada. Spec 0118: contagem verificada por countedZones(...).length.
 
 describe('spec 0075: contagem com zona solta após duplas repetidas', () => {
   const cases: Array<[number[], number]> = [
@@ -19,19 +19,15 @@ describe('spec 0075: contagem com zona solta após duplas repetidas', () => {
     [[], 0],
   ];
   for (const [p, n] of cases) {
-    it(JSON.stringify(p) + ' = ' + n, () => expect(zonesTraveled(p)).toBe(n));
+    it(JSON.stringify(p) + ' = ' + n, () => expect(countedZones(p).length).toBe(n));
   }
 
   it('HYPEUSDT: a zona solta conta enquanto estiver solta e deixa de contar quando a dupla fecha', () => {
     // Spec 0077: todas as zonas percorridas.
-    expect(zonesTraveled([8, 7, 6, 7, 6, 7])).toBe(6);
-    expect(zonesTraveled([8, 7, 6, 7, 6, 7, 6])).toBe(7);
-    expect(zonesTraveled([8, 7, 6, 7, 6, 7, 6, 7])).toBe(8);
-    expect(zonesTraveled([8, 7, 6, 7, 6, 7, 6, 7, 6])).toBe(9);
+    expect(countedZones([8, 7, 6, 7, 6, 7]).length).toBe(6);
+    expect(countedZones([8, 7, 6, 7, 6, 7, 6]).length).toBe(7);
+    expect(countedZones([8, 7, 6, 7, 6, 7, 6, 7]).length).toBe(8);
+    expect(countedZones([8, 7, 6, 7, 6, 7, 6, 7, 6]).length).toBe(9);
   });
 
-  it('a dica do círculo usa a nova contagem', () => {
-    const [p] = stackChartPoints([{ symbol: 'HYPEUSDT', status: 'ok', sinceExtremePct: 7.5, path: [8, 7, 6, 7, 6, 7] }]);
-    expect(stackChartPointTooltip(p)).toBe('HYPEUSDT · Acumulação 7,5% · 6 zonas percorridas');
-  });
 });

@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { zoneHighlights } from '../app/shared/zone-highlights';
 
 // Spec 0089: cores de contorno das zonas (azul na sobrecompra, laranja na sobrevenda, branco na lateralização)
-// no painel flutuante #stack-chart-detail do Plano cartesiano da Acumulação.
+// no painel flutuante #zone-chart-detail do Plano cartesiano de Zonas e Acumulação e no Detalhe.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -45,10 +45,6 @@ describe('spec 0089: sem override por ID', () => {
     expect(bad).toEqual([]);
   });
 
-  it('mantém a regra de posicionamento do painel #stack-chart-detail', () => {
-    const r = rule('#stack-chart-detail.stack-chart-detail');
-    for (const d of ['position: absolute', 'left: 50%', 'top: 12px', 'translateX(-50%)', 'z-index: 20', 'pointer-events: auto']) expect(r).toContain(d);
-  });
 });
 
 describe('spec 0089: regras canônicas de .tt-path', () => {
@@ -65,16 +61,9 @@ describe('spec 0089: regras canônicas de .tt-path', () => {
   });
 });
 
-describe('spec 0089: mesma estrutura nos três lugares', () => {
-  const stack = renderer.slice(renderer.indexOf('function renderStackDetail('), renderer.indexOf('function openStackChart('));
+describe('spec 0089: mesma estrutura nos dois lugares', () => {
   const zone = renderer.slice(renderer.indexOf('function renderZoneDetail('), renderer.indexOf('function openZoneChart('));
   const tooltip = renderer.slice(renderer.indexOf("path.className = 'tt-path';"), renderer.indexOf('tooltip.replaceChildren(title, path);'));
-
-  it('o painel do Plano cartesiano da Acumulação usa .tt-path, zoneHighlights e applyZoneAura', () => {
-    expect(stack).toContain("path.className = 'tt-path';");
-    expect(stack).toContain('zoneHighlights(p.countedZones)');
-    expect(stack).toContain('applyZoneAura(badge, i, highlights);');
-  });
 
   it('o painel do Plano cartesiano de Zonas e Acumulação usa .tt-path, zoneHighlights e applyZoneAura', () => {
     expect(zone).toContain("path.className = 'tt-path';");

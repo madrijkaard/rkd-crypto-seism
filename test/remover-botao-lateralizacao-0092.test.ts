@@ -38,12 +38,11 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-stack',
       'market-layers',
       'market-expectation',
       'market-weather',
     ]);
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(10);
   });
 
   it('o CSS não tem mais as regras do botão', () => {
@@ -106,10 +105,8 @@ describe('spec 0092: regra e visualização da lateralização preservadas', () 
   });
 
   it('os modais continuam mostrando os contornos da lateralização', () => {
-    expect(renderer).toContain("detail.id = 'stack-chart-detail';");
     expect(renderer).toContain("detail.id = 'zone-chart-detail';");
-    expect(renderer.match(/const highlights = zoneHighlights\(p\.countedZones\);/g)).toHaveLength(2);
-    expect(renderer.match(/applyZoneAura\(badge, i, highlights\);/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(css).toMatch(/\.stack-chart-selection-zones \.zone-badge\.zone-aura \{/);
+    expect(renderer.match(/const highlights = zoneHighlights\(p\.countedZones\);/g)).toHaveLength(1);
+    expect(renderer.match(/applyZoneAura\(badge, i, highlights\);/g)?.length).toBeGreaterThanOrEqual(2);
   });
 });
