@@ -322,7 +322,7 @@ td.extreme-var { overflow: visible; }
 @keyframes extreme-reservoir-flash-high { 0% { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(77, 171, 255, 0.6), 0 0 6px 2px rgba(77, 171, 255, 0.35); } }
 @keyframes extreme-reservoir-flash-low { 0% { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); } 100% { box-shadow: 0 0 0 2px rgba(255, 159, 28, 0.6), 0 0 6px 2px rgba(255, 159, 28, 0.35); } }
 @keyframes extreme-reservoir-flash-extreme { 0% { box-shadow: 0 0 0 2px #ffffff, 0 0 8px 3px rgba(255, 255, 255, 0.95), 0 0 16px 6px rgba(255, 255, 255, 0.55); } 100% { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.6), 0 0 6px 2px rgba(255, 255, 255, 0.35); } }
-/* Spec 0105: botão "Expectativa de Mercado" (à direita do "Plano cartesiano de Zonas e Acumulação") e reservatório de 3 camadas. */
+/* Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Plano cartesiano de Zonas e Acumulação") e reservatório de 3 camadas. */
 .expectation-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .expectation-toggle:hover { background: rgba(139, 92, 246, 0.16); }
 .expectation-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
@@ -375,7 +375,13 @@ td.extreme-var { overflow: visible; }
   box-shadow: inset -3px -4px 8px rgba(0,10,40,.45), inset 2px 2px 4px rgba(255,255,255,.22), 0 2px 6px rgba(0,0,0,.35);
   color: #ffffff;
 }
-/* Spec 0113: círculo cinza claro quando há divergência na Expectativa de Mercado.
+/* Spec 0121: fundo amarelo quando há confluência em "Acima" e "Abaixo" na Zona de Acumulação dos 2 Níveis Mais Ativos. */
+#expectation-reservoir-bubbles .expectation-dot.expectation-dot--confluence .expectation-dot-inner {
+  background: #facc15;
+  color: #111827;
+  text-shadow: none;
+}
+/* Spec 0113: círculo cinza claro quando há divergência na Zona de Acumulação dos 2 Níveis Mais Ativos.
    Só muda o preenchimento e o texto; bordas, sombras e flutuação continuam iguais. */
 #expectation-reservoir-bubbles .expectation-dot.expectation-dot--divergence .expectation-dot-inner {
   background: #d1d5db;

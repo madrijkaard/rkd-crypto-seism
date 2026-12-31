@@ -34,7 +34,7 @@
       </div>
     </div>
   </header>
-  <!-- Spec 0040, 0041, 0043 e 0044; spec 0048: linha de status com o texto à esquerda e, na extrema direita, os ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação e previsão do tempo. Spec 0071: nova ordem ..., Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e previsão do tempo. Spec 0092: o botão de Lateralização foi removido; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas e previsão do tempo. Spec 0107: a linha de status tem 12 indicadores, e a previsão do tempo foi movida para a última posição, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas, Top 50 Marketcap vs BTC, Expectativa de Mercado e previsão do tempo. Spec 0118: a tela aberta pelo botão da pilha foi removida, junto com esse botão; a linha de status tem 11 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Plano cartesiano de Zonas e Acumulação), Top 50 Marketcap vs BTC, Expectativa de Mercado e previsão do tempo. Spec 0120: a tela "Top 50 Marketcap vs BTC" foi removida, junto com seu botão; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Plano cartesiano de Zonas e Acumulação), Expectativa de Mercado e previsão do tempo. -->
+  <!-- Spec 0040, 0041, 0043 e 0044; spec 0048: linha de status com o texto à esquerda e, na extrema direita, os ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação e previsão do tempo. Spec 0071: nova ordem ..., Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e previsão do tempo. Spec 0092: o botão de Lateralização foi removido; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas e previsão do tempo. Spec 0107: a linha de status tem 12 indicadores, e a previsão do tempo foi movida para a última posição, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas, Top 50 Marketcap vs BTC, Zona de Acumulação dos 2 Níveis Mais Ativos e previsão do tempo. Spec 0118: a tela aberta pelo botão da pilha foi removida, junto com esse botão; a linha de status tem 11 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Plano cartesiano de Zonas e Acumulação), Top 50 Marketcap vs BTC, Zona de Acumulação dos 2 Níveis Mais Ativos e previsão do tempo. Spec 0120: a tela "Top 50 Marketcap vs BTC" foi removida, junto com seu botão; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Plano cartesiano de Zonas e Acumulação), Zona de Acumulação dos 2 Níveis Mais Ativos e previsão do tempo. -->
   <div class="status"><span id="status-label"></span>
     <div id="status-levels" class="status-levels">
       <!-- Spec 0116: botões clicáveis do Touro e do Urso; cada um filtra a tabela principal pelas criptos com sinal de compra ou de venda. -->
@@ -50,9 +50,9 @@
       <button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal"><span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0082: botão de camadas, à direita do botão "Zona de Acumulação" (spec 0118); abre o Plano cartesiano de Zonas e Acumulação. -->
       <button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>
-      <!-- Spec 0105: botão à direita do "Plano cartesiano de Zonas e Acumulação"; abre o modal do reservatório de 3 camadas "Expectativa de Mercado". -->
-      <button type="button" id="market-expectation" class="signal-share expectation-toggle" title="Expectativa de Mercado · clique para abrir" aria-label="Expectativa de Mercado · clique para abrir" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span></button>
-      <!-- Spec 0107: botão de previsão do tempo movido para a última posição da linha de status, à direita do "Expectativa de Mercado". -->
+      <!-- Spec 0105: botão à direita do "Plano cartesiano de Zonas e Acumulação"; abre o modal do reservatório de 3 camadas "Zona de Acumulação dos 2 Níveis Mais Ativos". -->
+      <button type="button" id="market-expectation" class="signal-share expectation-toggle" title="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir" aria-label="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span></button>
+      <!-- Spec 0107: botão de previsão do tempo movido para a última posição da linha de status, à direita do "Zona de Acumulação dos 2 Níveis Mais Ativos". -->
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
     </div>
   </div>
@@ -132,11 +132,11 @@
       </div>
     </div>
   </div>
-  <!-- Spec 0105: modal do reservatório de Expectativa de Mercado (3 camadas: acima, dentro e abaixo do par de zonas vizinhas). -->
+  <!-- Spec 0105: modal do reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos (3 camadas: acima, dentro e abaixo do par de zonas vizinhas). -->
   <div id="expectation-reservoir-backdrop" class="reservoir-backdrop" hidden>
     <div id="expectation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="expectation-reservoir-title">
       <div class="reservoir-head">
-        <h2 id="expectation-reservoir-title">Expectativa de Mercado</h2>
+        <h2 id="expectation-reservoir-title">Zona de Acumulação dos 2 Níveis Mais Ativos</h2>
         <span id="expectation-reservoir-meta" class="reservoir-meta"></span>
         <button type="button" id="expectation-reservoir-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>

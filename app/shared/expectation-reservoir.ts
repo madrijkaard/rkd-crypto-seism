@@ -1,5 +1,5 @@
 /**
- * Spec 0105: Reservatório de Expectativa de Mercado (3 camadas), aberto pelo botão à direita do "Plano cartesiano de Zonas e Acumulação".
+ * Spec 0105: Zona de Acumulação dos 2 Níveis Mais Ativos (3 camadas), aberta pelo botão à direita do "Plano cartesiano de Zonas e Acumulação".
  * Entram as criptos ok, com zona atual válida (1..8), cujas 3 zonas mais ativas têm exatamente 2 zonas vizinhas
  * imediatas sem lacunas (em qualquer ordem). Quando as 3 já são vizinhas imediatas, a cripto pertence ao estágio
  * seguinte (Zona de Acumulação em 5 Níveis) e fica de fora.
@@ -63,7 +63,7 @@ export function expectationLevel(row: MonitorRow): ExpectationLevel | undefined 
 export type ExpectationDivergence = 'level1' | 'level3';
 
 /**
- * Spec 0113: divergência nas camadas "Acima" e "Abaixo" da Expectativa de Mercado.
+ * Spec 0113: divergência nas camadas "Acima" e "Abaixo" da Zona de Acumulação dos 2 Níveis Mais Ativos.
  * A zona atual está de um lado do par de zonas mais ativas vizinhas, e as 2 menos ativas estão ambas do lado oposto.
  */
 export function expectationReservoirDivergence(row: MonitorRow): ExpectationDivergence | undefined {
@@ -90,6 +90,40 @@ export function isDivergenceInExpectationReservoir(row: MonitorRow): boolean {
 export function expectationDivergenceTooltip(divergence: ExpectationDivergence | undefined): string {
   if (divergence === 'level3') return ' · Divergência: zonas menos ativas abaixo do par mais ativo';
   if (divergence === 'level1') return ' · Divergência: zonas menos ativas acima do par mais ativo';
+  return '';
+}
+
+export type ExpectationConfluence = 'level1' | 'level3';
+
+/**
+ * Spec 0121: confluência nas camadas "Acima" e "Abaixo" da Zona de Acumulação dos 2 Níveis Mais Ativos.
+ * A zona atual e as 2 menos ativas estão do mesmo lado do par de zonas mais ativas vizinhas.
+ * level3 = confluência de alta; level1 = confluência de baixa.
+ */
+export function expectationReservoirConfluence(row: MonitorRow): ExpectationConfluence | undefined {
+  const level = expectationLevel(row);
+  if (level === undefined || level === 2) return undefined;
+  const pair = adjacentPairInTopZones(row.mostActiveZones);
+  if (!pair) return undefined;
+  const [pairLow, pairHigh] = pair;
+  const top = row.mostActiveZones as number[];
+  const bottom = row.leastActiveZones;
+  if (!Array.isArray(bottom) || bottom.length !== 2 || !bottom.every(validZone)) return undefined;
+  if (bottom[0] === bottom[1] || bottom.some((z) => top.includes(z))) return undefined;
+  if (level === 3 && bottom.every((z) => z > pairHigh)) return 'level3';
+  if (level === 1 && bottom.every((z) => z < pairLow)) return 'level1';
+  return undefined;
+}
+
+export function isConfluenceInExpectationReservoir(row: MonitorRow): boolean {
+  const confluence = expectationReservoirConfluence(row);
+  return confluence === 'level1' || confluence === 'level3';
+}
+
+/** Spec 0121: complemento da dica do círculo quando há confluência. */
+export function expectationConfluenceTooltip(confluence: ExpectationConfluence | undefined): string {
+  if (confluence === 'level3') return ' · Confluência de alta: preço e zonas menos ativas acima do par mais ativo';
+  if (confluence === 'level1') return ' · Confluência de baixa: preço e zonas menos ativas abaixo do par mais ativo';
   return '';
 }
 

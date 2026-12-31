@@ -57,14 +57,16 @@ import { applySnapshotToZoneVariationMap, createZoneVariationMapState, zoneVaria
 import { accumulationStackIcon, accumulationStackLevels } from '../shared/accumulation-stack-icon.js';
 // Spec 0082: plano cartesiano de zonas e acumulação.
 import { LAYERS_ICON } from '../shared/layers-icon.js';
-// Spec 0105: reservatório de 3 camadas "Expectativa de Mercado".
+// Spec 0105: reservatório de 3 camadas "Zona de Acumulação dos 2 Níveis Mais Ativos".
 import { EXPECTATION_RESERVOIR_ICON } from '../shared/expectation-reservoir-icon.js';
 import {
   EXPECTATION_LEVEL_COUNT,
   EXPECTATION_LEVEL_LABELS,
   ExpectationLevel,
   expectationBubbleTooltip,
+  expectationConfluenceTooltip,
   expectationDivergenceTooltip,
+  expectationReservoirConfluence,
   expectationReservoirDivergence,
   expectationReservoirEmptyMessage,
   expectationReservoirEntries,
@@ -708,7 +710,7 @@ function renderUnsafe(): void {
   if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
@@ -936,7 +938,7 @@ void window.seism
     if (accOpen) renderAccumulationReservoir();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
     render();
   })
@@ -1325,7 +1327,7 @@ function stackEl(cls: string, text?: string): HTMLDivElement {
 window.addEventListener('resize', () => {
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
@@ -1593,13 +1595,13 @@ document.addEventListener('keydown', (ev) => {
 });
 window.addEventListener('resize', () => {
   if (zoneChartOpen) renderZoneChart();
-  // Spec 0105: com o modal aberto, o reservatório de Expectativa de Mercado acompanha cada atualização.
+  // Spec 0105: com o modal aberto, o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos acompanha cada atualização.
   if (expectationReservoirOpen) renderExpectationReservoir();
 });
 
 
 // ---------------------------------------------------------------------------
-// Spec 0105: botão "Expectativa de Mercado" (à direita do "Plano cartesiano de Zonas e Acumulação") e modal do reservatório de 3 camadas.
+// Spec 0105: botão "Zona de Acumulação dos 2 Níveis Mais Ativos" (à direita do "Plano cartesiano de Zonas e Acumulação") e modal do reservatório de 3 camadas.
 // Cima (verde): zona atual acima do par de 2 zonas mais ativas vizinhas; meio (branco): dentro do par;
 // baixo (vermelho): abaixo do par. As bolhas flutuam (elemento interno) e deslizam entre repartimentos (elemento externo).
 
@@ -1698,7 +1700,7 @@ function clearExpectationDots(): void {
   expectationDotEls.clear();
 }
 
-/** Redesenha o reservatório de Expectativa de Mercado com o último snapshot. */
+/** Redesenha o reservatório da Zona de Acumulação dos 2 Níveis Mais Ativos com o último snapshot. */
 function renderExpectationReservoir(): void {
   buildExpectationReservoir();
   const tank = expectationTank!;
@@ -1758,8 +1760,10 @@ function renderExpectationReservoir(): void {
     const level = b.zone as ExpectationLevel;
     const row = rowOf.get(b.symbol);
     const divergence = row !== undefined ? expectationReservoirDivergence(row) : undefined;
+    const confluence = row !== undefined ? expectationReservoirConfluence(row) : undefined;
     const cls = 'expectation-dot ' + EXPECTATION_DOT_CLASS[level] +
-      (divergence !== undefined ? ' expectation-dot--divergence' : '');
+      (divergence !== undefined ? ' expectation-dot--divergence' : '') +
+      (confluence !== undefined ? ' expectation-dot--confluence' : '');
     if (v.dot.className !== cls) v.dot.className = cls;
     if (v.dot.dataset.level !== String(level)) v.dot.dataset.level = String(level);
     const entry = entryOf.get(b.symbol);
@@ -1768,7 +1772,7 @@ function renderExpectationReservoir(): void {
       if (v.inner.style.getPropertyValue('--expectation-zone-border') !== zoneBorderColor) {
         v.inner.style.setProperty('--expectation-zone-border', zoneBorderColor);
       }
-      const tip = expectationBubbleTooltip(entry) + expectationDivergenceTooltip(divergence);
+      const tip = expectationBubbleTooltip(entry) + expectationDivergenceTooltip(divergence) + expectationConfluenceTooltip(confluence);
       if (v.dot.title !== tip) v.dot.title = tip;
     }
     const tr = 'translate3d(' + b.x.toFixed(1) + 'px, ' + b.y.toFixed(1) + 'px, 0)';
