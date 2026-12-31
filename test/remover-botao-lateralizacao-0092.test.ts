@@ -28,7 +28,7 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
     }
   });
 
-  it('a linha de status tem 10 indicadores, com Sobrecomprado logo depois de Sobrevendido', () => {
+  it('a linha de status tem 11 indicadores, com Sobrecomprado logo depois de Sobrevendido', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull',
@@ -40,9 +40,10 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-accumulation',
       'market-expectation',
       'market-layers',
+      'market-panorama',
       'market-weather',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(11);
   });
 
   it('o CSS não tem mais as regras do botão', () => {

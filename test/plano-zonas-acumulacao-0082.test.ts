@@ -33,9 +33,9 @@ describe('spec 0082: botão de camadas', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-weather',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(11);
     const btn = html.slice(html.indexOf('id="market-layers"'), html.indexOf('</button>', html.indexOf('id="market-layers"')));
     expect(btn).toContain('id="market-layers-pct"');
     expect(btn).toContain('<span class="layers-share-blue">—</span>');

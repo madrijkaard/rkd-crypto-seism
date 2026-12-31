@@ -56,14 +56,14 @@ describe('spec 0120: remoção do Top 50 Marketcap vs BTC', () => {
     expect(readme).not.toContain('11 indicators appear in this order');
   });
 
-  it('a barra de status tem os 10 indicadores na ordem, com a Previsão do Tempo por último', () => {
+  it('a barra de status tem os 11 indicadores na ordem, com a Previsão do Tempo por último', () => {
     const levels = between(html, '<div id="status-levels"', '<div class="filter">');
     const ids = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-weather',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(11);
     expect(ids[ids.length - 1]).toBe('market-weather');
   });
 });
