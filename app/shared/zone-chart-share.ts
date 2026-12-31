@@ -1,47 +1,38 @@
 // Spec 0123: percentuais do botão de camadas da tela "Criptos em Sobrecompra ou Sobrevenda".
+// Spec 0124: os dois percentuais usam o total de criptos válidas analisadas, o mesmo número do cabeçalho da tela.
 import type { MonitorRow } from './monitor-types';
 import { formatSignalSharePct } from './market-signal-share.js';
 import { zoneChartPoints, zoneChartRegion } from './zone-chart.js';
 
 export interface ZoneChartShare {
-  /** Criptos válidas analisadas pela tela. */
+  /** Criptos válidas analisadas pela tela: base (100%) dos dois percentuais. */
   total: number;
   /** Criptos no quadrado azul. */
   blueCount: number;
-  /** Criptos válidas cujo último extremo foi um topo. */
-  topCount: number;
   bluePct: number | undefined;
   /** Criptos no quadrado laranja. */
   orangeCount: number;
-  /** Criptos válidas cujo último extremo foi um fundo. */
-  bottomCount: number;
   orangePct: number | undefined;
 }
 
 export function zoneChartShare(rows: readonly MonitorRow[]): ZoneChartShare {
   const points = zoneChartPoints(rows);
   let blueCount = 0;
-  let topCount = 0;
   let orangeCount = 0;
-  let bottomCount = 0;
   for (const p of points) {
-    if (p.lastExtreme === 'top') topCount++;
-    if (p.lastExtreme === 'bottom') bottomCount++;
     const region = zoneChartRegion(p);
     if (region === 'blue') blueCount++;
     if (region === 'orange') orangeCount++;
   }
   if (points.length === 0) {
-    return { total: 0, blueCount: 0, topCount: 0, bluePct: undefined, orangeCount: 0, bottomCount: 0, orangePct: undefined };
+    return { total: 0, blueCount: 0, bluePct: undefined, orangeCount: 0, orangePct: undefined };
   }
   return {
     total: points.length,
     blueCount,
-    topCount,
-    bluePct: topCount === 0 ? 0 : (blueCount / topCount) * 100,
+    bluePct: (blueCount / points.length) * 100,
     orangeCount,
-    bottomCount,
-    orangePct: bottomCount === 0 ? 0 : (orangeCount / bottomCount) * 100,
+    orangePct: (orangeCount / points.length) * 100,
   };
 }
 
@@ -53,8 +44,8 @@ export function zoneChartShareTooltip(s: ZoneChartShare, loading: boolean): stri
   }
   return (
     name +
-    ' · Topo no quadrado azul: ' + s.blueCount + '/' + s.topCount + ' (' + formatSignalSharePct(s.bluePct) + ')' +
-    ' · Fundo no quadrado laranja: ' + s.orangeCount + '/' + s.bottomCount + ' (' + formatSignalSharePct(s.orangePct) + ')' +
+    ' · Topo no quadrado azul: ' + s.blueCount + '/' + s.total + ' (' + formatSignalSharePct(s.bluePct) + ')' +
+    ' · Fundo no quadrado laranja: ' + s.orangeCount + '/' + s.total + ' (' + formatSignalSharePct(s.orangePct) + ')' +
     ' · clique para abrir'
   );
 }
