@@ -253,12 +253,7 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 .reservoir-empty { height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
 .reservoir-empty[hidden], .reservoir-tank[hidden] { display: none; }
 
-/* Spec 0073: botão da pilha e modal do plano cartesiano da Acumulação. */
-.stack-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
-.stack-toggle:hover { background: rgba(56, 189, 248, 0.12); }
-.stack-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 /* Spec 0074: o corpo e o gráfico preenchem toda a altura útil do modal. */
-#stack-chart-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; }
 .stack-chart { position: relative; flex: 1; min-height: 0; width: 100%; }
 .stack-chart-plot { position: absolute; left: 68px; right: 28px; top: 22px; bottom: 58px; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .stack-chart-grid { position: absolute; background: rgba(255, 255, 255, 0.06); pointer-events: none; }
@@ -271,49 +266,25 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 .stack-chart-axis-label.x { left: 50%; bottom: -44px; transform: translateX(-50%); }
 .stack-chart-axis-label.y { left: -56px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
 .stack-chart-circles { position: absolute; inset: 0; }
-.stack-chart-circle { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 1.5px solid #9ca3af; color: #f8fafc; font-size: 11px; font-weight: 600; overflow: hidden; cursor: default; z-index: 1; transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), top 900ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background 400ms ease; }
-.stack-chart-circle:hover { z-index: 10; border-color: #38bdf8; }
 .stack-chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); }
 .stack-chart-empty[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .stack-chart-circle { transition: none; } }
 
-/* Spec 0076: faixa do label das zonas contabilizadas e círculo selecionado no plano cartesiano. */
+/* Spec 0076: faixa do label das zonas contabilizadas no plano cartesiano. */
 .stack-chart-selection { flex: none; min-height: 36px; display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; color: var(--muted); font-size: 13px; overflow-x: auto; white-space: nowrap; }
-.stack-chart-selection-symbol { color: var(--text); font-weight: 600; }
-.stack-chart-selection-zones { display: inline-flex; gap: 3px; }
-.stack-chart-circle { cursor: pointer; }
-.stack-chart-circle--selected { border: 2.5px solid #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35); z-index: 9; }
 
 /* Spec 0077: contornos do "Detalhe" nos quadrados do label do plano cartesiano; espaçamento para o brilho não ser cortado. */
 .stack-chart-selection { min-height: 48px; padding: 10px 6px; }
-.stack-chart-selection-zones { gap: 6px; padding: 4px 2px; }
-.stack-chart-selection-zones .zone-badge.zone-aura { box-shadow: 0 0 0 1.5px #fff, 0 0 6px 2px rgba(255, 255, 255, 0.9), 0 0 12px 4px rgba(255, 255, 255, 0.45); }
-.stack-chart-selection-zones .zone-badge.zone-aura.zone-aura-up { box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
-.stack-chart-selection-zones .zone-badge.zone-aura.zone-aura-down { box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
 
-/* Spec 0078: barra superior com o label e a tabela de grupos; tamanho dos círculos por grupo. */
+/* Spec 0078: barra superior com o label e a tabela de grupos. */
 .stack-chart-toolbar { flex: none; display: flex; align-items: center; gap: 12px; }
-.stack-chart-toolbar #stack-chart-selection { flex: 1; min-width: 0; }
 .stack-chart-groups { flex: none; border-collapse: collapse; }
 .stack-chart-groups td { border: 1px solid var(--border); padding: 0; text-align: center; }
 .stack-chart-groups button { display: block; min-width: 44px; padding: 5px 8px; background: transparent; border: 0; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .stack-chart-groups button:hover { background: rgba(56, 189, 248, 0.10); }
 .stack-chart-groups button[aria-pressed="true"] { background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 600; box-shadow: inset 0 0 0 1px #38bdf8; }
 .stack-chart-groups button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-.stack-chart-circle { transition: left 900ms cubic-bezier(0.22, 1, 0.36, 1), top 900ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms ease, height 300ms ease, font-size 300ms ease, border-color 200ms ease, background 400ms ease; }
-.stack-chart[data-group="20"] .stack-chart-circle { width: 44px; height: 44px; margin: -22px 0 0 -22px; font-size: 12px; }
-.stack-chart[data-group="40"] .stack-chart-circle { width: 38px; height: 38px; margin: -19px 0 0 -19px; font-size: 11px; }
-.stack-chart[data-group="60"] .stack-chart-circle { width: 32px; height: 32px; margin: -16px 0 0 -16px; font-size: 10px; }
-.stack-chart[data-group="80"] .stack-chart-circle { width: 28px; height: 28px; margin: -14px 0 0 -14px; font-size: 9px; border-width: 1px; }
-.stack-chart[data-group="100+"] .stack-chart-circle { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 8px; border-width: 1px; }
 /* Spec 0079: isola a tabela de grupos das regras globais da tabela principal (table { width: 100% } e tbody tr:hover). */
 .stack-chart-toolbar { flex-wrap: nowrap; }
-#stack-chart-groups { width: auto; flex: none; border-collapse: collapse; }
-#stack-chart-groups td { padding: 0; border: 1px solid var(--border); text-align: center; white-space: nowrap; }
-#stack-chart-groups tr:hover, #stack-chart-groups tbody tr:hover { background: none; }
-
-/* Spec 0080: painel de zonas semelhante ao "Detalhe", sobreposto na região superior central do plano cartesiano. */
-#stack-chart-detail.stack-chart-detail { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 20; pointer-events: auto; max-width: min(560px, calc(100% - 32px)); }
 
 /* Spec 0082: botão de camadas e modal do Plano cartesiano de Zonas e Acumulação. */
 .layers-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
@@ -347,11 +318,6 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 /* Spec 0084: contorno externo neon laranja (igual ao de sobrevenda, .zone-aura-down) de Z6 a Z8 entre 0% e 40% de Acumulação. */
 .zone-chart-highlight--down { left: 62.5%; box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
 
-/* Spec 0085; spec 0086: contorno externo neon laranja (igual ao de sobrevenda, .zone-aura-down) de 20 a 80 zonas percorridas (spec 0087), entre 0% e 40% de Acumulação, no Plano cartesiano da Acumulação. */
-.stack-chart-highlight { position: absolute; bottom: 0%; height: 40%; box-sizing: border-box; background: transparent; pointer-events: none; z-index: 0; box-shadow: 0 0 0 2px #ff9f1c, 0 0 8px 3px rgba(255, 159, 28, 0.95), 0 0 16px 6px rgba(255, 159, 28, 0.55); }
-.stack-chart-highlight[hidden] { display: none; }
-/* Spec 0088: contorno externo neon azul (igual ao de sobrecompra, .zone-aura-up) de 0 a 20 zonas percorridas, entre 40% e 100% de Acumulação, no Plano cartesiano da Acumulação. */
-.stack-chart-highlight--up { bottom: 40%; height: 60%; box-shadow: 0 0 0 2px #4dabff, 0 0 8px 3px rgba(77, 171, 255, 0.95), 0 0 16px 6px rgba(77, 171, 255, 0.55); }
 
 /* Spec 0091; spec 0093: coluna "Variação Zona" com reservatório compacto por paridade. */
 .extreme-reservoir-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: visible; }
@@ -498,24 +464,3 @@ td.extreme-var { overflow: visible; }
   .expectation-dot { transition: none; }
   .expectation-dot-inner { animation: none; transition: none; }
 }
-
-/* Spec 0109: cabeçalho de "Volatilidade por Acumulação" mostra só o último ciclo, e o "×" fica no extremo direito superior. */
-#stack-chart-meta { color: var(--muted); font-size: 12px; }
-#stack-chart-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-#stack-chart-close:hover { background: var(--border); }
-
-/* Spec 0110: cor dos círculos de "Volatilidade por Acumulação" conforme o último movimento entre zonas (mesma paleta do Reservatório de Zona de Acumulação). */
-.stack-chart-circle--up { background: #15803d; border-color: #4ade80; color: #ffffff; }
-.stack-chart-circle--down { background: #dc2626; border-color: #f87171; color: #ffffff; }
-.stack-chart-circle--neutral { background: #1f2937; border-color: #9ca3af; color: #f8fafc; }
-/* Spec 0111: texto em azul claro vivo nos círculos de "Volatilidade por Acumulação" quando a cripto está a 1 zona
-   de entrar em sinal de compra ou venda (mesma regra e mesmo destaque do Reservatório de Zona de Acumulação).
-   Só muda o texto; fundo e borda de movimento (--up, --down e --neutral) e a seleção continuam iguais. */
-.stack-chart-circle.stack-chart-circle--near-signal {
-  color: #38bdf8;
-  font-weight: 700;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-}
-/* Seleção e hover mantêm a borda azul sobre a cor de movimento, preservando o fundo verde/vermelho. */
-.stack-chart-circle.stack-chart-circle--selected { border: 2.5px solid #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35); z-index: 9; }
-.stack-chart-circle:hover { z-index: 10; border-color: #38bdf8; }

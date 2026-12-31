@@ -34,7 +34,7 @@
       </div>
     </div>
   </header>
-  <!-- Spec 0040, 0041, 0043 e 0044; spec 0048: linha de status com o texto à esquerda e, na extrema direita, os ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação e previsão do tempo. Spec 0071: nova ordem ..., Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e previsão do tempo. Spec 0092: o botão de Lateralização foi removido; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas e previsão do tempo. Spec 0107: a linha de status tem 12 indicadores, e a previsão do tempo foi movida para a última posição, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas, Top 50 Marketcap vs BTC, Expectativa de Mercado e previsão do tempo. -->
+  <!-- Spec 0040, 0041, 0043 e 0044; spec 0048: linha de status com o texto à esquerda e, na extrema direita, os ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação e previsão do tempo. Spec 0071: nova ordem ..., Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e previsão do tempo. Spec 0092: o botão de Lateralização foi removido; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas e previsão do tempo. Spec 0107: a linha de status tem 12 indicadores, e a previsão do tempo foi movida para a última posição, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas, Top 50 Marketcap vs BTC, Expectativa de Mercado e previsão do tempo. Spec 0118: a tela aberta pelo botão da pilha foi removida, junto com esse botão; a linha de status tem 11 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Plano cartesiano de Zonas e Acumulação), Top 50 Marketcap vs BTC, Expectativa de Mercado e previsão do tempo. -->
   <div class="status"><span id="status-label"></span>
     <div id="status-levels" class="status-levels">
       <!-- Spec 0116: botões clicáveis do Touro e do Urso; cada um filtra a tabela principal pelas criptos com sinal de compra ou de venda. -->
@@ -48,9 +48,7 @@
       <button type="button" id="market-overbought" class="signal-share direction-toggle overbought-toggle" aria-pressed="false" title="Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela" aria-label="Sobrecomprado: pelo menos 1 ocorrência de sobrecompra no Detalhe · clique para filtrar a tabela"><span id="market-overbought-icon" class="signal-share-icon"></span><span id="market-overbought-pct" class="signal-share-pct">—</span></button>
       <!-- Spec 0048: botão de mola "Zona de Acumulação" à esquerda da previsão do tempo (spec 0049: com percentual); substitui o check-box "Zona de Acumulação". Spec 0043: a Lateralização fica à esquerda desse botão. -->
       <button type="button" id="market-accumulation" class="signal-share accumulation-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="accumulation-reservoir-modal"><span id="market-accumulation-icon" class="signal-share-icon"></span><span id="market-accumulation-pct" class="signal-share-pct">—</span></button>
-      <!-- Spec 0073: botão da pilha, à esquerda da Previsão do tempo; abre o modal do plano cartesiano da Acumulação. -->
-      <button type="button" id="market-stack" class="signal-share stack-toggle" title="Volatilidade por Acumulação · clique para abrir" aria-label="Volatilidade por Acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="stack-chart-modal"><span id="market-stack-icon" class="signal-share-icon"></span></button>
-      <!-- Spec 0082: botão de camadas, à direita do Plano Cartesiano da Acumulação; abre o Plano cartesiano de Zonas e Acumulação. -->
+      <!-- Spec 0082: botão de camadas, à direita do botão "Zona de Acumulação" (spec 0118); abre o Plano cartesiano de Zonas e Acumulação. -->
       <button type="button" id="market-layers" class="signal-share layers-toggle" title="Plano cartesiano de zonas e acumulação · clique para abrir" aria-label="Plano cartesiano de zonas e acumulação · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span></button>
       <!-- Spec 0100: botão à direita da previsão do tempo; abre o modal do gráfico de barras das Top 20 criptos vs BTC. -->
       <button type="button" id="market-vs-btc" class="signal-share vs-btc-toggle" title="Top 50 Marketcap vs BTC · clique para abrir" aria-label="Top 50 Marketcap vs BTC · clique para abrir" aria-haspopup="dialog" aria-controls="vs-btc-chart-modal"><span id="market-vs-btc-icon" class="signal-share-icon"></span></button>
@@ -110,32 +108,6 @@
         <button type="button" id="accumulation-reservoir-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="accumulation-reservoir-body" class="reservoir-body"></div>
-    </div>
-  </div>
-  <!-- Spec 0073: modal do plano cartesiano da Acumulação (eixo Y: % da coluna "Acumulação"; eixo X: zonas percorridas desde o último extremo). -->
-  <div id="stack-chart-backdrop" class="reservoir-backdrop" hidden>
-    <div id="stack-chart-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="stack-chart-title">
-      <div class="reservoir-head">
-        <h2 id="stack-chart-title">Volatilidade por Acumulação · Top 20 por Marketcap</h2>
-        <span id="stack-chart-meta" class="reservoir-meta"></span>
-        <button type="button" id="stack-chart-close" class="reservoir-close" aria-label="Fechar">×</button>
-      </div>
-      <div id="stack-chart-body" class="reservoir-body">
-        <!-- Spec 0078: barra superior com o label das zonas (spec 0076) e a tabela de grupos de criptos. -->
-        <div class="stack-chart-toolbar">
-          <!-- Spec 0076: faixa fixa com o label das zonas contabilizadas da cripto selecionada no plano. -->
-          <div id="stack-chart-selection" class="stack-chart-selection" aria-live="polite">Clique em um círculo para ver as zonas contabilizadas</div>
-          <table id="stack-chart-groups" class="stack-chart-groups" aria-label="Quantidade de criptos no gráfico">
-            <tr>
-              <td><button type="button" data-group="20" aria-pressed="true">20</button></td>
-              <td><button type="button" data-group="40" aria-pressed="false">40</button></td>
-              <td><button type="button" data-group="60" aria-pressed="false">60</button></td>
-              <td><button type="button" data-group="80" aria-pressed="false">80</button></td>
-              <td><button type="button" data-group="100+" aria-pressed="false">100+</button></td>
-            </tr>
-          </table>
-        </div>
-      </div>
     </div>
   </div>
   <!-- Spec 0082: modal do Plano cartesiano de Zonas e Acumulação (eixo X: zona atual Z1..Z8; eixo Y: % da coluna "Acumulação"). -->

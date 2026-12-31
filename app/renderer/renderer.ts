@@ -24,7 +24,6 @@ import {
   ACCUMULATION_LEVEL_COUNT,
   ACCUMULATION_LEVEL_LABELS,
   AccumulationLevel,
-  accumulationLevel,
   accumulationLevelLabel,
   accumulationReservoirEmptyMessage,
   accumulationReservoirEntries,
@@ -93,26 +92,16 @@ import {
   type MarketSoundSignal,
 } from '../shared/market-sound-alarm.js';
 import { zoneChartPoints, zoneChartXRatio, zoneChartPointTooltip, ZONE_CHART_ZONES, type ZoneChartPoint } from '../shared/zone-chart.js';
-// Spec 0073: plano cartesiano da Acumulação.
+// Spec 0082; spec 0118: utilitários do Plano cartesiano de Zonas e Acumulação.
 import {
-  stackChartPoints,
-  stackChartXScale,
-  stackChartHighlightX,
-  STACK_CHART_UP_HIGHLIGHT_FROM,
-  STACK_CHART_UP_HIGHLIGHT_TO,
-  stackChartXRatio,
   stackChartYRatio,
-  stackChartPointTooltip,
   stackChartEmptyMessage,
-  stackChartTopRows,
   stackChartGroupRows,
   stackChartGroupKey,
   stackChartGroupTitle,
-  stackChartMeta,
   STACK_CHART_DEFAULT_GROUP,
   type StackChartGroup,
   STACK_CHART_Y_TICKS,
-  type StackChartPoint,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 import type { SeismApi } from '../shared/bridge-types.js';
@@ -499,7 +488,7 @@ function renderTooltip(): void {
   const highlights = zoneHighlights(row.path);
   row.path.forEach((z, i) => {
     const badge = zoneBadge(z);
-    // Spec 0077: contornos aplicados pelo mesmo auxiliar usado no label do plano cartesiano.
+    // Spec 0077; spec 0118: contornos aplicados pelo mesmo auxiliar usado no painel do Plano cartesiano de Zonas e Acumulação.
     applyZoneAura(badge, i, highlights);
     path.appendChild(badge);
   });
@@ -731,8 +720,6 @@ function renderUnsafe(): void {
   if (reservoirOpen) renderReservoir(false);
   // Spec 0058: com o modal da Zona de Acumulação aberto, o reservatório de 5 níveis acompanha cada atualização.
   if (accOpen) renderAccumulationReservoir();
-  // Spec 0073: com o modal aberto, o plano cartesiano acompanha cada atualização.
-  if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
@@ -963,8 +950,6 @@ void window.seism
     if (reservoirOpen) renderReservoir(false);
     // Spec 0058: com o modal aberto, o top 10 do Reservatório de Zona de Acumulação acompanha o marketcap.
     if (accOpen) renderAccumulationReservoir();
-  // Spec 0073: com o modal aberto, o plano cartesiano acompanha cada atualização.
-  if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
@@ -1355,78 +1340,9 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Spec 0073: botão da pilha e modal do plano cartesiano da Acumulação.
+// Spec 0118: auxiliares mantidos para o Plano cartesiano de Zonas e Acumulação (a tela "Volatilidade por Acumulação" foi removida).
 
-const stackBtn = $<HTMLButtonElement>('#market-stack');
-const stackIcon = $<HTMLSpanElement>('#market-stack-icon');
-const stackBackdrop = $<HTMLDivElement>('#stack-chart-backdrop');
-const stackCloseBtn = $<HTMLButtonElement>('#stack-chart-close');
-const stackMetaEl = $<HTMLSpanElement>('#stack-chart-meta');
-const stackBody = $<HTMLDivElement>('#stack-chart-body');
-let stackChartOpen = false;
-// Spec 0078: grupo de quantidade de criptos no plano cartesiano.
-let stackChartGroup: StackChartGroup = STACK_CHART_DEFAULT_GROUP;
-const stackTitleEl = $<HTMLHeadingElement>('#stack-chart-title');
-const stackGroupButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('#stack-chart-groups button'));
-// Spec 0076: paridade selecionada no plano cartesiano.
-let stackSelectedSymbol: string | undefined;
-let stackSelectionEl: HTMLDivElement | undefined;
-// Spec 0080: painel flutuante de zonas.
-let stackDetailEl: HTMLDivElement | undefined;
 const STACK_SELECTION_HINT = 'Clique em um círculo para ver as zonas contabilizadas';
-let stackChart: HTMLDivElement | undefined;
-let stackPlot: HTMLDivElement | undefined;
-let stackEmpty: HTMLDivElement | undefined;
-const stackCircleEls = new Map<string, HTMLDivElement>();
-let stackHighlightEl: HTMLDivElement | undefined;
-let stackHighlightUpEl: HTMLDivElement | undefined;
-stackIcon.innerHTML = accumulationStackIcon(5);
-
-function buildStackChart(): void {
-  if (stackChart) return;
-  const chart = document.createElement('div');
-  chart.id = 'stack-chart';
-  chart.dataset.group = stackChartGroupKey(stackChartGroup);
-  chart.className = 'stack-chart';
-  const plot = document.createElement('div');
-  plot.className = 'stack-chart-plot';
-  const circles = document.createElement('div');
-  circles.className = 'stack-chart-circles';
-  plot.append(circles);
-  // Spec 0085; spec 0087: contorno externo neon laranja de 20 a 80 zonas percorridas, entre 0% e 40% de Acumulação.
-  const highlight = document.createElement('div');
-  highlight.className = 'stack-chart-highlight';
-  highlight.setAttribute('aria-hidden', 'true');
-  highlight.hidden = true;
-  plot.append(highlight);
-  stackHighlightEl = highlight;
-  // Spec 0088: contorno externo neon azul de 0 a 20 zonas percorridas, entre 40% e 100% de Acumulação.
-  const highlightUp = document.createElement('div');
-  highlightUp.className = 'stack-chart-highlight stack-chart-highlight--up';
-  highlightUp.setAttribute('aria-hidden', 'true');
-  highlightUp.hidden = true;
-  plot.append(highlightUp);
-  stackHighlightUpEl = highlightUp;
-  const empty = document.createElement('div');
-  empty.className = 'stack-chart-empty';
-  empty.hidden = true;
-  chart.append(plot, empty);
-  // Spec 0080: painel flutuante semelhante ao balão do "Detalhe", sobreposto ao plano.
-  const detail = document.createElement('div');
-  detail.id = 'stack-chart-detail';
-  detail.className = 'tooltip stack-chart-detail';
-  detail.setAttribute('role', 'dialog');
-  detail.hidden = true;
-  detail.addEventListener('click', (ev) => ev.stopPropagation());
-  chart.append(detail);
-  stackDetailEl = detail;
-  stackBody.append(chart);
-  stackSelectionEl = stackBody.querySelector<HTMLDivElement>('#stack-chart-selection') ?? undefined;
-  stackChart = chart;
-  stackPlot = plot;
-  stackEmpty = empty;
-}
-
 function stackEl(cls: string, text?: string): HTMLDivElement {
   const el = document.createElement('div');
   el.className = cls;
@@ -1434,252 +1350,7 @@ function stackEl(cls: string, text?: string): HTMLDivElement {
   return el;
 }
 
-/** Redesenha o plano cartesiano com o último snapshot. */
-function renderStackChart(): void {
-  buildStackChart();
-  const plot = stackPlot!;
-  const circles = plot.querySelector<HTMLDivElement>('.stack-chart-circles')!;
-  // Spec 0074: apenas as top 30 paridades pelo ranking global por marketcap; a escala do X usa só esses pontos.
-  // Spec 0078: linhas do grupo ativo (20, 40, 60, 80 ou todas) no ranking global por marketcap.
-  const points = snapshot ? stackChartPoints(stackChartGroupRows(snapshot.rows, marketCaps, stackChartGroup)) : [];
-  const groupKey = stackChartGroupKey(stackChartGroup);
-  if (stackChart!.dataset.group !== groupKey) stackChart!.dataset.group = groupKey;
-  const title = 'Volatilidade por Acumulação · ' + stackChartGroupTitle(stackChartGroup);
-  if (stackTitleEl.textContent !== title) stackTitleEl.textContent = title;
-  syncStackGroupButtons();
-  // Spec 0109: o cabeçalho mostra somente "último ciclo HH:MM:SS".
-  const meta = snapshot ? stackChartMeta(snapshot.lastCycleAt) : '';
-  if (stackMetaEl.textContent !== meta) stackMetaEl.textContent = meta;
-
-  // Eixos e marcas (refeitos a cada desenho; os círculos são reaproveitados).
-  for (const el of Array.from(plot.querySelectorAll<HTMLElement>(':scope > :not(.stack-chart-circles):not(.stack-chart-highlight)'))) el.remove();
-  for (const t of STACK_CHART_Y_TICKS) {
-    const bottom = (t / 100) * 100 + '%';
-    if (t > 0) {
-      const g = stackEl('stack-chart-grid h');
-      g.style.bottom = bottom;
-      plot.append(g);
-    }
-    const tick = stackEl('stack-chart-tick y', t + '%');
-    tick.style.bottom = bottom;
-    plot.append(tick);
-  }
-  const scale = stackChartXScale(points.map((p) => p.zones));
-  // Spec 0085: reposiciona o destaque conforme a escala dinâmica atual do eixo X.
-  if (stackHighlightEl) {
-    const hx = stackChartHighlightX(scale);
-    if (hx) {
-      const hl = (hx.left * 100).toFixed(2) + '%';
-      const hw = (hx.width * 100).toFixed(2) + '%';
-      if (stackHighlightEl.style.left !== hl) stackHighlightEl.style.left = hl;
-      if (stackHighlightEl.style.width !== hw) stackHighlightEl.style.width = hw;
-      if (stackHighlightEl.hidden) stackHighlightEl.hidden = false;
-    } else if (!stackHighlightEl.hidden) {
-      stackHighlightEl.hidden = true;
-    }
-  }
-  // Spec 0088: reposiciona o destaque azul (0 a 20 zonas) conforme a escala dinâmica; oculto sem pontos.
-  if (stackHighlightUpEl) {
-    const hxUp = points.length === 0 ? undefined : stackChartHighlightX(scale, STACK_CHART_UP_HIGHLIGHT_FROM, STACK_CHART_UP_HIGHLIGHT_TO);
-    if (hxUp) {
-      const hl = (hxUp.left * 100).toFixed(2) + '%';
-      const hw = (hxUp.width * 100).toFixed(2) + '%';
-      if (stackHighlightUpEl.style.left !== hl) stackHighlightUpEl.style.left = hl;
-      if (stackHighlightUpEl.style.width !== hw) stackHighlightUpEl.style.width = hw;
-      if (stackHighlightUpEl.hidden) stackHighlightUpEl.hidden = false;
-    } else if (!stackHighlightUpEl.hidden) {
-      stackHighlightUpEl.hidden = true;
-    }
-  }
-  for (const t of scale.ticks) {
-    const left = stackChartXRatio(t, scale) * 100 + '%';
-    if (t !== scale.start) {
-      const g = stackEl('stack-chart-grid v');
-      g.style.left = left;
-      plot.append(g);
-    }
-    const tick = stackEl('stack-chart-tick x', String(t));
-    tick.style.left = left;
-    plot.append(tick);
-  }
-  plot.append(stackEl('stack-chart-axis-label x', 'Zonas percorridas desde o último extremo'));
-  plot.append(stackEl('stack-chart-axis-label y', 'Acumulação (%)'));
-
-  const emptyMsg = points.length === 0 ? stackChartEmptyMessage(!snapshot || snapshot.loading) : undefined;
-  if (emptyMsg !== undefined) {
-    if (stackEmpty!.textContent !== emptyMsg) stackEmpty!.textContent = emptyMsg;
-  }
-  stackEmpty!.hidden = emptyMsg === undefined;
-
-  // Spec 0111: linha do snapshot atual por símbolo, para avaliar o destaque de proximidade de sinal.
-  const rowOf = new Map<string, MonitorRow>((snapshot?.rows ?? []).map((r) => [r.symbol, r]));
-  const seen = new Set<string>();
-  for (const p of points) {
-    seen.add(p.symbol);
-    let el = stackCircleEls.get(p.symbol);
-    if (!el) {
-      el = document.createElement('div');
-      el.className = 'stack-chart-circle';
-      el.dataset.symbol = p.symbol;
-      // Spec 0076: clique no círculo seleciona, troca ou limpa a cripto.
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        const symbol = el!.dataset.symbol;
-        // Spec 0080: abre o painel da cripto ou troca para ela; clicar de novo na mesma mantém aberto.
-        stackSelectedSymbol = symbol;
-        renderStackChart();
-      });
-      stackCircleEls.set(p.symbol, el);
-      circles.append(el);
-    }
-    if (el.textContent !== p.label) el.textContent = p.label;
-    // Spec 0110: cor do círculo conforme o último movimento entre zonas (verde subiu, vermelho caiu).
-    const movement = movementTracker.movementOf(p.symbol);
-    el.classList.toggle('stack-chart-circle--up', movement === 'up');
-    el.classList.toggle('stack-chart-circle--down', movement === 'down');
-    el.classList.toggle('stack-chart-circle--neutral', movement === 'neutral');
-    // Spec 0111: texto em azul quando a cripto está a 1 zona de entrar em sinal de compra ou venda.
-    const row = rowOf.get(p.symbol);
-    const isNearSignal = row !== undefined && isNearSignalInAccumulationReservoir(row);
-    el.classList.toggle('stack-chart-circle--near-signal', isNearSignal);
-    const nearSignal = isNearSignal && row !== undefined ? (accumulationLevel(row) === 5 ? 'buy' : 'sell') : undefined;
-    const tip = stackChartPointTooltip(p, movement, nearSignal);
-    if (el.title !== tip) el.title = tip;
-    const left = (stackChartXRatio(p.zones, scale) * 100).toFixed(2) + '%';
-    const top = (stackChartYRatio(p.pct) * 100).toFixed(2) + '%';
-    if (el.style.left !== left) el.style.left = left;
-    if (el.style.top !== top) el.style.top = top;
-  }
-  for (const [symbol, el] of stackCircleEls) {
-    if (!seen.has(symbol)) {
-      el.remove();
-      stackCircleEls.delete(symbol);
-    }
-  }
-  // Spec 0076: se a cripto selecionada saiu dos pontos desenhados, limpa a seleção.
-  if (stackSelectedSymbol !== undefined && !seen.has(stackSelectedSymbol)) stackSelectedSymbol = undefined;
-  for (const [symbol, el] of stackCircleEls) {
-    el.classList.toggle('stack-chart-circle--selected', symbol === stackSelectedSymbol);
-  }
-  renderStackSelection(points);
-}
-
-/** Spec 0080: a barra superior mostra só a instrução; o detalhamento vai para o painel sobreposto. */
-function renderStackSelection(points: readonly StackChartPoint[]): void {
-  const box = stackSelectionEl;
-  if (box && box.dataset.state !== 'hint') {
-    box.dataset.state = 'hint';
-    box.textContent = STACK_SELECTION_HINT;
-  }
-  renderStackDetail(points);
-}
-
-/** Spec 0080: painel semelhante ao balão do "Detalhe", com todas as zonas percorridas e seus contornos. */
-function renderStackDetail(points: readonly StackChartPoint[]): void {
-  const panel = stackDetailEl;
-  if (!panel) return;
-  const p = stackSelectedSymbol === undefined ? undefined : points.find((x) => x.symbol === stackSelectedSymbol);
-  if (!p) {
-    if (!panel.hidden) panel.hidden = true;
-    return;
-  }
-  const timeframe = snapshot?.timeframe ?? '';
-  const key = [p.symbol, timeframe, p.lastExtreme ?? '', p.candlesSinceExtreme ?? '', p.countedZones.join(',')].join('|');
-  if (panel.dataset.state !== key) {
-    panel.dataset.state = key;
-    const title = document.createElement('div');
-    title.className = 'tt-title';
-    const strong = document.createElement('strong');
-    strong.textContent = p.symbol + ' · ' + timeframe;
-    title.append(strong);
-    if (p.lastExtreme !== undefined) {
-      const isTop = p.lastExtreme === 'top';
-      const count = (p.candlesSinceExtreme ?? 0) + 1;
-      const meta = document.createElement('span');
-      meta.className = isTop ? 'up' : 'down';
-      meta.textContent = (isTop ? ' ▲ desde o topo' : ' ▼ desde o fundo') + ' · ' + count + ' candle' + (count > 1 ? 's' : '');
-      title.append(meta);
-    }
-    const path = document.createElement('div');
-    path.className = 'tt-path';
-    const highlights = zoneHighlights(p.countedZones);
-    p.countedZones.forEach((z, i) => {
-      const badge = zoneBadge(z);
-      applyZoneAura(badge, i, highlights);
-      path.append(badge);
-    });
-    panel.replaceChildren(title, path);
-  }
-  if (panel.hidden) panel.hidden = false;
-}
-
-function openStackChart(): void {
-  stackChartOpen = true;
-  stackSelectedSymbol = undefined;
-  stackChartGroup = STACK_CHART_DEFAULT_GROUP;
-  stackBackdrop.hidden = false;
-  buildStackChart();
-  renderStackChart();
-  stackCloseBtn.focus();
-}
-
-function closeStackChart(): void {
-  if (!stackChartOpen) return;
-  stackChartOpen = false;
-  stackSelectedSymbol = undefined;
-  stackBackdrop.hidden = true;
-  stackBtn.focus();
-}
-
-/** Spec 0078: marca só o botão do grupo ativo. */
-function syncStackGroupButtons(): void {
-  const key = stackChartGroupKey(stackChartGroup);
-  for (const b of stackGroupButtons) {
-    const on = b.dataset.group === key;
-    b.setAttribute('aria-pressed', String(on));
-    b.classList.toggle('active', on);
-  }
-}
-
-// Spec 0078: clique numa célula da tabela de grupos troca o grupo ativo e redesenha o gráfico.
-for (const b of stackGroupButtons) {
-  b.addEventListener('click', () => {
-    const key = b.dataset.group;
-    const group: StackChartGroup = key === '100+' ? 'all' : (Number(key) as StackChartGroup);
-    if (group === stackChartGroup) return;
-    stackChartGroup = group;
-    renderStackChart();
-  });
-}
-
-stackBtn.addEventListener('click', () => openStackChart());
-stackCloseBtn.addEventListener('click', () => closeStackChart());
-stackBackdrop.addEventListener('click', (ev) => {
-  if (ev.target === stackBackdrop) closeStackChart();
-});
-// Spec 0080: clique fora do painel (e fora dos círculos) fecha o painel.
-$<HTMLDivElement>('#stack-chart-modal').addEventListener('click', (ev) => {
-  if (stackSelectedSymbol === undefined) return;
-  const target = ev.target as HTMLElement;
-  if (target.closest('#stack-chart-detail') || target.closest('.stack-chart-circle')) return;
-  stackSelectedSymbol = undefined;
-  renderStackChart();
-});
-document.addEventListener('keydown', (ev) => {
-  // Spec 0080: com o painel aberto, Escape fecha só o painel.
-  if (stackChartOpen && ev.key === 'Escape' && stackSelectedSymbol !== undefined) {
-    ev.preventDefault();
-    stackSelectedSymbol = undefined;
-    renderStackChart();
-    return;
-  }
-  if (stackChartOpen && ev.key === 'Escape') {
-    ev.preventDefault();
-    closeStackChart();
-  }
-});
 window.addEventListener('resize', () => {
-  if (stackChartOpen) renderStackChart();
   // Spec 0082: com o modal aberto, o plano de zonas acompanha cada atualização.
   if (zoneChartOpen) renderZoneChart();
   // Spec 0100: com o modal aberto, o gráfico Top 50 Marketcap vs BTC acompanha cada atualização.
