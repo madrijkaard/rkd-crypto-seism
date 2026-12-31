@@ -96,6 +96,7 @@ import {
   STACK_CHART_Y_TICKS,
 } from '../shared/stack-chart.js';
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
+import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
 declare global {
@@ -723,6 +724,8 @@ function renderUnsafe(): void {
   renderAccumulation(snap.rows);
   // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
   renderDirectionShare(snap.rows);
+  // Spec 0123: Criptos em Sobrecompra ou Sobrevenda na linha de status (todas as paridades, independente dos filtros).
+  renderZoneChartShare(snap);
   syncDirectionButtons();
   syncSupportResistanceButtons();
   syncSignalFilterButtons();
@@ -1369,6 +1372,18 @@ const zoneListEls = new Map<ZoneChartRegion, HTMLDivElement>();
 const zoneListEmptyEls = new Map<ZoneChartRegion, HTMLDivElement>();
 const zoneCircleEls = new Map<string, HTMLDivElement>();
 layersIcon.innerHTML = LAYERS_ICON;
+
+// Spec 0123: percentuais do botão de camadas, atualizados com o modal aberto ou fechado.
+const layersPctEl = $<HTMLSpanElement>('#market-layers-pct');
+const layersBlueEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-blue')!;
+const layersOrangeEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-orange')!;
+
+function renderZoneChartShare(snap: MonitorSnapshot): void {
+  const share = zoneChartShare(snap.rows);
+  setShareText(layersBlueEl, formatSignalSharePct(share.bluePct));
+  setShareText(layersOrangeEl, formatSignalSharePct(share.orangePct));
+  setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));
+}
 
 function buildZoneChart(): void {
   if (zoneChart) return;
