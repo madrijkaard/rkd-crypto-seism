@@ -19,7 +19,7 @@ import { rankZoneActivity } from '../app/shared/zone-activity';
 
 // Spec 0121: novo nome da tela e círculos amarelos quando há confluência.
 
-const NAME = 'Zona de Acumulação dos 2 Níveis Mais Ativos';
+const NAME = 'Acumulação em 2 Zonas mais Ativas';
 const UP = ' · Confluência de alta: preço e zonas menos ativas acima do par mais ativo';
 const DOWN = ' · Confluência de baixa: preço e zonas menos ativas abaixo do par mais ativo';
 const root = path.resolve(__dirname, '..');
@@ -129,13 +129,14 @@ describe('spec 0121: novo nome da tela', () => {
     expect(html).toContain('<h2 id="expectation-reservoir-title">' + NAME + '</h2>');
     expect(html).toContain('<div id="expectation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="expectation-reservoir-title">');
     const button = html.match(/<button[^>]*id="market-expectation"[^>]*>/)![0];
-    expect(button).toContain('class="signal-share expectation-toggle"');
-    expect(button).toContain('title="' + NAME + ' · clique para abrir"');
-    expect(button).toContain('aria-label="' + NAME + ' · clique para abrir"');
+    expect(button).toContain('class="signal-share expectation-toggle neutral"');
+    expect(button).toContain('title="' + NAME + ' · Calculando… · clique para abrir a ' + NAME + '"');
+    expect(button).toContain('aria-label="' + NAME + ' · Calculando… · clique para abrir a ' + NAME + '"');
     expect(button).toContain('aria-controls="expectation-reservoir-modal"');
     const ids = [...html.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids.indexOf('market-expectation')).toBe(ids.indexOf('market-layers') + 1);
-    expect(ids.indexOf('market-weather')).toBe(ids.indexOf('market-expectation') + 1);
+    expect(ids.indexOf('market-expectation')).toBe(ids.indexOf('market-accumulation') + 1);
+    expect(ids.indexOf('market-layers')).toBe(ids.indexOf('market-expectation') + 1);
+    expect(ids.indexOf('market-weather')).toBe(ids.indexOf('market-layers') + 1);
   });
 
   it('não deixa o nome antigo no código, na interface, no README ou nos comentários', () => {
@@ -152,7 +153,7 @@ describe('spec 0121: novo nome da tela', () => {
     expect(fs.existsSync(path.join(root, 'app/shared/expectation-reservoir-icon.ts'))).toBe(true);
     expect(renderer).toContain('function renderExpectationReservoir()');
     expect(renderer).toContain("bubbles.id = 'expectation-reservoir-bubbles'");
-    expect(html).toContain('<h2 id="accumulation-reservoir-title">Zona de Acumulação em 5 Níveis</h2>');
+    expect(html).toContain('<h2 id="accumulation-reservoir-title">Acumulação em 3 Zonas mais Ativas</h2>');
   });
 });
 

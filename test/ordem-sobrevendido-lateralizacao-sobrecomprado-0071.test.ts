@@ -26,8 +26,8 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-layers',
       'market-expectation',
+      'market-layers',
       'market-weather',
     ]);
   });

@@ -15,7 +15,7 @@ import {
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 import { zoneColor } from '../app/shared/zone-colors';
 
-// Spec 0113: na Zona de Acumulação dos 2 Níveis Mais Ativos, círculos cinza claro quando a zona atual ("Acima" ou "Abaixo")
+// Spec 0113: na Acumulação em 2 Zonas mais Ativas, círculos cinza claro quando a zona atual ("Acima" ou "Abaixo")
 // e as 2 zonas menos ativas estão em lados opostos do par de zonas mais ativas vizinhas.
 
 const root = path.resolve(__dirname, '..');
@@ -444,7 +444,7 @@ describe('spec 0113: CSS', () => {
     expect(reduced.slice(0, reduced.indexOf('\n}') + 2)).toContain('.expectation-dot-inner { animation: none; transition: none; }');
   });
 
-  it('mantém a interação com o mouse e a regra da Zona de Acumulação em 5 Níveis', () => {
+  it('mantém a interação com o mouse e a regra da Acumulação em 3 Zonas mais Ativas', () => {
     expect(find('.expectation-dot').body).toContain('pointer-events: auto');
     expect(find('.reservoir-bubbles').body).toContain('pointer-events:none');
     expect(rules.filter((r) => r.selector.includes('expectation-dot') && r.selector.includes(':hover'))).toEqual([]);
@@ -458,7 +458,7 @@ describe('spec 0113: README', () => {
   it('documenta a divergência na linha do modal em Mapped features', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação dos 2 Níveis Mais Ativos" modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Acumulação em 2 Zonas mais Ativas" modal |'));
     expect(line).toBeDefined();
     const added = line!.slice(line!.indexOf('Since spec 0113'), line!.indexOf('Since spec 0121'));
     expect(line).toContain('Since spec 0113');

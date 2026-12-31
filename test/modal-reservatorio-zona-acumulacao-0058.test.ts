@@ -16,7 +16,7 @@ import { accumulationShare, accumulationShareTooltip } from '../app/shared/accum
 import { layoutReservoir, reservoirEntries } from '../app/shared/reservoir-layout';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0058: o botão "Zona de Acumulação" abre o modal da Zona de Acumulação em 5 Níveis (5 níveis) e não filtra mais a tabela.
+// Spec 0058: o botão "Zona de Acumulação" abre o modal da Acumulação em 3 Zonas mais Ativas (5 níveis) e não filtra mais a tabela.
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -162,7 +162,7 @@ describe('spec 0058: entradas do reservatório', () => {
 
   it('a dica do botão diz que o clique abre o reservatório', () => {
     const tip = accumulationShareTooltip(accumulationShare(rows));
-    expect(tip).toContain('clique para abrir a Zona de Acumulação em 5 Níveis');
+    expect(tip).toContain('clique para abrir a Acumulação em 3 Zonas mais Ativas');
     expect(tip).not.toContain('filtrar');
     expect(accumulationShareTooltip(accumulationShare([]))).toBe('Calculando…');
   });
@@ -255,7 +255,7 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
   it('o modal existe, começa escondido, com título, informação e botão de fechar', () => {
     expect(html).toContain('<div id="accumulation-reservoir-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('id="accumulation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true"');
-    expect(html).toContain('<h2 id="accumulation-reservoir-title">Zona de Acumulação em 5 Níveis</h2>');
+    expect(html).toContain('<h2 id="accumulation-reservoir-title">Acumulação em 3 Zonas mais Ativas</h2>');
     expect(html).toContain('id="accumulation-reservoir-meta"');
     expect(html).toMatch(/id="accumulation-reservoir-close"[^>]*>×<\/button>/);
   });

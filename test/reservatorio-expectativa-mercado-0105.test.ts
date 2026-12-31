@@ -15,7 +15,7 @@ import { EXPECTATION_RESERVOIR_ICON } from '../app/shared/expectation-reservoir-
 import { layoutReservoir } from '../app/shared/reservoir-layout';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
-// Spec 0105: botão e modal do reservatório de 3 camadas "Zona de Acumulação dos 2 Níveis Mais Ativos" (criptos com exatamente 2 das 3 zonas mais ativas vizinhas).
+// Spec 0105: botão e modal do reservatório de 3 camadas "Acumulação em 2 Zonas mais Ativas" (criptos com exatamente 2 das 3 zonas mais ativas vizinhas).
 
 const root = path.resolve(__dirname, '..');
 const read = (...p: string[]) => fs.readFileSync(path.join(root, ...p), 'utf8');
@@ -176,22 +176,22 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     expect((EXPECTATION_RESERVOIR_ICON.match(/<svg/g) ?? []).length).toBe(1);
   });
 
-  it('#market-expectation fica imediatamente à direita de #market-layers', () => {
+  it('#market-expectation fica imediatamente à direita de #market-accumulation', () => {
     expect(html).toContain(
-      '<button type="button" id="market-expectation" class="signal-share expectation-toggle" title="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir" aria-label="Zona de Acumulação dos 2 Níveis Mais Ativos · clique para abrir" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span></button>',
+      '<button type="button" id="market-expectation" class="signal-share expectation-toggle neutral" title="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-label="Acumulação em 2 Zonas mais Ativas · Calculando… · clique para abrir a Acumulação em 2 Zonas mais Ativas" aria-haspopup="dialog" aria-controls="expectation-reservoir-modal"><span id="market-expectation-icon" class="signal-share-icon"></span><span id="market-expectation-pct" class="signal-share-pct">—</span></button>',
     );
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-expectation');
-    // Spec 0107: a previsão do tempo fica na última posição, à direita do "Zona de Acumulação dos 2 Níveis Mais Ativos".
-    expect(ids[ids.indexOf('market-expectation') + 1]).toBe('market-weather');
+    expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');
+    // Spec 0107: a previsão do tempo fica na última posição. Spec 0125: à direita do "Criptos em Sobrecompra ou Sobrevenda".
+    expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
   });
 
   it('modal segue o padrão dos demais modais', () => {
     expect(html).toContain('<div id="expectation-reservoir-backdrop" class="reservoir-backdrop" hidden>');
     expect(html).toContain('<div id="expectation-reservoir-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="expectation-reservoir-title">');
-    expect(html).toContain('<h2 id="expectation-reservoir-title">Zona de Acumulação dos 2 Níveis Mais Ativos</h2>');
+    expect(html).toContain('<h2 id="expectation-reservoir-title">Acumulação em 2 Zonas mais Ativas</h2>');
     expect(html).toContain('id="expectation-reservoir-meta"');
     expect(html).toMatch(/id="expectation-reservoir-close"[^>]*>×<\/button>/);
     expect(html).toContain('id="expectation-reservoir-body"');

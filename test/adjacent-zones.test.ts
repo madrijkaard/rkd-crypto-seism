@@ -166,7 +166,7 @@ describe('checkbox "Apenas Vizinhos" na tela', () => {
     expect(html).toContain('<button type="button" id="market-accumulation" class="signal-share accumulation-toggle"');
     expect(html).toContain('aria-controls="accumulation-reservoir-modal"');
   });
-  // Spec 0058: o botão não filtra mais a tabela; o clique abre o modal da Zona de Acumulação em 5 Níveis.
+  // Spec 0058: o botão não filtra mais a tabela; o clique abre o modal da Acumulação em 3 Zonas mais Ativas.
   it('o renderer não filtra mais a tabela pela Zona de Acumulação e o clique abre o reservatório', () => {
     expect(renderer).not.toContain('adjacentZonesOnly');
     expect(renderer).not.toContain('filterAdjacentTopZones');

@@ -62,8 +62,8 @@ describe('spec 0051: o resto continua igual', () => {
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-layers',
       'market-expectation',
+      'market-layers',
       'market-weather',
     ];
     const all = Array.from(status.matchAll(/id="(market-[a-z]+)"/g)).map((m) => m[1]);

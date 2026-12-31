@@ -18,7 +18,7 @@ import {
 import { marketSignal } from '../app/shared/market-signal';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0117: na Zona de Acumulação em 5 Níveis, círculos amarelos quando a zona atual (níveis 1 e 5)
+// Spec 0117: na Acumulação em 3 Zonas mais Ativas, círculos amarelos quando a zona atual (níveis 1 e 5)
 // e as 2 zonas menos ativas estão do mesmo lado das 3 zonas mais ativas.
 
 const root = path.resolve(__dirname, '..');
@@ -311,7 +311,7 @@ describe('spec 0117: integração no renderer', () => {
       if (rel === 'app/renderer/renderer.ts' || rel === 'app/shared/accumulation-reservoir.ts') continue;
       const content = read('app', file);
       for (const token of tokens) {
-        // Spec 0121: a Zona de Acumulação dos 2 Níveis Mais Ativos tem a própria dica de confluência.
+        // Spec 0121: a Acumulação em 2 Zonas mais Ativas tem a própria dica de confluência.
         if (rel === 'app/shared/expectation-reservoir.ts' && (token === 'Confluência de alta' || token === 'Confluência de baixa')) continue;
         expect(content, rel).not.toContain(token);
       }
@@ -535,14 +535,14 @@ describe('spec 0117: README', () => {
   it('documenta a confluência na linha do modal em Mapped features e preserva a divergência', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação em 5 Níveis" modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Acumulação em 3 Zonas mais Ativas" modal |'));
     expect(line).toBeDefined();
     for (const text of [
       'spec 0117', 'bullish confluence', 'bearish confluence', '#facc15', '#111827', UP.trim().replace(/^· /, ''),
       DOWN.trim().replace(/^· /, ''), 'spec 0112', 'divergence', '#d1d5db',
     ]) expect(line).toContain(text);
     const added = line!.slice(line!.indexOf('Since spec 0117'));
-    expect(added).toContain('This confluence rule applies only to the "Zona de Acumulação em 5 Níveis" modal');
+    expect(added).toContain('This confluence rule applies only to the "Acumulação em 3 Zonas mais Ativas" modal');
     expect(added).toContain('sound alarm');
   });
 });

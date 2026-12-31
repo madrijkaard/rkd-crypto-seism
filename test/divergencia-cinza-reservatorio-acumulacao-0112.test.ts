@@ -18,7 +18,7 @@ import {
 import { marketSignal } from '../app/shared/market-signal';
 import type { MonitorRow, RowStatus } from '../app/shared/monitor-types';
 
-// Spec 0112: na Zona de Acumulação em 5 Níveis, círculos cinza claro quando a zona atual (níveis 1 e 5)
+// Spec 0112: na Acumulação em 3 Zonas mais Ativas, círculos cinza claro quando a zona atual (níveis 1 e 5)
 // e as 2 zonas menos ativas estão em lados opostos das 3 zonas mais ativas.
 
 const root = path.resolve(__dirname, '..');
@@ -336,7 +336,7 @@ describe('spec 0112: README', () => {
   it('documenta a divergência na linha do modal em Mapped features', () => {
     const readme = read('README.md');
     const section = readme.slice(readme.indexOf('Mapped features'));
-    const line = section.split('\n').find((l) => l.startsWith('| "Zona de Acumulação em 5 Níveis" modal |'));
+    const line = section.split('\n').find((l) => l.startsWith('| "Acumulação em 3 Zonas mais Ativas" modal |'));
     expect(line).toBeDefined();
     expect(line).toContain('spec 0112');
     expect(line).toContain('divergence');
@@ -344,6 +344,6 @@ describe('spec 0112: README', () => {
     expect(line).toContain('#111827');
     expect(line).toContain('Divergência: zonas menos ativas acima das mais ativas');
     expect(line).toContain('Divergência: zonas menos ativas abaixo das mais ativas');
-    expect(line).toContain('applies only to the "Zona de Acumulação em 5 Níveis" modal');
+    expect(line).toContain('applies only to the "Acumulação em 3 Zonas mais Ativas" modal');
   });
 });

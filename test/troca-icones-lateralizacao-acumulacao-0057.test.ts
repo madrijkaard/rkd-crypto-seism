@@ -32,7 +32,7 @@ describe('troca das imagens', () => {
     expect(renderer).not.toContain('LATERAL_ICON');
     expect(renderer).toContain("$<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;");
     expect(renderer).not.toContain('filterLateralTwice');
-    // Spec 0058: a regra das vizinhas continua, agora na Zona de Acumulação em 5 Níveis.
+    // Spec 0058: a regra das vizinhas continua, agora na Acumulação em 3 Zonas mais Ativas.
     expect(renderer).toContain('accumulationReservoirEntries');
   });
   it('HTML mantém a Zona de Acumulação antes da previsão do tempo e o percentual', () => {

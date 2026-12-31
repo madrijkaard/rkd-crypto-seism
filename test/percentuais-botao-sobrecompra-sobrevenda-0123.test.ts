@@ -186,14 +186,14 @@ describe('spec 0123: exibição e atualização', () => {
     expect(btn).not.toContain('disabled');
   });
 
-  it('mantém o botão entre Zona de Acumulação e Zona de Acumulação dos 2 Níveis Mais Ativos', () => {
-    const acc = html.indexOf('id="market-accumulation"');
-    const layers = html.indexOf('id="market-layers"');
+  it('mantém o botão entre Acumulação em 2 Zonas mais Ativas e a Previsão do Tempo', () => {
     const exp = html.indexOf('id="market-expectation"');
-    expect(acc).toBeLessThan(layers);
-    expect(layers).toBeLessThan(exp);
+    const layers = html.indexOf('id="market-layers"');
+    const weather = html.indexOf('id="market-weather"');
+    expect(exp).toBeLessThan(layers);
+    expect(layers).toBeLessThan(weather);
     expect(html.indexOf('id="market-layers-pct"')).toBeGreaterThan(layers);
-    expect(html.indexOf('id="market-layers-pct"')).toBeLessThan(exp);
+    expect(html.indexOf('id="market-layers-pct"')).toBeLessThan(weather);
     expect(renderer).toContain("layersBtn.addEventListener('click', () => openZoneChart());");
   });
 

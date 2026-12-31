@@ -57,7 +57,7 @@ describe('spec 0049: cálculo do percentual', () => {
   });
 
   // Spec 0058: o botão abre o reservatório; o numerador é igual à quantidade de círculos do reservatório.
-  it('o numerador é igual à quantidade de círculos da Zona de Acumulação em 5 Níveis', () => {
+  it('o numerador é igual à quantidade de círculos da Acumulação em 3 Zonas mais Ativas', () => {
     expect(accumulationShare(rows).accumulationCount).toBe(accumulationReservoirEntries(rows).length);
     expect(accumulationShare(rows).accumulationCount).toBe(2);
   });
@@ -74,7 +74,7 @@ describe('spec 0049: tooltip dinâmico', () => {
     const rows = [ok('A', [3, 4, 5]), ok('B', [1, 3, 5]), ok('C', [1, 3, 5])];
     expect(accumulationShareTooltip(accumulationShare(rows))).toBe(
       // Spec 0059: a dica diz que são criptos ainda sem sinal.
-      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/3 (33%) · clique para abrir a Zona de Acumulação em 5 Níveis',
+      'Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/3 (33%) · clique para abrir a Acumulação em 3 Zonas mais Ativas',
     );
   });
 
@@ -108,8 +108,8 @@ describe('spec 0049: percentual na tela', () => {
     expect(renderer).toContain('renderAccumulation(snap.rows);');
   });
 
-  // Spec 0058: o botão não filtra mais a tabela; o clique abre a Zona de Acumulação em 5 Níveis.
-  it('o botão não filtra mais a tabela e abre a Zona de Acumulação em 5 Níveis', () => {
+  // Spec 0058: o botão não filtra mais a tabela; o clique abre a Acumulação em 3 Zonas mais Ativas.
+  it('o botão não filtra mais a tabela e abre a Acumulação em 3 Zonas mais Ativas', () => {
     expect(renderer).not.toContain('adjacentZonesOnly');
     expect(renderer).not.toContain('filterAdjacentTopZones');
     expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");

@@ -122,7 +122,7 @@ const cases: { name: string; r: MonitorRow; level: Level; extra: string; cls: st
 
 describe('spec 0119: título', () => {
   it('mostra o novo título e dá o mesmo nome acessível ao diálogo', () => {
-    expect(html).toContain('<h2 id="accumulation-reservoir-title">Zona de Acumulação em 5 Níveis</h2>');
+    expect(html).toContain('<h2 id="accumulation-reservoir-title">Acumulação em 3 Zonas mais Ativas</h2>');
     expect(html).toMatch(/<div id="accumulation-reservoir-modal"[^>]*aria-labelledby="accumulation-reservoir-title"/);
     expect(html).toContain('<h2 id="reservoir-title">Reservatório de zonas</h2>');
   });
@@ -130,8 +130,8 @@ describe('spec 0119: título', () => {
   it('atualiza a dica do botão que abre a tela', () => {
     expect(html).toMatch(/<button[^>]*id="market-accumulation"[^>]*aria-controls="accumulation-reservoir-modal"/);
     const tip = accumulationShareTooltip(accumulationShare([cases[0].r]));
-    expect(tip).toBe('Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/1 (100%) · clique para abrir a Zona de Acumulação em 5 Níveis');
-    expect(tip.endsWith('· clique para abrir a Zona de Acumulação em 5 Níveis')).toBe(true);
+    expect(tip).toBe('Zona de Acumulação: 3 zonas mais ativas vizinhas imediatas, em qualquer ordem, ainda sem sinal: 1/1 (100%) · clique para abrir a Acumulação em 3 Zonas mais Ativas');
+    expect(tip.endsWith('· clique para abrir a Acumulação em 3 Zonas mais Ativas')).toBe(true);
     expect(tip).not.toContain('abrir o reservatório');
     expect(renderer).toContain('setTip(accumulationBtn, accumulationShareTooltip(share));');
   });
@@ -255,7 +255,7 @@ describe('spec 0119: renderização', () => {
 
 describe('spec 0119: README', () => {
   it('documenta a tela renomeada sem os destaques removidos', () => {
-    const line = readme.split('\n').find((l) => l.startsWith('| "Zona de Acumulação em 5 Níveis" modal |'));
+    const line = readme.split('\n').find((l) => l.startsWith('| "Acumulação em 3 Zonas mais Ativas" modal |'));
     expect(line).toBeDefined();
     expect(line).toContain('spec 0119');
     for (const removed of ['A 1 zona de sinal de compra', 'A 1 zona de sinal de venda', 'Top 10 por marketcap', 'dark inner ring']) {

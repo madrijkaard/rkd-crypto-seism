@@ -38,8 +38,8 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-oversold',
       'market-overbought',
       'market-accumulation',
-      'market-layers',
       'market-expectation',
+      'market-layers',
       'market-weather',
     ]);
     expect(ids).toHaveLength(10);

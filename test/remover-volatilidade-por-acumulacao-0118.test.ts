@@ -121,8 +121,8 @@ describe('spec 0118: barra de status', () => {
     const buttons = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(buttons).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-layers',
-      'market-expectation', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-expectation',
+      'market-layers', 'market-weather',
     ]);
     expect(buttons).toHaveLength(10);
     expect(buttons[buttons.length - 1]).toBe('market-weather');
