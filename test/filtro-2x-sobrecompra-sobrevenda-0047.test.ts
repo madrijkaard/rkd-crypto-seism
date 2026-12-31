@@ -195,7 +195,7 @@ describe('spec 0047: nada fora dos dois botões muda', () => {
     // Spec 0058: a Zona de Acumulação não filtra mais a tabela.
     // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain('const visible = srFiltered;');
+    expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
   });
 });
 

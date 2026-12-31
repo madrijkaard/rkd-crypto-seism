@@ -165,6 +165,6 @@ describe('percentuais de Touro e Urso: linha de status (spec 0041)', () => {
   it('importa o cálculo com extensão .js', () => {
     expect(renderer).toMatch(/from '\.\.\/shared\/market-signal-share\.js'/);
     const mod = fs.readFileSync(path.join(root, 'app', 'shared', 'market-signal-share.ts'), 'utf8');
-    expect(mod).toMatch(/import \{ marketSignal \} from '\.\/market-signal\.js'/);
+    expect(mod).toMatch(/import \{ marketSignal, type MarketSignal \} from '\.\/market-signal\.js'/);
   });
 });

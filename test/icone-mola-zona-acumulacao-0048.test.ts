@@ -110,8 +110,8 @@ describe('spec 0048: função da Zona de Acumulação intacta', () => {
   it('não filtra mais a tabela pela Zona de Acumulação; os outros filtros continuam', () => {
     // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain('const visible = srFiltered;');
-    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
+    expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;");
     expect(renderer).toContain('filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly)');
   });
 

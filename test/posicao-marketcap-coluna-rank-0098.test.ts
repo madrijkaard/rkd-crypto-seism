@@ -186,6 +186,6 @@ describe('spec 0098: ligação no renderer.ts', () => {
     expect(ranksAt).toBeGreaterThan(-1);
     expect(ranksAt).toBeLessThan(start);
     // calculado antes de qualquer filtro
-    expect(ranksAt).toBeGreaterThan(renderer.indexOf('const visible = srFiltered;'));
+    expect(ranksAt).toBeGreaterThan(renderer.indexOf('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);'));
   });
 });

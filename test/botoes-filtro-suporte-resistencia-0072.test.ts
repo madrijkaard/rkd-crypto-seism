@@ -52,9 +52,9 @@ describe('spec 0072: botões clicáveis de Suporte e Resistência', () => {
     expect(status).not.toContain('<span id="market-resistance"');
   });
 
-  it('Touro e Urso continuam indicadores estáticos', () => {
-    for (const id of ['market-bull', 'market-bear']) {
-      expect(status).toContain('<span id="' + id + '" class="signal-share" role="img"');
+  it('Touro e Urso são botões de filtro independentes (spec 0116)', () => {
+    for (const [id, cls] of [['market-bull', 'bull-toggle'], ['market-bear', 'bear-toggle']]) {
+      expect(status).toContain('<button type="button" id="' + id + '" class="signal-share signal-toggle ' + cls + '" aria-pressed="false"');
     }
   });
 
@@ -138,8 +138,8 @@ describe('spec 0072: renderer', () => {
 
   it('aplica o filtro depois dos demais e inclui os novos estados em filterActive', () => {
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain('const visible = srFiltered;');
-    expect(renderer).toContain('|| overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;');
+    expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
+    expect(renderer).toContain('|| overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;');
   });
 
   it('as dicas ganham a ação de clique quando há dados', () => {

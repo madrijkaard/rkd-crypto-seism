@@ -239,7 +239,7 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
     expect(renderer).not.toContain('filterAdjacentTopZones');
     // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
     expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain('const visible = srFiltered;');
+    expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
   });
 
   it('os outros três filtros continuam na tabela', () => {

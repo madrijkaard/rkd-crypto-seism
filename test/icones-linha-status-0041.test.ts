@@ -47,9 +47,11 @@ describe('spec 0041: os 5 ícones na linha de status', () => {
   });
 
   it('preserva classe, role, title e aria-label de cada ícone', () => {
-    for (const id of ['market-bull', 'market-bear']) {
+    // Spec 0116: Touro e Urso passaram a ser botões alternáveis.
+    for (const [id, cls, kind] of [['market-bull', 'bull-toggle', 'compra'], ['market-bear', 'bear-toggle', 'venda']]) {
+      const tip = 'Calculando… · Filtrar criptos com sinal de ' + kind;
       expect(status).toContain(
-        '<span id="' + id + '" class="signal-share" role="img" title="Calculando…" aria-label="Calculando…">',
+        '<button type="button" id="' + id + '" class="signal-share signal-toggle ' + cls + '" aria-pressed="false" aria-controls="rows" title="' + tip + '" aria-label="' + tip + '">',
       );
     }
     expect(status).toContain(

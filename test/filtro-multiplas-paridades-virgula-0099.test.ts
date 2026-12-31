@@ -121,7 +121,7 @@ describe('spec 0099: integração na tela principal', () => {
 
   it('renderer considera o filtro de texto ativo somente com ao menos um termo válido', () => {
     expect(renderer).toContain("import { filterRows, parseFilterTerms } from '../shared/table-filter.js';");
-    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly;");
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;");
     expect(renderer).not.toContain("normalizeFilter(filterQuery) !== ''");
   });
 
