@@ -1,4 +1,4 @@
-// Spec 0132: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
+// Specs 0132, 0135 e 0136: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
 import {
   BTC_PANORAMA_COLUMNS,
   BTC_PANORAMA_TITLE,
@@ -12,6 +12,7 @@ export type BtcPanoramaProbabilityReason =
   | 'up'
   | 'down'
   | 'divergence'
+  | 'distant'
   | 'conflict'
   | 'inconclusive'
   | 'outside'
@@ -47,18 +48,34 @@ export function btcPanoramaColumnProbability(column: BtcPanoramaColumn | undefin
   }
   if (pairs.length === 0) return { up: 0, down: 0, rules: [], reason: 'inconclusive' };
 
+  // Spec 0136: o branco precisa estar do lado de um azul do par ou imediatamente na sequência dele.
   const rules: number[] = [];
-  if (pairs.some(([, high]) => w > high) && orange.some((o) => o >= w)) rules.push(2);
+  if (pairs.some(([, high]) => w === high + 1) && orange.some((o) => o >= w)) rules.push(2);
   if (blue.has(w) && blue.has(w - 1) && orange.some((o) => o > w)) rules.push(3);
-  if (pairs.some(([low]) => w < low) && orange.some((o) => o <= w)) rules.push(4);
+  if (pairs.some(([low]) => w === low - 1) && orange.some((o) => o <= w)) rules.push(4);
   if (blue.has(w) && blue.has(w + 1) && orange.some((o) => o < w)) rules.push(5);
 
   const up = rules.includes(2) || rules.includes(3);
   const down = rules.includes(4) || rules.includes(5);
   // Decisão confirmada: sinais contrários ao mesmo tempo não pontuam.
   if (up && down) return { up: 0, down: 0, rules, reason: 'conflict' };
-  if (up) return { up: 25, down: 0, rules, reason: 'up' };
-  if (down) return { up: 0, down: 25, rules, reason: 'down' };
+  // Spec 0135: 3 azuis consecutivos com o branco na extremidade ou imediatamente fora dela.
+  // +20% substitui +15% na mesma coluna.
+  const sorted = [...blue].sort((a, b) => a - b);
+  const three = sorted.length === 3 && sorted[1] === sorted[0] + 1 && sorted[2] === sorted[1] + 1;
+  const low = sorted[0];
+  const high = sorted[2];
+  if (up) {
+    const strong = three && (w === high || w === high + 1) && orange.some((o) => o >= w);
+    return { up: strong ? 20 : 15, down: 0, rules, reason: 'up' };
+  }
+  if (down) {
+    const strong = three && (w === low || w === low - 1) && orange.some((o) => o <= w);
+    return { up: 0, down: strong ? 20 : 15, rules, reason: 'down' };
+  }
+  const nearUp = pairs.some(([, high]) => w === high + 1) || (blue.has(w) && blue.has(w - 1));
+  const nearDown = pairs.some(([low]) => w === low - 1) || (blue.has(w) && blue.has(w + 1));
+  if (!nearUp && !nearDown) return { up: 0, down: 0, rules, reason: 'distant' };
   return { up: 0, down: 0, rules, reason: 'divergence' };
 }
 
@@ -81,9 +98,10 @@ export function formatBtcPanoramaPct(value: number | undefined): string {
 }
 
 const REASON_TEXT: Record<Exclude<BtcPanoramaProbabilityReason, 'missing'>, string> = {
-  up: 'alta +25%',
-  down: 'baixa +25%',
+  up: 'alta',
+  down: 'baixa',
   divergence: 'sem pontuação (divergência: nenhum círculo laranja confirma o sentido)',
+  distant: 'sem pontuação (preço afastado das zonas mais ativas vizinhas)',
   conflict: 'sem pontuação (conflito entre alta e baixa)',
   inconclusive: 'sem pontuação (inconclusivo: não há 2 zonas mais ativas vizinhas)',
   outside: 'sem pontuação (preço fora das zonas)',
@@ -108,7 +126,10 @@ export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string
   for (const c of p.columns) {
     let text: string;
     if (c.reason !== 'missing') {
-      text = REASON_TEXT[c.reason] + (c.column?.stale ? ' · desatualizado' : '');
+      if (c.reason === 'up') text = 'alta +' + c.up + '%';
+      else if (c.reason === 'down') text = 'baixa +' + c.down + '%';
+      else text = REASON_TEXT[c.reason];
+      text += c.column?.stale ? ' · desatualizado' : '';
     } else if (c.column?.status === 'unavailable') {
       text = c.column.message ?? BTC_PANORAMA_UNAVAILABLE_TIP;
     } else if (c.column?.waitingLimit) {
@@ -120,7 +141,7 @@ export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string
     }
     lines.push(c.label + ': ' + text);
   }
-  lines.push('Cada tempo gráfico vale 25%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.');
+  lines.push('Cada tempo gráfico vale +15%, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.');
   lines.push('Clique para abrir');
   return lines.join('\n');
 }
