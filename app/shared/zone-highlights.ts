@@ -161,34 +161,6 @@ export function limitRepeatedRuns(
   return merged;
 }
 
-/**
- * Spec 0037 (substitui o limite por selos da spec 0036): de cada trecho monotônico máximo devolvido por
- * findSequentialZoneRuns, percorre a sequência juntada `seq` a partir do início até o primeiro índice k em que a
- * distância numérica em relação à zona inicial cobre pelo menos `zones` zonas contando as implícitas nos saltos,
- * isto é, |seq[k] − seq[início]| ≥ zones − 1. Trechos que nunca chegam a esse ponto são descartados; os demais são
- * cortados em [início, k], deixando de fora as entradas k + 1 em diante do mesmo trecho. Ex.: Z1, Z5 cobre 5 zonas e
- * é mantido; Z7, Z6, Z4, Z3, Z2 fica só com Z7, Z6, Z4, Z3 (o Z5 implícito completa 5 zonas); Z1..Z6 fica com Z1..Z5.
- * Cada trecho separado por inversão é tratado de forma independente. Não altera findSequentialZoneRuns.
- */
-export function limitSequentialRuns(
-  runs: ReadonlyArray<readonly [number, number]>,
-  seq: readonly number[],
-  zones = SEQUENTIAL_ZONES,
-): Array<[number, number]> {
-  const out: Array<[number, number]> = [];
-  if (zones < 2) return out;
-  const need = zones - 1;
-  for (const [s, e] of runs) {
-    for (let k = s + 1; k <= e; k++) {
-      if (Math.abs(seq[k] - seq[s]) >= need) {
-        out.push([s, k]);
-        break;
-      }
-    }
-  }
-  return out;
-}
-
 /** Direção da sequência de 5 zonas que a zona atual ainda integra: subindo, descendo ou nenhuma. */
 export type SequentialDirection = 'up' | 'down' | null;
 

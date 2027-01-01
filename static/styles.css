@@ -64,13 +64,6 @@ select:focus { outline: 1px solid var(--accent); }
 .signal-share-icon svg { display: block; }
 .signal-share-pct { min-width: 34px; text-align: left; }
 .signal-share.neutral .signal-share-pct { color: var(--muted); }
-/* Spec 0044: botões de Sobrecomprado e Sobrevendido na linha de status. */
-.direction-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
-.overbought-toggle:hover { background: rgba(38, 166, 154, 0.12); }
-.oversold-toggle:hover { background: rgba(239, 83, 80, 0.12); }
-.overbought-toggle.active, .overbought-toggle[aria-pressed="true"] { background: rgba(38, 166, 154, 0.18); border-color: var(--green); }
-.oversold-toggle.active, .oversold-toggle[aria-pressed="true"] { background: rgba(239, 83, 80, 0.18); border-color: var(--red); }
-.direction-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 /* Spec 0072: botões de Suporte e Resistência na linha de status. */
 .sr-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .support-toggle:hover { background: rgba(38, 166, 154, 0.12); }

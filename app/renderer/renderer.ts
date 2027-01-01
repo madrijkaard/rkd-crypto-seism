@@ -4,13 +4,6 @@ import { hasMarketCaps, marketCapRankMap, sortByMarketCap, MarketCaps } from '..
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, parseFilterTerms } from '../shared/table-filter.js';
-// Spec 0047: os botões de Sobrecompra e Sobrevenda passam a filtrar pelo menos 2 ocorrências no Detalhe.
-// Spec 0065: os botões de Sobrecomprado e Sobrevendido passam a filtrar pelo menos 1 ocorrência no Detalhe.
-import { filterSequentialOccurrences } from '../shared/sequential-occurrences.js';
-// Spec 0068: percentuais dos botões de Sobrecomprado e Sobrevendido.
-import { overboughtShareTooltip, oversoldShareTooltip, sequentialOccurrencesShare } from '../shared/sequential-share.js';
-// Spec 0044: ícones de Sobrecomprado e Sobrevendido.
-import { OVERBOUGHT_ICON, OVERSOLD_ICON } from '../shared/overbought-oversold-icons.js';
 // Spec 0048: ícone de mola da "Zona de Acumulação".
 import { ACCUMULATION_ICON } from '../shared/accumulation-icon.js';
 // Spec 0049 e 0128: indicador do botão de mola "Zona de Acumulação".
@@ -174,18 +167,10 @@ const resistanceIcon = $<HTMLSpanElement>('#market-resistance-icon');
 const resistancePctEl = $<HTMLSpanElement>('#market-resistance-pct');
 supportIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.support;
 resistanceIcon.innerHTML = SUPPORT_RESISTANCE_ICONS.resistance;
-// Spec 0044: botões de Sobrecomprado e Sobrevendido, entre Resistência e a Zona de Acumulação.
-const overboughtBtn = $<HTMLButtonElement>('#market-overbought');
-const oversoldBtn = $<HTMLButtonElement>('#market-oversold');
-$<HTMLSpanElement>('#market-overbought-icon').innerHTML = OVERBOUGHT_ICON;
-$<HTMLSpanElement>('#market-oversold-icon').innerHTML = OVERSOLD_ICON;
 // Spec 0048: botão de mola "Zona de Acumulação", à esquerda da previsão do tempo; substitui o check-box.
 const accumulationBtn = $<HTMLButtonElement>('#market-accumulation');
 $<HTMLSpanElement>('#market-accumulation-icon').innerHTML = ACCUMULATION_ICON;
 const accumulationPctEl = $<HTMLSpanElement>('#market-accumulation-pct');
-// Spec 0068: percentuais à direita dos ícones de Sobrecomprado e Sobrevendido.
-const overboughtPctEl = $<HTMLSpanElement>('#market-overbought-pct');
-const oversoldPctEl = $<HTMLSpanElement>('#market-oversold-pct');
 const tooltip = $<HTMLDivElement>('#tooltip');
 const btcQueueBox = $<HTMLDivElement>('#btc-variation-queue');
 const btcQueueCells = Array.from(btcQueueBox.querySelectorAll<HTMLSpanElement>('.btc-queue-cell'));
@@ -203,9 +188,6 @@ let hoveredAnchor: HTMLElement | undefined;
 const views = new Map<string, RowView>();
 let currentOrder: string[] = [];
 let filterQuery = '';
-// Spec 0044: filtros de Sobrecomprado (subida) e Sobrevendido (descida), no lugar do check-box "Sobrecompra/Sobrevenda".
-let overboughtOnly = false;
-let oversoldOnly = false;
 // Spec 0072: filtros dos botões de Suporte e Resistência.
 let supportOnly = false;
 let resistanceOnly = false;
@@ -583,17 +565,6 @@ function renderSupportResistance(rows: readonly MonitorRow[]): void {
 
 // Spec 0128: contagens dos compartimentos extremos, calculadas sobre todas as linhas do snapshot,
 // sem considerar os filtros da tabela.
-/** Spec 0068: percentuais de Sobrecomprado e Sobrevendido, calculados sobre todas as linhas ok do snapshot. */
-function renderDirectionShare(rows: readonly MonitorRow[]): void {
-  const share = sequentialOccurrencesShare(rows);
-  setShareText(overboughtPctEl, formatSignalSharePct(share.overboughtPct));
-  setShareText(oversoldPctEl, formatSignalSharePct(share.oversoldPct));
-  overboughtBtn.classList.toggle('neutral', share.total === 0);
-  oversoldBtn.classList.toggle('neutral', share.total === 0);
-  setTip(overboughtBtn, overboughtShareTooltip(share));
-  setTip(oversoldBtn, oversoldShareTooltip(share));
-}
-
 function setAccumulationCounts(el: HTMLElement, counts: AccumulationCounts): void {
   const [top, bottom] = accumulationCountTexts(counts);
   setShareText(el.querySelector<HTMLSpanElement>('.accumulation-count-top')!, top);
@@ -745,13 +716,10 @@ function renderUnsafe(): void {
   renderSupportResistance(snap.rows);
   // Zona de Acumulação na linha de status (todas as paridades, independente dos filtros).
   renderAccumulation(snap.rows, snap.loading);
-  // Sobrecomprado e Sobrevendido na linha de status (todas as paridades, independente dos filtros).
-  renderDirectionShare(snap.rows);
   // Spec 0123: Criptos em Sobrecompra ou Sobrevenda na linha de status (todas as paridades, independente dos filtros).
   renderZoneChartShare(snap);
   // Spec 0125: Acumulação em 2 Zonas mais Ativas na linha de status (todas as paridades, independente dos filtros).
   renderExpectationReservoirShare(snap);
-  syncDirectionButtons();
   syncSupportResistanceButtons();
   syncSignalFilterButtons();
   // Ordena e depois filtra a lista já ordenada pelo texto atual da busca.
@@ -759,14 +727,13 @@ function renderUnsafe(): void {
   const ordered = sortKey ? sortRows(snap.rows, sortKey, sortDir, zoneVariationFillMap(zoneVariationState)) : sortByMarketCap(snap.rows, marketCaps);
   const textFiltered = filterRows(ordered, filterQuery);
   // Spec 0092: a etapa de filtragem da Lateralização foi removida junto com o botão.
-  // Spec 0044: Sobrecomprado e/ou Sobrevendido (OU entre eles), em interseção com os demais filtros.
-  const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);
+  // Spec 0130: a etapa de filtragem de Sobrevendido e Sobrecomprado foi removida junto com os botões.
   // Spec 0072: Suporte e/ou Resistência (OU entre eles), em interseção com os demais filtros.
-  const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);
+  const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);
   // Spec 0058: o botão "Zona de Acumulação" não filtra mais a tabela; ele abre a Acumulação em 3 Zonas mais Ativas.
   // Spec 0116: Touro e/ou Urso (OU entre eles), última etapa da filtragem da tabela principal.
   const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);
-  const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;
+  const filterActive = parseFilterTerms(filterQuery).length > 0 || supportOnly || resistanceOnly || bullOnly || bearOnly;
   const noResults = visible.length === 0 && filterActive;
   const order = noResults ? ['\u0000no-results'] : visible.map((r) => r.symbol);
   if (order.join('|') !== currentOrder.join('|')) {
@@ -841,14 +808,6 @@ symbolFilter.addEventListener('input', () => {
   render();
 });
 
-/** Spec 0044: deixa aria-pressed e a classe active dos botões de direção coerentes com os filtros. */
-function syncDirectionButtons(): void {
-  overboughtBtn.setAttribute('aria-pressed', String(overboughtOnly));
-  overboughtBtn.classList.toggle('active', overboughtOnly);
-  oversoldBtn.setAttribute('aria-pressed', String(oversoldOnly));
-  oversoldBtn.classList.toggle('active', oversoldOnly);
-}
-
 /** Spec 0072: deixa aria-pressed e a classe active dos botões de Suporte e Resistência coerentes com os filtros. */
 function syncSupportResistanceButtons(): void {
   supportBox.setAttribute('aria-pressed', String(supportOnly));
@@ -898,21 +857,6 @@ bearBox.addEventListener('click', () => {
   syncSignalFilterButtons();
   render();
 });
-
-// Spec 0044: ícone clicável de Sobrecomprado: cada clique liga ou desliga o filtro das subidas.
-overboughtBtn.addEventListener('click', () => {
-  overboughtOnly = !overboughtOnly;
-  syncDirectionButtons();
-  render();
-});
-
-// Spec 0044: ícone clicável de Sobrevendido: cada clique liga ou desliga o filtro das descidas.
-oversoldBtn.addEventListener('click', () => {
-  oversoldOnly = !oversoldOnly;
-  syncDirectionButtons();
-  render();
-});
-
 
 // Troca de tempo gráfico.
 tfSelect.addEventListener('change', () => {
