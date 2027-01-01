@@ -30,7 +30,7 @@ describe('spec 0048: remoção do check-box "Zona de Acumulação"', () => {
     expect(renderer).not.toContain('adjacentZonesFilter');
   });
 
-  it('a linha de filtros mantém a busca, "Ordem por marketcap" e a barra de carregamento', () => {
+  it('a linha de filtros mantém a busca, o ícone de início e a barra de carregamento', () => {
     expect(filter).toContain('id="symbol-filter"');
     expect(filter).toContain('id="marketcap-sort"');
     expect(filter).toContain('<div class="progress">');

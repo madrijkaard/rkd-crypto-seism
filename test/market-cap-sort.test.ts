@@ -82,8 +82,12 @@ describe('integração com ordenação por coluna e filtros', () => {
 
 describe('tela (HTML)', () => {
   const html = fs.readFileSync(path.resolve(__dirname, '..', 'static', 'index.html'), 'utf8');
-  it('tem o botão "Ordem por marketcap" na linha dos filtros', () => {
-    expect(html).toMatch(/<button id="marketcap-sort"[^>]*>Ordem por marketcap<\/button>/);
+  it('tem o botão de início com ícone de casa na linha dos filtros', () => {
+    const start = html.indexOf('<button id="marketcap-sort"');
+    const button = html.slice(start, html.indexOf('</button>', start));
+    expect(button).toContain('aria-label="Início — ordem por marketcap.');
+    expect(button).toContain('<svg');
+    expect(button).not.toContain('Ordem por marketcap');
   });
   it('não ganhou coluna de marketcap: as 12 colunas da tabela (com "#" da spec 0042)', () => {
     const head = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));

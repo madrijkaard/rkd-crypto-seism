@@ -154,7 +154,7 @@ describe('checkbox "Apenas Vizinhos" na tela', () => {
   const html = readFileSync('static/index.html', 'utf8');
   const renderer = readFileSync('app/renderer/renderer.ts', 'utf8');
   // Spec 0048: o check-box saiu da linha de filtros e virou o botão de mola "Zona de Acumulação" na linha de status.
-  it('o check-box saiu da linha de filtros, que mantém a busca, "Ordem por marketcap" e a barra de carregamento', () => {
+  it('o check-box saiu da linha de filtros, que mantém a busca, o ícone de início e a barra de carregamento', () => {
     const filter = html.slice(html.indexOf('<div class="filter">'), html.indexOf('<main'));
     expect(html).not.toContain('adjacent-zones-filter');
     expect(filter).not.toContain('Zona de Acumulação');

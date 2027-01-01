@@ -82,7 +82,7 @@ describe('spec 0132: cálculo das probabilidades', () => {
 
   it('mostra na dica o resultado da imagem', () => {
     expect(btcPanoramaProbabilityTooltip(btcPanoramaProbability(snap(image)))).toBe([
-      'Panorama do BTCUSDT por Tempo Gráfico',
+      'Probabilidade de Alta ou Baixa',
       'Probabilidade de alta: 75% · Probabilidade de baixa: 0%',
       '15min: alta +25%',
       '30min: alta +25%',

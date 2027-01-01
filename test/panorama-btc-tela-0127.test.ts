@@ -40,8 +40,8 @@ describe('spec 0127: botão', () => {
     expect(ids[ids.length - 1]).toBe('market-weather');
     const btn = html.slice(html.indexOf('<button type="button" id="market-panorama"'), html.indexOf('</button>', html.indexOf('id="market-panorama"')));
     expect(btn).toContain('class="signal-share panorama-toggle"');
-    expect(btn).toContain('title="Panorama do BTCUSDT por Tempo Gráfico · Calculando… · clique para abrir"');
-    expect(btn).toContain('aria-label="Panorama do BTCUSDT por Tempo Gráfico · Calculando… · clique para abrir"');
+    expect(btn).toContain('title="Probabilidade de Alta ou Baixa · Calculando… · clique para abrir"');
+    expect(btn).toContain('aria-label="Probabilidade de Alta ou Baixa · Calculando… · clique para abrir"');
     expect(btn).toContain('aria-haspopup="dialog"');
     expect(btn).toContain('aria-controls="btc-panorama-modal"');
     expect(btn).toContain('id="market-panorama-icon"');
@@ -63,7 +63,7 @@ describe('spec 0127: modal e grade', () => {
   it('tem o título, o cabeçalho e o fechamento do modal', () => {
     expect(html).toContain('id="btc-panorama-backdrop" class="reservoir-backdrop" hidden');
     expect(html).toContain('id="btc-panorama-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="btc-panorama-title"');
-    expect(html).toContain('<h2 id="btc-panorama-title">Panorama do BTCUSDT por Tempo Gráfico</h2>');
+    expect(html).toContain('<h2 id="btc-panorama-title">Probabilidade de Alta ou Baixa</h2>');
     expect(html).toContain('id="btc-panorama-meta"');
     expect(html).toContain('id="btc-panorama-close"');
     expect(btcPanoramaMeta()).toBe('BTCUSDT');
