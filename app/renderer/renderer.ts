@@ -1465,14 +1465,15 @@ const zoneCircleEls = new Map<string, HTMLDivElement>();
 layersIcon.innerHTML = LAYERS_ICON;
 
 // Spec 0123: percentuais do botão de camadas, atualizados com o modal aberto ou fechado.
+// Spec 0139: à esquerda, em azul, a sobrecompra (quadrado laranja do modal); à direita, em laranja, a sobrevenda (quadrado azul do modal).
 const layersPctEl = $<HTMLSpanElement>('#market-layers-pct');
 const layersBlueEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-blue')!;
 const layersOrangeEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-orange')!;
 
 function renderZoneChartShare(snap: MonitorSnapshot): void {
   const share = zoneChartShare(snap.rows);
-  setShareText(layersBlueEl, formatSignalSharePct(share.bluePct));
-  setShareText(layersOrangeEl, formatSignalSharePct(share.orangePct));
+  setShareText(layersBlueEl, formatSignalSharePct(share.orangePct));
+  setShareText(layersOrangeEl, formatSignalSharePct(share.bluePct));
   setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));
 }
 

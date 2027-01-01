@@ -36,7 +36,7 @@ export function zoneChartShare(rows: readonly MonitorRow[]): ZoneChartShare {
   };
 }
 
-/** Dica e aria-label do botão de camadas. */
+/** Dica e aria-label do botão de camadas (spec 0139: sobrecompra antes de sobrevenda, como no botão). */
 export function zoneChartShareTooltip(s: ZoneChartShare, loading: boolean): string {
   const name = 'Criptos em Sobrecompra ou Sobrevenda';
   if (s.total === 0) {
@@ -44,8 +44,8 @@ export function zoneChartShareTooltip(s: ZoneChartShare, loading: boolean): stri
   }
   return (
     name +
-    ' · Topo no quadrado azul: ' + s.blueCount + '/' + s.total + ' (' + formatSignalSharePct(s.bluePct) + ')' +
-    ' · Fundo no quadrado laranja: ' + s.orangeCount + '/' + s.total + ' (' + formatSignalSharePct(s.orangePct) + ')' +
+    ' · Sobrecompra (azul, à esquerda) — Fundo no quadrado laranja: ' + s.orangeCount + '/' + s.total + ' (' + formatSignalSharePct(s.orangePct) + ')' +
+    ' · Sobrevenda (laranja, à direita) — Topo no quadrado azul: ' + s.blueCount + '/' + s.total + ' (' + formatSignalSharePct(s.bluePct) + ')' +
     ' · clique para abrir'
   );
 }
