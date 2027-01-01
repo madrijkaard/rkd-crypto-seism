@@ -101,7 +101,7 @@ import {
   btcPanoramaTooltip,
   type BtcPanoramaColumn,
 } from '../shared/btc-panorama.js';
-import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
+import { zoneChartCountTexts, zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
 // Spec 0132: probabilidades de alta e de baixa no botão do panorama do BTCUSDT.
 import {
   btcPanoramaProbability,
@@ -1464,7 +1464,7 @@ const zoneListEmptyEls = new Map<ZoneChartRegion, HTMLDivElement>();
 const zoneCircleEls = new Map<string, HTMLDivElement>();
 layersIcon.innerHTML = LAYERS_ICON;
 
-// Spec 0123: percentuais do botão de camadas, atualizados com o modal aberto ou fechado.
+// Spec 0123: botão de camadas, atualizado com o modal aberto ou fechado. Spec 0140: quantidade de criptos.
 // Spec 0139: à esquerda, em azul, a sobrecompra (quadrado laranja do modal); à direita, em laranja, a sobrevenda (quadrado azul do modal).
 const layersPctEl = $<HTMLSpanElement>('#market-layers-pct');
 const layersBlueEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-blue')!;
@@ -1472,8 +1472,9 @@ const layersOrangeEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share
 
 function renderZoneChartShare(snap: MonitorSnapshot): void {
   const share = zoneChartShare(snap.rows);
-  setShareText(layersBlueEl, formatSignalSharePct(share.orangePct));
-  setShareText(layersOrangeEl, formatSignalSharePct(share.bluePct));
+  const [overbought, oversold] = zoneChartCountTexts(share);
+  setShareText(layersBlueEl, overbought);
+  setShareText(layersOrangeEl, oversold);
   setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));
 }
 

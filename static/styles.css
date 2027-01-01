@@ -275,7 +275,7 @@ tbody tr.row-rep-5x td.neg, tbody tr.row-rep-5x td .arrow.down { color: #fecaca;
 .layers-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .layers-toggle:hover { background: rgba(245, 158, 11, 0.12); }
 .layers-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
-/* Spec 0123: percentuais do quadrado azul e do quadrado laranja. Spec 0139: sobrecompra em azul à esquerda e sobrevenda em laranja à direita; o modal mantém as cores dos quadrados. */
+/* Spec 0123 e 0140: quantidade de criptos do quadrado laranja e do quadrado azul. Spec 0139: sobrecompra em azul à esquerda e sobrevenda em laranja à direita; o modal mantém as cores dos quadrados. */
 #market-layers-pct { min-width: 0; }
 .layers-share-blue { color: #4dabff; }
 .layers-share-orange { color: #ff9f1c; }

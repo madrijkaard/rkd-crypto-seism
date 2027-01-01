@@ -1,18 +1,15 @@
-// Spec 0123: percentuais do botão de camadas da tela "Criptos em Sobrecompra ou Sobrevenda".
-// Spec 0124: os dois percentuais usam o total de criptos válidas analisadas, o mesmo número do cabeçalho da tela.
+// Spec 0123 e 0124: dados do botão de camadas da tela "Criptos em Sobrecompra ou Sobrevenda".
+// Spec 0140: o botão mostra a quantidade de criptos de cada quadrado.
 import type { MonitorRow } from './monitor-types';
-import { formatSignalSharePct } from './market-signal-share.js';
 import { zoneChartPoints, zoneChartRegion } from './zone-chart.js';
 
 export interface ZoneChartShare {
-  /** Criptos válidas analisadas pela tela: base (100%) dos dois percentuais. */
+  /** Criptos válidas analisadas pela tela: o mesmo número do cabeçalho da tela. */
   total: number;
   /** Criptos no quadrado azul. */
   blueCount: number;
-  bluePct: number | undefined;
   /** Criptos no quadrado laranja. */
   orangeCount: number;
-  orangePct: number | undefined;
 }
 
 export function zoneChartShare(rows: readonly MonitorRow[]): ZoneChartShare {
@@ -24,16 +21,12 @@ export function zoneChartShare(rows: readonly MonitorRow[]): ZoneChartShare {
     if (region === 'blue') blueCount++;
     if (region === 'orange') orangeCount++;
   }
-  if (points.length === 0) {
-    return { total: 0, blueCount: 0, bluePct: undefined, orangeCount: 0, orangePct: undefined };
-  }
-  return {
-    total: points.length,
-    blueCount,
-    bluePct: (blueCount / points.length) * 100,
-    orangeCount,
-    orangePct: (orangeCount / points.length) * 100,
-  };
+  return { total: points.length, blueCount, orangeCount };
+}
+
+/** Spec 0140: textos do botão, sobrecompra (esquerda) e sobrevenda (direita). */
+export function zoneChartCountTexts(s: ZoneChartShare): [string, string] {
+  return s.total > 0 ? [String(s.orangeCount), String(s.blueCount)] : ['—', '—'];
 }
 
 /** Dica e aria-label do botão de camadas (spec 0139: sobrecompra antes de sobrevenda, como no botão). */
@@ -44,8 +37,8 @@ export function zoneChartShareTooltip(s: ZoneChartShare, loading: boolean): stri
   }
   return (
     name +
-    ' · Sobrecompra (azul, à esquerda) — Fundo no quadrado laranja: ' + s.orangeCount + '/' + s.total + ' (' + formatSignalSharePct(s.orangePct) + ')' +
-    ' · Sobrevenda (laranja, à direita) — Topo no quadrado azul: ' + s.blueCount + '/' + s.total + ' (' + formatSignalSharePct(s.bluePct) + ')' +
+    ' · Sobrecompra: ' + s.orangeCount + ' de ' + s.total +
+    ' · Sobrevenda: ' + s.blueCount + ' de ' + s.total +
     ' · clique para abrir'
   );
 }
