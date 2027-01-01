@@ -100,10 +100,10 @@ describe('coluna "Sinal" na tela', () => {
     expect(head.indexOf('>Sinal ')).toBeLessThan(head.indexOf('>Detalhe<'));
     expect(head).toContain('<th data-key="signal" class="sortable center"');
   });
-  it('cada linha tem 12 células (com "#" da spec 0042), com o sinal entre "Acumulação" e "Detalhe"', () => {
-    expect(renderer).toContain('Array.from({ length: 12 }');
-    expect(renderer).toContain('const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye] = cells;');
-    expect(renderer).toContain('td.colSpan = 12;');
+  it('cada linha tem 13 células (com "#" da spec 0042), com o sinal entre "Acumulação" e "Detalhe"', () => {
+    expect(renderer).toContain('Array.from({ length: 13 }');
+    expect(renderer).toContain('const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye, probability] = cells;');
+    expect(renderer).toContain('td.colSpan = 13;');
     expect(renderer).toContain('setSignal(v.signal, marketSignal(row))');
   });
 });

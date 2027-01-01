@@ -37,7 +37,7 @@ describe('spec 0133: novo título da tela', () => {
     expect(BTC_PANORAMA_TITLE).toBe('Probabilidade de Alta ou Baixa');
     expect(BTC_PANORAMA_BUTTON_TIP).toBe('Probabilidade de Alta ou Baixa · clique para abrir');
     expect(btcPanoramaProbabilityTooltip(btcPanoramaProbability(undefined)).split('\n')[0]).toBe('Probabilidade de Alta ou Baixa');
-    expect(renderer).toContain("grid.setAttribute('aria-label', 'Probabilidade de Alta ou Baixa: BTCUSDT por zona e tempo gráfico');");
+    expect(renderer).toContain("'Probabilidade de Alta ou Baixa: ' + panoramaSymbol + ' por zona e tempo gráfico'");
     expect(html).not.toContain('Panorama do BTCUSDT por Tempo Gráfico');
   });
 });

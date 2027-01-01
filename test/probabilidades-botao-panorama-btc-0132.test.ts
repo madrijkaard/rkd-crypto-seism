@@ -294,7 +294,7 @@ describe('spec 0132: botão e busca contínua', () => {
     expect(renderer).toMatch(/if \(btcPanoramaOpen\) renderBtcPanorama\(\);\s*renderBtcPanoramaProbability\(snap\);/);
     expect(renderer).toContain('setTip(panoramaBtn, btcPanoramaProbabilityTooltip(p));');
     expect(renderer).toContain('snapshot = { ...snapshot, btcPanorama: panorama };\n        renderBtcPanoramaProbability(snapshot);');
-    expect(read('app', 'main', 'electron-main.ts')).toContain('void m.start().then(() => m.startBtcPanorama());');
+    expect(read('app', 'main', 'electron-main.ts')).toContain('m.startBtcPanorama();');
     expect(read('app', 'cli', 'monitor.ts')).not.toContain('startBtcPanorama');
   });
 

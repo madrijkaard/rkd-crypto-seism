@@ -124,7 +124,7 @@ describe('spec 0127: modal e grade', () => {
   });
 
   it('abre e fecha pelo botão, pelo ×, pelo fundo e por Escape, e avisa o processo principal', () => {
-    expect(renderer).toContain("panoramaBtn.addEventListener('click', () => openBtcPanorama());");
+    expect(renderer).toContain("panoramaBtn.addEventListener('click', () => openBtcPanorama('BTCUSDT', panoramaBtn));");
     expect(renderer).toContain("panoramaCloseBtn.addEventListener('click', () => closeBtcPanorama());");
     expect(renderer).toContain('if (ev.target === panoramaBackdrop) closeBtcPanorama();');
     expect(renderer).toContain("if (btcPanoramaOpen && ev.key === 'Escape')");

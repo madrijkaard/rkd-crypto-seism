@@ -89,9 +89,9 @@ describe('tela (HTML)', () => {
     expect(button).toContain('<svg');
     expect(button).not.toContain('Ordem por marketcap');
   });
-  it('não ganhou coluna de marketcap: as 12 colunas da tabela (com "#" da spec 0042)', () => {
+  it('não ganhou coluna de marketcap: as 13 colunas da tabela (com "#" da spec 0042)', () => {
     const head = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));
-    expect(head.match(/<th[ >]/g)).toHaveLength(12);
+    expect(head.match(/<th[ >]/g)).toHaveLength(13);
     expect(head).not.toMatch(/marketcap/i);
   });
 });
