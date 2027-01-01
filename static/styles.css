@@ -90,16 +90,15 @@ select:focus { outline: 1px solid var(--accent); }
 tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; font-style: italic; }
 tr.no-results:hover { background: transparent; }
 .table-wrap { flex: 1; overflow: auto; }
+/* Spec 0138: largura de cada coluna conforme o conteúdo, com espaçamento menor e uniforme. */
 table { width: 100%; border-collapse: collapse; }
-/* Spec 0137: largura igual para as colunas de dados, de "Par" até "Probabilidade". */
-table { table-layout: fixed; min-width: 1500px; }
-col.col-index-width { width: 44px; }
-thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-weight: 500; text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border); user-select: none; white-space: nowrap; }
+table { table-layout: auto; min-width: 0; --table-pad-x: 6px; }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-weight: 500; text-align: left; padding: 8px var(--table-pad-x); border-bottom: 1px solid var(--border); user-select: none; white-space: nowrap; }
 th.sortable { cursor: pointer; }
 th.sortable:hover { color: var(--text); }
 th.sorted { color: var(--text); }
 .sort-ind { font-size: 10px; margin-left: 4px; }
-td { padding: 6px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+td { padding: 6px var(--table-pad-x); border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
 tbody tr:hover { background: #2a2e3966; }
 .num { text-align: right; }
 /* Spec 0067: pilha de 5 níveis à esquerda da porcentagem na coluna "Acumulação". */
@@ -108,8 +107,8 @@ tbody tr:hover { background: #2a2e3966; }
 .accumulation-stack svg { width: 18px; height: 18px; display: block; }
 .accumulation-pct { font-variant-numeric: tabular-nums; }
 /* Spec 0042: coluna "#" com a numeração das linhas exibidas. */
-th.col-index, td.col-index { color: var(--muted); text-align: right; padding-right: 6px; font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; cursor: default; }
-td.col-index + td.col-symbol { padding-left: 8px; }
+th.col-index, td.col-index { color: var(--muted); text-align: right; padding-right: 4px; font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; cursor: default; }
+.table-wrap th.col-index + th, td.col-index + td.col-symbol { padding-left: min(5px, var(--table-pad-x)); }
 .center { text-align: center; }
 .col-symbol { font-weight: 600; }
 /* Spec 0134: logo da criptomoeda imediatamente à esquerda do código da paridade. */
@@ -118,7 +117,10 @@ td.col-index + td.col-symbol { padding-left: 8px; }
 .pair-logo { display: inline-block; object-fit: cover; }
 .pair-logo-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--border); color: var(--text); font-size: 10px; font-weight: 600; line-height: 1; text-decoration: none; user-select: none; }
 td.zone-list { font-variant-numeric: tabular-nums; }
+/* Spec 0138: as zonas mais ativas e menos ativas ficam numa única linha. */
 .zone-badges { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.table-wrap td.zone-list .zone-badges { flex-wrap: nowrap; white-space: nowrap; }
+.table-wrap td.zone-list .zone-badge { flex: none; }
 td.pos { color: var(--green); }
 td.neg { color: var(--red); }
 .zone-badge { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 3px; color: #fff; font-weight: 600; font-size: 12px; text-align: center; }
@@ -470,9 +472,24 @@ td.extreme-var { overflow: visible; }
 
 /* Spec 0137: botão de probabilidade de cada linha da tabela principal. */
 td.probability-cell { text-align: center; }
-.row-probability { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.row-probability { display: inline-flex; align-items: center; background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 3px; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 .row-probability:hover { background: rgba(77, 171, 255, 0.12); }
 .row-probability:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
-.row-probability .signal-share-icon { width: 22px; height: 22px; }
-.row-probability .signal-share-icon svg { display: block; width: 22px; height: 22px; }
 .row-probability-pct { font-variant-numeric: tabular-nums; }
+
+/* Spec 0138: modo compacto para janelas estreitas. */
+@media (max-width: 1100px) {
+  .table-wrap table { --table-pad-x: 3px; }
+  .table-wrap thead th { font-size: 11px; }
+  .table-wrap .sort-ind { margin-left: 1px; }
+  .table-wrap td.zone-list .zone-badges { gap: 2px; }
+  .table-wrap td.zone-list .zone-badge { min-width: 24px; padding: 2px 3px; }
+  .table-wrap th.col-index, .table-wrap td.col-index { padding-left: 3px; padding-right: 2px; }
+}
+
+/* Spec 0138: a fila do BTCUSDT na barra superior cabe em janelas de 1024 px sem criar rolagem horizontal. */
+@media (max-width: 1100px) {
+  header.toolbar { gap: 12px; }
+  .toolbar .btc-queue-group { margin-left: 0; flex-shrink: 1; min-width: 0; }
+  .toolbar .btc-queue { width: 692px; grid-template-columns: repeat(15, minmax(0, 1fr)); flex: 0 1 auto; min-width: 0; }
+}

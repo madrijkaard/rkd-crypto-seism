@@ -253,9 +253,7 @@ function updateProbabilityCell(v: RowView, row: MonitorRow, snap: MonitorSnapsho
     button.type = 'button';
     button.className = 'row-probability';
     button.dataset.probabilitySymbol = row.symbol;
-    const icon = document.createElement('span');
-    icon.className = 'signal-share-icon';
-    icon.innerHTML = BTC_PANORAMA_ICON;
+    // Spec 0138: o botão da linha mostra somente os percentuais, sem o ícone.
     const pct = document.createElement('span');
     pct.className = 'row-probability-pct';
     const up = document.createElement('span');
@@ -266,7 +264,7 @@ function updateProbabilityCell(v: RowView, row: MonitorRow, snap: MonitorSnapsho
     const down = document.createElement('span');
     down.className = 'panorama-share-down';
     pct.append(up, sep, down);
-    button.append(icon, pct);
+    button.append(pct);
     td.replaceChildren(button);
     td.title = '';
   }
