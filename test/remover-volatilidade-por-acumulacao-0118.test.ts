@@ -122,9 +122,9 @@ describe('spec 0118: barra de status', () => {
     expect(buttons).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
       'market-overbought', 'market-accumulation', 'market-expectation',
-      'market-layers', 'market-panorama', 'market-weather',
+      'market-layers', 'market-panorama', 'market-taker', 'market-weather',
     ]);
-    expect(buttons).toHaveLength(11);
+    expect(buttons).toHaveLength(12);
     expect(buttons[buttons.length - 1]).toBe('market-weather');
   });
 });

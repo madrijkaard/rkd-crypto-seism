@@ -61,9 +61,9 @@ describe('spec 0120: remoção do Top 50 Marketcap vs BTC', () => {
     const ids = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-weather',
+      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
     ]);
-    expect(ids).toHaveLength(11);
+    expect(ids).toHaveLength(12);
     expect(ids[ids.length - 1]).toBe('market-weather');
   });
 });
