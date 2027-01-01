@@ -1,6 +1,7 @@
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { hasMarketCaps, marketCapRankMap, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
+import { cryptoLogoInitial, type CryptoLogos } from '../shared/crypto-logos.js';
 import { marketWeather, weatherTooltip } from '../shared/market-weather.js';
 import { WEATHER_ICONS, WEATHER_NEUTRAL } from '../shared/market-weather-icons.js';
 import { filterRows, parseFilterTerms } from '../shared/table-filter.js';
@@ -120,6 +121,8 @@ interface RowView {
   /** Spec 0042: célula da coluna "#" com a posição da linha na lista exibida. */
   index: HTMLTableCellElement;
   symbol: HTMLTableCellElement;
+  /** Spec 0134: contêiner da coluna "Par" com o logo e o código. */
+  pairLabel: HTMLSpanElement;
   change: HTMLTableCellElement;
   btc: HTMLTableCellElement;
   zone: HTMLTableCellElement;
@@ -183,6 +186,9 @@ let snapshot: MonitorSnapshot | undefined;
 let sortKey: SortKey | undefined;
 /** Marketcap por paridade (buscado uma vez pelo processo main); {} até chegar ou se a busca falhou. */
 let marketCaps: MarketCaps = {};
+/** Spec 0134: logos por paridade e URLs que falharam nesta tela. */
+let cryptoLogos: CryptoLogos = {};
+const failedCryptoLogos = new Set<string>();
 let sortDir: SortDir = 'asc';
 let hoveredSymbol: string | undefined;
 let hoveredAnchor: HTMLElement | undefined;
@@ -252,7 +258,13 @@ function createView(symbol: string): RowView {
   zoneVar.appendChild(zoneVarWrap);
   idx.className = 'col-index num';
   sym.className = 'col-symbol';
-  sym.textContent = symbol;
+  const pairLabel = document.createElement('span');
+  pairLabel.className = 'pair-label';
+  const pairCode = document.createElement('span');
+  pairCode.className = 'pair-code';
+  pairCode.textContent = symbol;
+  pairLabel.append(createPairLogoFallback(symbol), pairCode);
+  sym.appendChild(pairLabel);
   change.className = 'num';
   btc.className = 'num';
   zone.className = 'center';
@@ -262,7 +274,44 @@ function createView(symbol: string): RowView {
   since.className = 'num';
   signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, index: idx, symbol: sym, change, btc, zone, most, least, extreme, zoneVar, zoneVarBox, zoneVarWater, zoneVarPct, zoneVarShownFlash: 'none', zoneVarShownKey: undefined, since, signal, eye };
+  return { tr, index: idx, symbol: sym, pairLabel, change, btc, zone, most, least, extreme, zoneVar, zoneVarBox, zoneVarWater, zoneVarPct, zoneVarShownFlash: 'none', zoneVarShownKey: undefined, since, signal, eye };
+}
+
+// Spec 0134: logo circular imediatamente à esquerda do código, somente na tabela principal.
+function createPairLogoFallback(symbol: string): HTMLSpanElement {
+  const fallback = document.createElement('span');
+  fallback.className = 'pair-logo-fallback';
+  fallback.setAttribute('aria-hidden', 'true');
+  fallback.textContent = cryptoLogoInitial(symbol);
+  return fallback;
+}
+
+function renderPairLogo(view: RowView, symbol: string): void {
+  const url = Object.prototype.hasOwnProperty.call(cryptoLogos, symbol) ? cryptoLogos[symbol] : undefined;
+  const current = view.pairLabel.firstElementChild as HTMLElement | null;
+  if (url && !failedCryptoLogos.has(url)) {
+    if (current instanceof HTMLImageElement && current.dataset.logo === url) return;
+    const img = document.createElement('img');
+    img.className = 'pair-logo';
+    img.width = 20;
+    img.height = 20;
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.draggable = false;
+    img.referrerPolicy = 'no-referrer';
+    img.dataset.logo = url;
+    img.addEventListener('error', () => {
+      failedCryptoLogos.add(url);
+      if (img.parentElement === view.pairLabel) img.replaceWith(createPairLogoFallback(symbol));
+    });
+    img.src = url;
+    if (current) current.replaceWith(img);
+    else view.pairLabel.prepend(img);
+  } else if (!current || !current.classList.contains('pair-logo-fallback')) {
+    const fallback = createPairLogoFallback(symbol);
+    if (current) current.replaceWith(fallback);
+    else view.pairLabel.prepend(fallback);
+  }
 }
 
 function setText(td: HTMLElement, text: string, cls = ''): void {
@@ -699,6 +748,7 @@ function renderUnsafe(): void {
     if (!v) {
       v = createView(row.symbol);
       views.set(row.symbol, v);
+      renderPairLogo(v, row.symbol);
     }
     updateView(v, row);
   }
@@ -924,6 +974,16 @@ void window.seism
   })
   .catch((err) => {
     console.error('Falha ao obter o marketcap:', err);
+  });
+// Spec 0134: logos pedidos uma única vez; ao chegar, só a coluna "Par" é atualizada.
+void window.seism
+  .getCryptoLogos()
+  .then((logos) => {
+    cryptoLogos = logos ?? {};
+    for (const [symbol, view] of views) renderPairLogo(view, symbol);
+  })
+  .catch((err) => {
+    console.error('Falha ao obter os logos das criptomoedas:', err);
   });
 void window.seism.getSnapshot().then((snap) => {
   if (!snapshot) {

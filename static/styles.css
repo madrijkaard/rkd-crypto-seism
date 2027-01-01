@@ -109,6 +109,11 @@ th.col-index, td.col-index { color: var(--muted); text-align: right; padding-rig
 td.col-index + td.col-symbol { padding-left: 8px; }
 .center { text-align: center; }
 .col-symbol { font-weight: 600; }
+/* Spec 0134: logo da criptomoeda imediatamente à esquerda do código da paridade. */
+.pair-label { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; white-space: nowrap; }
+.pair-logo, .pair-logo-fallback { width: 20px; height: 20px; flex: none; border-radius: 50%; box-sizing: border-box; }
+.pair-logo { display: inline-block; object-fit: cover; }
+.pair-logo-fallback { display: inline-flex; align-items: center; justify-content: center; background: var(--border); color: var(--text); font-size: 10px; font-weight: 600; line-height: 1; text-decoration: none; user-select: none; }
 td.zone-list { font-variant-numeric: tabular-nums; }
 .zone-badges { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
 td.pos { color: var(--green); }
@@ -121,7 +126,7 @@ td.signal svg { display: inline-block; vertical-align: middle; }
 .eye { display: inline-flex; color: var(--muted); cursor: pointer; padding: 2px; border-radius: 3px; }
 .eye:hover { color: var(--text); background: var(--border); }
 tr.row-unavailable td, tr.row-error td { color: #5d606b; }
-tr.row-unavailable .col-symbol { text-decoration: line-through; }
+tr.row-unavailable .pair-code { text-decoration: line-through; }
 tr.row-loading td { color: var(--muted); }
 .tooltip { position: fixed; z-index: 10; max-width: 560px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 24px #0008; pointer-events: none; }
 .tt-title { margin-bottom: 8px; }

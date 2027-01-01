@@ -7,7 +7,7 @@ import { capabilitiesLookup, createSource, listExchanges } from '../sources/regi
 import { ZoneMonitor } from '../monitor/zone-monitor';
 import { IPC } from '../shared/bridge-types';
 import { consoleLogger as log } from '../logging/logger';
-import { loadMarketCaps } from '../marketcap/coinmarketcap';
+import { loadMarketData } from '../marketcap/coinmarketcap';
 
 let monitor: ZoneMonitor | undefined;
 
@@ -151,10 +151,13 @@ app.whenReady().then(async () => {
   monitor = m;
 
   // Marketcap: uma única busca no início do app (nunca rejeita; em falha vale {} e a tabela segue na ordem atual).
-  const marketCapsPromise = loadMarketCaps(config.symbols, config.marketCap?.cmcIds, fetch, log);
+  // Spec 0134: a mesma busca fornece os logos; o resultado fica em memória até o aplicativo fechar.
+  const marketDataPromise = loadMarketData(config.symbols, config.marketCap?.cmcIds, fetch, log);
+  const marketCapsPromise = marketDataPromise.then((data) => data.marketCaps);
 
   ipcMain.handle(IPC.getSnapshot, () => m.getSnapshot());
   ipcMain.handle(IPC.getMarketCaps, () => marketCapsPromise);
+  ipcMain.handle(IPC.getCryptoLogos, async () => (await marketDataPromise).logos);
   // Spec 0127 e 0132: abrir ou fechar o panorama do BTCUSDT não altera a busca contínua dos outros tempos gráficos.
   ipcMain.handle(IPC.setBtcPanorama, (_e, open: unknown) => {
     if (typeof open !== 'boolean') return m.getSnapshot().btcPanorama;

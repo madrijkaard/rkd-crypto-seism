@@ -6,6 +6,7 @@
  */
 import { splitUsdSymbol } from '../shared/btc-relative';
 import type { MarketCaps } from '../shared/market-cap-sort';
+import { cryptoLogoUrl, withoutMultiplierPrefix, type CryptoLogos } from '../shared/crypto-logos';
 import type { Logger } from '../logging/logger';
 
 export const CMC_LISTING_URL =
@@ -93,12 +94,12 @@ export function pickCandidate(candidates: readonly CmcListingItem[]): CmcListing
   return best;
 }
 
-/** Descobre o marketcap de cada paridade. IDs fixados na configuração têm prioridade sobre o menor rank. */
-export function resolveMarketCaps(
-  symbols: readonly string[],
-  listing: readonly CmcListingItem[],
-  cmcIds: CmcIdOverrides = {},
-): ResolveResult {
+interface CoinChooser {
+  /** Moeda pelo ID fixado ou pelo código exato. */
+  exact(base: string, warnings?: string[]): CmcListingItem | undefined;
+}
+
+function coinChooser(listing: readonly CmcListingItem[], cmcIds: CmcIdOverrides): CoinChooser {
   const bySymbol = new Map<string, CmcListingItem[]>();
   const byId = new Map<number, CmcListingItem>();
   for (const item of listing) {
@@ -111,6 +112,27 @@ export function resolveMarketCaps(
   const pinned = new Map<string, number>();
   for (const [k, v] of Object.entries(cmcIds)) pinned.set(k.trim().toUpperCase(), v);
 
+  return {
+    exact(base: string, warnings?: string[]): CmcListingItem | undefined {
+      let chosen: CmcListingItem | undefined;
+      const pinnedId = pinned.get(base);
+      if (pinnedId !== undefined) {
+        chosen = byId.get(pinnedId);
+        if (!chosen) warnings?.push('ID ' + pinnedId + ' fixado para ' + base + ' não existe na CoinMarketCap; usando o menor rank');
+      }
+      chosen ??= pickCandidate(bySymbol.get(base) ?? []);
+      return chosen;
+    },
+  };
+}
+
+/** Descobre o marketcap de cada paridade. IDs fixados na configuração têm prioridade sobre o menor rank. */
+export function resolveMarketCaps(
+  symbols: readonly string[],
+  listing: readonly CmcListingItem[],
+  cmcIds: CmcIdOverrides = {},
+): ResolveResult {
+  const chooser = coinChooser(listing, cmcIds);
   const marketCaps: MarketCaps = {};
   const unresolved: string[] = [];
   const warnings: string[] = [];
@@ -120,17 +142,67 @@ export function resolveMarketCaps(
       unresolved.push(symbol);
       continue;
     }
-    let chosen: CmcListingItem | undefined;
-    const pinnedId = pinned.get(base);
-    if (pinnedId !== undefined) {
-      chosen = byId.get(pinnedId);
-      if (!chosen) warnings.push('ID ' + pinnedId + ' fixado para ' + base + ' não existe na CoinMarketCap; usando o menor rank');
-    }
-    chosen ??= pickCandidate(bySymbol.get(base) ?? []);
+    const chosen = chooser.exact(base, warnings);
     if (chosen && isPositive(chosen.marketCap)) marketCaps[symbol] = chosen.marketCap;
     else unresolved.push(symbol);
   }
   return { marketCaps, unresolved, warnings };
+}
+
+/**
+ * Spec 0134: logo de cada paridade, pela mesma moeda usada no marketcap.
+ * Sem correspondência exata, tenta remover o prefixo multiplicador somente para o logo (1000PEPE -> PEPE).
+ */
+export function resolveCryptoLogos(
+  symbols: readonly string[],
+  listing: readonly CmcListingItem[],
+  cmcIds: CmcIdOverrides = {},
+): CryptoLogos {
+  const chooser = coinChooser(listing, cmcIds);
+  const logos: CryptoLogos = {};
+  for (const symbol of symbols) {
+    const base = splitUsdSymbol(symbol)?.base.toUpperCase();
+    if (!base) continue;
+    let chosen = chooser.exact(base);
+    if (!chosen) {
+      const stripped = withoutMultiplierPrefix(base);
+      if (stripped) chosen = chooser.exact(stripped);
+    }
+    if (chosen) {
+      const url = cryptoLogoUrl(chosen.id);
+      if (url) logos[symbol] = url;
+    }
+  }
+  return logos;
+}
+
+export interface MarketData {
+  marketCaps: MarketCaps;
+  logos: CryptoLogos;
+}
+
+type LoadOptions = { url?: string; timeoutMs?: number };
+
+/** Spec 0134: uma única busca da listagem para o marketcap e os logos. Nunca lança. */
+export async function loadMarketData(
+  symbols: readonly string[],
+  cmcIds: CmcIdOverrides | undefined,
+  fetchFn: typeof fetch,
+  logger: Pick<Logger, 'info' | 'warn' | 'error'>,
+  options: LoadOptions = {},
+): Promise<MarketData> {
+  try {
+    const listing = await fetchListing(fetchFn, options);
+    const { marketCaps, unresolved, warnings } = resolveMarketCaps(symbols, listing, cmcIds);
+    const logos = resolveCryptoLogos(symbols, listing, cmcIds);
+    for (const w of warnings) logger.warn('Marketcap: ' + w);
+    if (unresolved.length > 0) logger.warn('Marketcap: sem valor para ' + unresolved.length + ' paridade(s): ' + unresolved.join(', '));
+    logger.info('Marketcap: ' + Object.keys(marketCaps).length + '/' + symbols.length + ' paridades com valor (CoinMarketCap)');
+    return { marketCaps, logos };
+  } catch (err) {
+    logger.error('Marketcap indisponível, a tabela segue na ordem atual: ' + (err instanceof Error ? err.message : String(err)));
+    return { marketCaps: {}, logos: {} };
+  }
 }
 
 /** Busca e resolve o marketcap das paridades. Nunca lança: em falha registra o erro e devolve {}. */
@@ -139,17 +211,7 @@ export async function loadMarketCaps(
   cmcIds: CmcIdOverrides | undefined,
   fetchFn: typeof fetch,
   logger: Pick<Logger, 'info' | 'warn' | 'error'>,
-  options: { url?: string; timeoutMs?: number } = {},
+  options: LoadOptions = {},
 ): Promise<MarketCaps> {
-  try {
-    const listing = await fetchListing(fetchFn, options);
-    const { marketCaps, unresolved, warnings } = resolveMarketCaps(symbols, listing, cmcIds);
-    for (const w of warnings) logger.warn('Marketcap: ' + w);
-    if (unresolved.length > 0) logger.warn('Marketcap: sem valor para ' + unresolved.length + ' paridade(s): ' + unresolved.join(', '));
-    logger.info('Marketcap: ' + Object.keys(marketCaps).length + '/' + symbols.length + ' paridades com valor (CoinMarketCap)');
-    return marketCaps;
-  } catch (err) {
-    logger.error('Marketcap indisponível, a tabela segue na ordem atual: ' + (err instanceof Error ? err.message : String(err)));
-    return {};
-  }
+  return (await loadMarketData(symbols, cmcIds, fetchFn, logger, options)).marketCaps;
 }
