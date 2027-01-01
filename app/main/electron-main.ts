@@ -155,7 +155,7 @@ app.whenReady().then(async () => {
 
   ipcMain.handle(IPC.getSnapshot, () => m.getSnapshot());
   ipcMain.handle(IPC.getMarketCaps, () => marketCapsPromise);
-  // Spec 0127: o panorama do BTCUSDT só busca os outros tempos gráficos enquanto o modal está aberto.
+  // Spec 0127 e 0132: abrir ou fechar o panorama do BTCUSDT não altera a busca contínua dos outros tempos gráficos.
   ipcMain.handle(IPC.setBtcPanorama, (_e, open: unknown) => {
     if (typeof open !== 'boolean') return m.getSnapshot().btcPanorama;
     return m.setBtcPanoramaOpen(open);
@@ -177,7 +177,8 @@ app.whenReady().then(async () => {
   });
   wirePush(m);
   if (process.env.SEISM_CAPTURE_DIR) wireCapture(m, path.resolve(process.env.SEISM_CAPTURE_DIR));
-  void m.start();
+  // Spec 0132: após a carga inicial, busca continuamente os outros tempos gráficos, com o modal aberto ou fechado.
+  void m.start().then(() => m.startBtcPanorama());
 });
 
 app.on('window-all-closed', () => {

@@ -105,6 +105,12 @@ export class ZoneMonitor {
     });
   }
 
+  /** Spec 0132: inicia a busca contínua do panorama do BTCUSDT, somente no aplicativo Electron. */
+  startBtcPanorama(): void {
+    if (this.stopped) return;
+    this.panorama.start();
+  }
+
   /** Spec 0127: abre ou fecha o panorama do BTCUSDT e devolve o estado atual, sem esperar a Binance. */
   setBtcPanoramaOpen(open: boolean): BtcPanoramaSnapshot {
     return this.panorama.setOpen(open);

@@ -101,6 +101,12 @@ import {
   type BtcPanoramaColumn,
 } from '../shared/btc-panorama.js';
 import { zoneChartShare, zoneChartShareTooltip } from '../shared/zone-chart-share.js';
+// Spec 0132: probabilidades de alta e de baixa no botão do panorama do BTCUSDT.
+import {
+  btcPanoramaProbability,
+  btcPanoramaProbabilityTooltip,
+  formatBtcPanoramaPct,
+} from '../shared/btc-panorama-probability.js';
 import type { SeismApi } from '../shared/bridge-types.js';
 
 declare global {
@@ -704,6 +710,7 @@ function renderUnsafe(): void {
   if (expectationReservoirOpen) renderExpectationReservoir();
   // Spec 0127: com o modal aberto, o panorama do BTCUSDT acompanha cada atualização.
   if (btcPanoramaOpen) renderBtcPanorama();
+  renderBtcPanoramaProbability(snap);
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -1831,6 +1838,17 @@ const panoramaCellEls = new Map<string, { left: HTMLElement; right: HTMLElement 
 let panoramaErrorEl: HTMLDivElement | undefined;
 
 panoramaIcon.innerHTML = BTC_PANORAMA_ICON;
+// Spec 0132: percentuais do botão, atualizados com o modal aberto ou fechado.
+const panoramaPctEl = $<HTMLSpanElement>('#market-panorama-pct');
+const panoramaUpEl = panoramaPctEl.querySelector<HTMLSpanElement>('.panorama-share-up')!;
+const panoramaDownEl = panoramaPctEl.querySelector<HTMLSpanElement>('.panorama-share-down')!;
+
+function renderBtcPanoramaProbability(snap: MonitorSnapshot): void {
+  const p = btcPanoramaProbability(snap.btcPanorama);
+  setShareText(panoramaUpEl, formatBtcPanoramaPct(p.upPct));
+  setShareText(panoramaDownEl, formatBtcPanoramaPct(p.downPct));
+  setTip(panoramaBtn, btcPanoramaProbabilityTooltip(p));
+}
 
 function buildBtcPanorama(): void {
   if (panoramaBuilt) return;
@@ -1989,7 +2007,10 @@ function openBtcPanorama(): void {
     .setBtcPanoramaOpen(true)
     .then((panorama) => {
       if (!btcPanoramaOpen) return;
-      if (snapshot) snapshot = { ...snapshot, btcPanorama: panorama };
+      if (snapshot) {
+        snapshot = { ...snapshot, btcPanorama: panorama };
+        renderBtcPanoramaProbability(snapshot);
+      }
       panoramaIpcError = false;
       renderBtcPanorama();
     })

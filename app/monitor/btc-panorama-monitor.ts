@@ -50,7 +50,7 @@ interface ColumnState {
   lastAttemptAt?: number;
   error?: string;
   unavailable?: boolean;
-  /** Lacuna detectada com o modal fechado: a recarga fica para a próxima abertura. */
+  /** Lacuna detectada na sequência de candles: a próxima atualização refaz a carga completa. */
   pendingReload?: boolean;
   inFlight?: boolean;
 }
@@ -67,13 +67,14 @@ function isAbort(err: unknown): boolean {
 /**
  * Spec 0127: candles do BTCUSDT nos tempos gráficos 15m, 30m, 1h e 4h.
  * A coluna do tempo gráfico atual reaproveita o monitor principal quando o BTCUSDT está em symbols.
- * As demais só são buscadas enquanto o modal está aberto.
+ * Spec 0132: as demais são buscadas continuamente no aplicativo, com o modal aberto ou fechado.
  */
 export class BtcPanoramaMonitor {
   private readonly host: BtcPanoramaHost;
   private readonly columns: ColumnState[];
   private readonly controller = new AbortController();
   private open = false;
+  private started = false;
   private busy = false;
   private stopped = false;
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -89,25 +90,26 @@ export class BtcPanoramaMonitor {
     return this.open;
   }
 
-  /** Abre ou fecha o panorama. Devolve o estado atual sem esperar a Binance. */
+  /** Spec 0132: inicia a busca contínua. Chamadas repetidas não criam outro temporizador. */
+  start(): void {
+    if (this.stopped || this.started) return;
+    this.started = true;
+    this.timer = setInterval(() => {
+      void this.refresh();
+    }, this.host.config.pollIntervalSeconds * 1000);
+    void this.refresh();
+  }
+
+  /** Abre ou fecha o panorama. Devolve o estado atual sem esperar a Binance e sem alterar a busca contínua. */
   setOpen(open: boolean): BtcPanoramaSnapshot {
     if (this.stopped) return this.snapshot();
-    if (open === this.open) return this.snapshot();
     this.open = open;
-    if (open) {
-      this.timer = setInterval(() => {
-        void this.refresh();
-      }, this.host.config.pollIntervalSeconds * 1000);
-      void this.refresh(true);
-    } else if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = undefined;
-    }
     return this.snapshot();
   }
 
   stop(): void {
     this.stopped = true;
+    this.started = false;
     this.open = false;
     if (this.timer) {
       clearInterval(this.timer);
@@ -147,19 +149,14 @@ export class BtcPanoramaMonitor {
   }
 
   /**
-   * Atualiza as colunas independentes. Na abertura, só as que foram tentadas há pollIntervalSeconds ou mais.
-   * Ignorado com o modal fechado ou se já houver uma rodada em andamento.
+   * Atualiza as colunas independentes.
+   * Ignorado antes de iniciar a busca contínua, após o encerramento ou se já houver uma rodada em andamento.
    */
-  async refresh(onOpen = false): Promise<void> {
-    if (this.stopped || !this.open || this.busy) return;
+  async refresh(): Promise<void> {
+    if (this.stopped || !this.started || this.busy) return;
     this.busy = true;
-    const intervalMs = this.host.config.pollIntervalSeconds * 1000;
     try {
-      const targets = this.columns.filter((col) => {
-        if (this.isReused(col)) return false;
-        if (!onOpen) return true;
-        return col.lastAttemptAt === undefined || this.host.now() - col.lastAttemptAt >= intervalMs;
-      });
+      const targets = this.columns.filter((col) => !this.isReused(col));
       let gotData = false;
       await runPool(
         targets,
@@ -199,7 +196,6 @@ export class BtcPanoramaMonitor {
         const result = col.window.apply(received);
         if (result.needsReload) {
           col.pendingReload = true;
-          if (!this.open) return false;
           this.host.logger.warn('Panorama BTCUSDT ' + col.timeframe + ': buraco na sequência de candles; refazendo a carga.');
           await this.loadColumn(col, signal);
         }
