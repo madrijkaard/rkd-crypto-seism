@@ -90,7 +90,7 @@ async function settle() {
 }
 
 describe('spec 0127: busca e cache do panorama', () => {
-  it('não busca nada do panorama antes da primeira abertura', async () => {
+  it('não busca os outros tempos gráficos do panorama antes de iniciar a busca contínua', async () => {
     const src = new FakeSource();
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
@@ -106,6 +106,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
     const before = src.calls.length;
+    m.startBtcPanorama();
     const opened = m.setBtcPanoramaOpen(true);
     expect(opened.columns).toHaveLength(4);
     await settle();
@@ -129,7 +130,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     await m.start();
     await m.setTimeframe('1h');
     const before = src.calls.length;
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const extra = src.calls.slice(before).filter((c) => c.symbol === 'BTCUSDT');
     const snap = m.getSnapshot();
@@ -144,7 +145,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     const src = new FakeSource();
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const col = m.getSnapshot().btcPanorama!.columns.find((c) => c.timeframe === '30m')!;
     m.stop();
@@ -172,7 +173,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     const src = new FakeSource();
     const m = new ZoneMonitor({ config: cfg({ pollIntervalSeconds: 3600 }), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const before = src.calls.length;
     await (m as unknown as { panorama: { refresh: () => Promise<void> } }).panorama.refresh();
@@ -188,21 +189,23 @@ describe('spec 0127: busca e cache do panorama', () => {
     expect(gapCalls.map((c) => c.limit)).toEqual([2, 40]);
   });
 
-  it('fecha interrompendo novas buscas, reabre com cache e não sobrepõe rodadas', async () => {
+  it('continua buscando com o modal fechado, reabre com cache e não sobrepõe rodadas', async () => {
     const src = new FakeSource();
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
+    m.setBtcPanoramaOpen(true);
     m.setBtcPanoramaOpen(false);
     const closed = src.calls.length;
     await (m as unknown as { panorama: { refresh: () => Promise<void> } }).panorama.refresh();
-    expect(src.calls.length).toBe(closed);
-    const cached = m.getSnapshot().btcPanorama!.columns.find((c) => c.timeframe === '4h')!;
+    expect(src.calls.slice(closed).map((c) => c.timeframe).sort()).toEqual(['1h', '30m', '4h']);
+    const beforeOpen = src.calls.length;
+    const cached = m.setBtcPanoramaOpen(true).columns.find((c) => c.timeframe === '4h')!;
     expect(cached.data).toBeDefined();
+    expect(src.calls.length).toBe(beforeOpen);
 
     src.delayMs = 40;
-    m.setBtcPanoramaOpen(true);
     const pano = (m as unknown as { panorama: { refresh: () => Promise<void> } }).panorama;
     const a = pano.refresh();
     const b = pano.refresh();
@@ -217,7 +220,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     const m = new ZoneMonitor({ config: cfg({ symbols: ['ETHUSDT'] }), source: src, logger: silent });
     await m.start();
     const before = src.calls.length;
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const extra = src.calls.slice(before);
     const snap = m.getSnapshot();
@@ -237,7 +240,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     src.tradable = new Set(['ETHUSDT']);
     const m = new ZoneMonitor({ config: cfg({ symbols: ['ETHUSDT', 'BTCUSDT'] }), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const cols = m.getSnapshot().btcPanorama!.columns;
     m.stop();
@@ -248,7 +251,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     const src = new FakeSource();
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const before = m.getSnapshot().btcPanorama!.columns.find((c) => c.timeframe === '1h')!.data;
     src.fail.add('1h');
@@ -272,7 +275,7 @@ describe('spec 0127: busca e cache do panorama', () => {
     src.fail.add('4h');
     const m = new ZoneMonitor({ config: cfg(), source: src, logger: silent });
     await m.start();
-    m.setBtcPanoramaOpen(true);
+    m.startBtcPanorama();
     await settle();
     const cols = m.getSnapshot().btcPanorama!.columns;
     m.stop();

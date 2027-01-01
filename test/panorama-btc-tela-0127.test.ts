@@ -30,7 +30,7 @@ const data: BtcPanoramaData = {
 };
 
 describe('spec 0127: botão', () => {
-  it('fica imediatamente à esquerda da Previsão do Tempo, sem percentual', () => {
+  it('fica imediatamente à esquerda da Previsão do Tempo, com percentuais de alta e de baixa', () => {
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
     expect(ids).toHaveLength(9);
@@ -40,12 +40,12 @@ describe('spec 0127: botão', () => {
     expect(ids[ids.length - 1]).toBe('market-weather');
     const btn = html.slice(html.indexOf('<button type="button" id="market-panorama"'), html.indexOf('</button>', html.indexOf('id="market-panorama"')));
     expect(btn).toContain('class="signal-share panorama-toggle"');
-    expect(btn).toContain('title="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir"');
-    expect(btn).toContain('aria-label="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir"');
+    expect(btn).toContain('title="Panorama do BTCUSDT por Tempo Gráfico · Calculando… · clique para abrir"');
+    expect(btn).toContain('aria-label="Panorama do BTCUSDT por Tempo Gráfico · Calculando… · clique para abrir"');
     expect(btn).toContain('aria-haspopup="dialog"');
     expect(btn).toContain('aria-controls="btc-panorama-modal"');
     expect(btn).toContain('id="market-panorama-icon"');
-    expect(btn).not.toContain('-pct');
+    expect(btn).toContain('id="market-panorama-pct"');
   });
 
   it('usa o ícone de grade com pontos azul, branco e laranja', () => {
