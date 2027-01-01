@@ -519,9 +519,13 @@ function renderHeader(): void {
   marketCapSortBtn.disabled = !available;
   marketCapSortBtn.classList.toggle('active', sortKey === undefined && available);
   marketCapSortBtn.setAttribute('aria-pressed', String(sortKey === undefined && available));
-  marketCapSortBtn.title = available
-    ? 'Ordena da maior para a menor capitalização de mercado (padrão ao abrir o app)'
-    : 'Marketcap indisponível (a busca na CoinMarketCap não retornou dados)';
+  // Spec 0133: o botão só mostra o ícone de casa; a dica e o nome acessível explicam a função.
+  setTip(
+    marketCapSortBtn,
+    available
+      ? 'Início — ordem por marketcap. Ordena da maior para a menor capitalização de mercado (padrão ao abrir o app)'
+      : 'Início — ordem por marketcap. Marketcap indisponível (a busca na CoinMarketCap não retornou dados)',
+  );
 }
 
 function setShareText(el: HTMLElement, text: string): void {
@@ -777,7 +781,7 @@ document.querySelectorAll<HTMLTableCellElement>('th[data-key]').forEach((th) => 
   });
 });
 
-// Botão "Ordem por marketcap": limpa a coluna escolhida e volta à ordem padrão.
+// Spec 0133: botão de início (ícone de casa), antigo "Ordem por marketcap": limpa a coluna escolhida e volta à ordem padrão.
 marketCapSortBtn.addEventListener('click', () => {
   sortKey = undefined;
   render();
@@ -1820,7 +1824,7 @@ window.addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Spec 0127: botão e modal "Panorama do BTCUSDT por Tempo Gráfico".
+// Spec 0127: botão e modal "Probabilidade de Alta ou Baixa" (título desde a spec 0133).
 // Grade de 8 zonas (Z8 no topo, Z1 embaixo) por 4 tempos gráficos (15min, 30min, 1h, 4h), somente do BTCUSDT.
 // Cada célula reserva dois espaços: à esquerda, azul (mais ativa) ou laranja (menos ativa); à direita, branco (preço atual).
 
@@ -1886,7 +1890,7 @@ function buildBtcPanorama(): void {
   const grid = document.createElement('div');
   grid.className = 'btc-panorama-grid';
   grid.setAttribute('role', 'table');
-  grid.setAttribute('aria-label', 'Panorama do BTCUSDT por zona e tempo gráfico');
+  grid.setAttribute('aria-label', 'Probabilidade de Alta ou Baixa: BTCUSDT por zona e tempo gráfico');
   for (let zone = 8; zone >= 1; zone--) {
     const rowLabel = document.createElement('div');
     rowLabel.className = 'btc-panorama-rowlabel reservoir-label';

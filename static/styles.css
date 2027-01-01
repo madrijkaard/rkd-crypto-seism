@@ -36,7 +36,10 @@ select:focus { outline: 1px solid var(--accent); }
 #symbol-filter { width: 240px; max-width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 5px 8px; font: inherit; }
 #symbol-filter::placeholder { color: var(--muted); }
 #symbol-filter:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
-#marketcap-sort { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; font: inherit; cursor: pointer; white-space: nowrap; }
+/* Spec 0133: botão quadrado com ícone de casa para voltar à ordem por marketcap. */
+#marketcap-sort { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 4px; padding: 0; font: inherit; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; flex: none; height: calc(1.4em + 12px); width: calc(1.4em + 12px); }
+#marketcap-sort svg { display: block; }
+#marketcap-sort:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 #marketcap-sort:hover:not(:disabled) { color: var(--text); }
 #marketcap-sort.active { color: var(--text); border-color: var(--accent); }
 #marketcap-sort:disabled { cursor: default; }
@@ -413,7 +416,7 @@ td.extreme-var { overflow: visible; }
   .expectation-dot-inner { animation: none; transition: none; }
 }
 
-/* Spec 0127: botão e modal "Panorama do BTCUSDT por Tempo Gráfico". */
+/* Spec 0127: botão e modal "Probabilidade de Alta ou Baixa" (título desde a spec 0133). */
 .panorama-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
 .panorama-toggle:hover { background: rgba(77, 171, 255, 0.12); }
 .panorama-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }

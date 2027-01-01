@@ -17,8 +17,8 @@ export const BTC_PANORAMA_COLUMNS: readonly BtcPanoramaColumnDef[] = [
   { timeframe: '4h', label: '4h' },
 ];
 
-export const BTC_PANORAMA_TITLE = 'Panorama do BTCUSDT por Tempo Gráfico';
-export const BTC_PANORAMA_BUTTON_TIP = 'Panorama do BTCUSDT por Tempo Gráfico · clique para abrir';
+export const BTC_PANORAMA_TITLE = 'Probabilidade de Alta ou Baixa';
+export const BTC_PANORAMA_BUTTON_TIP = 'Probabilidade de Alta ou Baixa · clique para abrir';
 export const BTC_PANORAMA_UNAVAILABLE_TIP = 'BTCUSDT não está disponível na Binance';
 export const BTC_PANORAMA_IPC_ERROR = 'Não foi possível carregar o panorama do BTCUSDT';
 
