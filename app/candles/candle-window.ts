@@ -99,22 +99,13 @@ export class CandleWindow {
   }
 }
 
-/** Substitui high, low, close, isClosed e os volumes (spec 0129); mantém openTime, closeTime e open originais. */
+/** Substitui high, low, close e isClosed; mantém openTime, closeTime e open originais. */
 function mergeUpdate(existing: Candle, incoming: Candle): Candle {
-  const next: Candle = {
+  return {
     ...existing,
     high: incoming.high,
     low: incoming.low,
     close: incoming.close,
     isClosed: incoming.isClosed,
   };
-  // Spec 0129: o volume recebido é o acumulado do candle; substitui, não soma.
-  // Sem volumes válidos, remove os anteriores para não misturar preço novo com volume antigo.
-  delete next.quoteVolume;
-  delete next.takerBuyQuoteVolume;
-  if (incoming.quoteVolume !== undefined && incoming.takerBuyQuoteVolume !== undefined) {
-    next.quoteVolume = incoming.quoteVolume;
-    next.takerBuyQuoteVolume = incoming.takerBuyQuoteVolume;
-  }
-  return next;
 }

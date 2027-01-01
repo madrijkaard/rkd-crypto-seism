@@ -23,14 +23,6 @@ export interface BinanceOptions {
   timeoutMs?: number;
 }
 
-/** Spec 0129: volume decimal não negativo, recebido como número ou texto decimal não vazio. */
-function parseVolume(value: unknown): number | undefined {
-  if (typeof value !== 'number' && typeof value !== 'string') return undefined;
-  if (typeof value === 'string' && !/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value.trim())) return undefined;
-  const n = Number(typeof value === 'string' ? value.trim() : value);
-  return Number.isFinite(n) && n >= 0 ? n : undefined;
-}
-
 /** Converte um item da resposta de /api/v3/klines para o modelo Candle. */
 export function mapBinanceKline(item: unknown, now: number): Candle {
   if (!Array.isArray(item) || item.length < 7) {
@@ -45,17 +37,7 @@ export function mapBinanceKline(item: unknown, now: number): Candle {
   if (![openTime, closeTime, open, high, low, close].every((v) => Number.isFinite(v))) {
     throw new CandleSourceError('invalid_response', 'Binance: kline com valores não numéricos.');
   }
-  const candle: Candle = { openTime, closeTime, open, high, low, close, isClosed: closeTime < now };
-  // Spec 0129: volumes em moeda de cotação. Ausentes ou inválidos não invalidam os preços.
-  if (item.length > 10) {
-    const quoteVolume = parseVolume(item[7]);
-    const takerBuyQuoteVolume = parseVolume(item[10]);
-    if (quoteVolume !== undefined && takerBuyQuoteVolume !== undefined && takerBuyQuoteVolume <= quoteVolume) {
-      candle.quoteVolume = quoteVolume;
-      candle.takerBuyQuoteVolume = takerBuyQuoteVolume;
-    }
-  }
-  return candle;
+  return { openTime, closeTime, open, high, low, close, isClosed: closeTime < now };
 }
 
 export function mapBinanceKlines(payload: unknown, now: number): Candle[] {

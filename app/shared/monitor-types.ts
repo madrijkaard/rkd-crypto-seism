@@ -2,7 +2,6 @@ import type { BtcPanoramaSnapshot } from './btc-panorama';
 /** Tipos trocados entre o processo principal e a tela (somente tipos, sem código). */
 
 import type { BtcChangeSource } from './btc-relative';
-import type { TakerFlow } from './taker-flow';
 
 export type RowStatus = 'loading' | 'ok' | 'unavailable' | 'error';
 export type ExtremeKind = 'top' | 'bottom';
@@ -44,8 +43,6 @@ export interface MonitorRow {
   mostActiveZones?: number[];
   /** 2 zonas menos ativas (1..8), da menor para a maior atividade. */
   leastActiveZones?: number[];
-  /** Spec 0129: volumes do candle em formação, em moeda de cotação. */
-  takerFlow?: TakerFlow;
 }
 
 export interface MonitorProgress {
