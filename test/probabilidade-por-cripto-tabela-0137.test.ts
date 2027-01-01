@@ -265,15 +265,17 @@ describe('spec 0137: tabela e modal', () => {
     expect(head.indexOf('>Detalhe</th>')).toBeLessThan(head.indexOf('Probabilidade</th>'));
     expect(head).toContain('<th class="center" title="Probabilidade de alta (azul) e de baixa (laranja) da cripto nos tempos gráficos 15min, 30min, 1h e 4h">Probabilidade</th>');
     expect(head).not.toMatch(/data-key="probability"/);
-    expect(html).toContain('<col class="col-index-width" />');
-    expect(html).toContain('<col span="12" />');
+    // Spec 0138: a tabela voltou ao layout automático, sem o colgroup da spec 0137.
+    expect(html).not.toContain('<col class="col-index-width" />');
+    expect(html).not.toContain('<col span="12" />');
   });
 
-  it('usa largura fixa igual e espaçamento de 14 px', () => {
+  it('usa largura conforme o conteúdo e espaçamento uniforme de 6 px (spec 0138)', () => {
     const css = read('static', 'styles.css');
-    expect(css).toContain('table { table-layout: fixed; min-width: 1500px; }');
-    expect(css).toContain('col.col-index-width { width: 44px; }');
-    expect(css).toContain('td { padding: 6px 14px;');
+    expect(css).toContain('table-layout: auto; min-width: 0; --table-pad-x: 6px;');
+    expect(css).not.toContain('min-width: 1500px');
+    expect(css).not.toContain('col.col-index-width');
+    expect(css).toContain('td { padding: 6px var(--table-pad-x);');
     expect(css).toContain('.row-probability');
   });
 
