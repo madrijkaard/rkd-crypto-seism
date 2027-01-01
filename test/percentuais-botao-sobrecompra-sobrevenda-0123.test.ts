@@ -33,7 +33,7 @@ const example = (): MonitorRow[] => [
 
 const shown = (rows: MonitorRow[]): string => {
   const s = zoneChartShare(rows);
-  return formatSignalSharePct(s.bluePct) + ' / ' + formatSignalSharePct(s.orangePct);
+  return formatSignalSharePct(s.orangePct) + ' / ' + formatSignalSharePct(s.bluePct);
 };
 
 const rule = (selector: string): string => {
@@ -60,8 +60,8 @@ describe('spec 0123: cálculo', () => {
       orangeCount: 5,
       orangePct: (5 / 63) * 100,
     });
-    expect(shown(rows)).toBe('6% / 8%');
-    expect(shown(rows)).toBe(formatSignalSharePct(4 / 63 * 100) + ' / ' + formatSignalSharePct(5 / 63 * 100));
+    expect(shown(rows)).toBe('8% / 6%');
+    expect(shown(rows)).toBe(formatSignalSharePct(5 / 63 * 100) + ' / ' + formatSignalSharePct(4 / 63 * 100));
   });
 
   it('ignora linhas inválidas e conta no total as criptos válidas sem último extremo', () => {
@@ -109,7 +109,7 @@ describe('spec 0123: cálculo', () => {
       ...many(2, orange()),
       row({ lastExtreme: 'bottom' }),
     ];
-    expect(shown(rows)).toBe('9% / 18%');
+    expect(shown(rows)).toBe('18% / 9%');
     expect(shown([row(blue()), row(orange())])).toBe('50% / 50%');
     expect(shown([row(blue()), ...many(3, {}), row(orange()), ...many(3, {})])).toBe('13% / 13%');
   });
@@ -126,12 +126,12 @@ describe('spec 0123: cálculo', () => {
 describe('spec 0123: denominador zero, carregamento e dica', () => {
   it('usa o total analisado mesmo quando não há criptos de um dos extremos', () => {
     const onlyBottom = [...many(5, orange()), ...many(15, { lastExtreme: 'bottom' })];
-    expect(shown(onlyBottom)).toBe('0% / 25%');
+    expect(shown(onlyBottom)).toBe('25% / 0%');
     expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Topo no quadrado azul: 0/20 (0%)');
     expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Fundo no quadrado laranja: 5/20 (25%)');
 
     const onlyTop = [...many(4, blue()), ...many(36, { lastExtreme: 'top' })];
-    expect(shown(onlyTop)).toBe('10% / 0%');
+    expect(shown(onlyTop)).toBe('0% / 10%');
     expect(zoneChartShareTooltip(zoneChartShare(onlyTop), false)).toContain('Fundo no quadrado laranja: 0/40 (0%)');
 
     expect(shown([row(), row()])).toBe('0% / 0%');
@@ -162,7 +162,7 @@ describe('spec 0123: denominador zero, carregamento e dica', () => {
 
   it('a dica traz o nome da tela, as duas contagens e os percentuais', () => {
     expect(zoneChartShareTooltip(zoneChartShare(example()), false)).toBe(
-      'Criptos em Sobrecompra ou Sobrevenda · Topo no quadrado azul: 4/63 (6%) · Fundo no quadrado laranja: 5/63 (8%) · clique para abrir',
+      'Criptos em Sobrecompra ou Sobrevenda · Sobrecompra (azul, à esquerda) — Fundo no quadrado laranja: 5/63 (8%) · Sobrevenda (laranja, à direita) — Topo no quadrado azul: 4/63 (6%) · clique para abrir',
     );
     expect(fn('renderZoneChartShare')).toContain('setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));');
     const tip = fn('setTip');
@@ -197,7 +197,7 @@ describe('spec 0123: exibição e atualização', () => {
     expect(renderer).toContain("layersBtn.addEventListener('click', () => openZoneChart());");
   });
 
-  it('usa o padrão visual da barra e as cores dos contornos', () => {
+  it('usa o padrão visual da barra e mantém as cores do botão e dos contornos', () => {
     expect(rule('.status-levels .signal-share-pct')).toContain('font-size: 13px');
     const share = rule('.signal-share');
     for (const d of ['gap: 5px', 'font-variant-numeric: tabular-nums', 'white-space: nowrap']) expect(share).toContain(d);
@@ -215,8 +215,8 @@ describe('spec 0123: exibição e atualização', () => {
     expect(render).toContain('\n  renderZoneChartShare(snap);');
     const s = fn('renderZoneChartShare');
     expect(s).toContain('const share = zoneChartShare(snap.rows);');
-    expect(s).toContain('setShareText(layersBlueEl, formatSignalSharePct(share.bluePct));');
-    expect(s).toContain('setShareText(layersOrangeEl, formatSignalSharePct(share.orangePct));');
+    expect(s).toContain('setShareText(layersBlueEl, formatSignalSharePct(share.orangePct));');
+    expect(s).toContain('setShareText(layersOrangeEl, formatSignalSharePct(share.bluePct));');
     expect(s).not.toMatch(/zoneChartOpen|filterMarketSignals|\bvisible\b|filterQuery|marketCaps/);
     expect(renderer.match(/renderZoneChartShare\(/g)).toHaveLength(2);
   });
