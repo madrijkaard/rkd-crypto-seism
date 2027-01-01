@@ -194,7 +194,7 @@ describe('spec 0130: preservação', () => {
     expect(html).toMatch(/<button[^>]*id="market-layers"[^>]*aria-controls="zone-chart-modal"/);
     expect(html).toContain('id="zone-chart-modal"');
     expect(fn('renderUnsafe')).toContain('renderZoneChartShare(snap)');
-    expect(zoneChartShare([])).toEqual({ total: 0, blueCount: 0, bluePct: undefined, orangeCount: 0, orangePct: undefined });
+    expect(zoneChartShare([])).toEqual({ total: 0, blueCount: 0, orangeCount: 0});
     expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap.rows, Date.now())');
   });
 

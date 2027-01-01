@@ -3,8 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vm from 'node:vm';
 import ts from 'typescript';
-import { zoneChartShare, zoneChartShareTooltip } from '../app/shared/zone-chart-share';
-import { formatSignalSharePct } from '../app/shared/market-signal-share';
+import { zoneChartCountTexts, zoneChartShare, zoneChartShareTooltip } from '../app/shared/zone-chart-share';
 import type { MonitorRow, MonitorSnapshot } from '../app/shared/monitor-types';
 
 // Spec 0139: sobrecompra em azul à esquerda e sobrevenda em laranja à direita no botão #market-layers.
@@ -45,8 +44,8 @@ function render(data: MonitorRow[], loading = false) {
   vm.runInNewContext(code, {
     snap: { rows: data, loading } as MonitorSnapshot,
     zoneChartShare,
+    zoneChartCountTexts,
     zoneChartShareTooltip,
-    formatSignalSharePct,
     layersBlueEl: left,
     layersOrangeEl: right,
     layersBtn: button,
@@ -55,11 +54,11 @@ function render(data: MonitorRow[], loading = false) {
   return { left: left.textContent, right: right.textContent, title: button.title, aria: attrs.get('aria-label') };
 }
 
-describe('spec 0139: ordem e cores dos percentuais de sobrecompra e sobrevenda', () => {
+describe('spec 0139: ordem e cores das contagens de sobrecompra e sobrevenda', () => {
   it('mostra a sobrecompra em azul à esquerda e a sobrevenda em laranja à direita', () => {
     const out = render(rows());
-    expect(out.left).toBe('9%');
-    expect(out.right).toBe('1%');
+    expect(out.left).toBe('12');
+    expect(out.right).toBe('1');
     expect(renderer).toContain("const layersBlueEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-blue')!;");
     expect(renderer).toContain("const layersOrangeEl = layersPctEl.querySelector<HTMLSpanElement>('.layers-share-orange')!;");
     expect(html).toContain('<span class="layers-share-blue">—</span><span class="layers-share-separator"> / </span><span class="layers-share-orange">—</span>');
@@ -68,18 +67,16 @@ describe('spec 0139: ordem e cores dos percentuais de sobrecompra e sobrevenda',
     expect(css).toContain('.layers-share-separator { color: #ffffff; }');
   });
 
-  it('mantém o denominador da spec 0124 e as contagens de cada quadrado', () => {
+  it('mantém o total analisado e as contagens de cada quadrado', () => {
     const s = zoneChartShare([...rows(), ...many(2, { status: 'loading' })]);
     expect(s.total).toBe(136);
     expect(s.blueCount).toBe(1);
     expect(s.orangeCount).toBe(12);
-    expect(s.bluePct).toBeCloseTo(100 / 136, 10);
-    expect(s.orangePct).toBeCloseTo(1200 / 136, 10);
   });
 
   it('descreve a dica e o rótulo acessível na mesma ordem do botão', () => {
     const out = render(rows());
-    const expected = 'Criptos em Sobrecompra ou Sobrevenda · Sobrecompra (azul, à esquerda) — Fundo no quadrado laranja: 12/136 (9%) · Sobrevenda (laranja, à direita) — Topo no quadrado azul: 1/136 (1%) · clique para abrir';
+    const expected = 'Criptos em Sobrecompra ou Sobrevenda · Sobrecompra: 12 de 136 · Sobrevenda: 1 de 136 · clique para abrir';
     expect(out.title).toBe(expected);
     expect(out.aria).toBe(expected);
   });
@@ -91,7 +88,7 @@ describe('spec 0139: ordem e cores dos percentuais de sobrecompra e sobrevenda',
       aria: 'Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir',
     });
     expect(render([], false).title).toBe('Criptos em Sobrecompra ou Sobrevenda · Nenhuma cripto disponível · clique para abrir');
-    expect(render(many(4, {}), true)).toMatchObject({ left: '0%', right: '0%' });
+    expect(render(many(4, {}), true)).toMatchObject({ left: '0', right: '0' });
   });
 
   it('mantém as cores dos quadrados e dos contornos do modal', () => {
@@ -106,8 +103,8 @@ describe('spec 0139: ordem e cores dos percentuais de sobrecompra e sobrevenda',
 
   it('atualiza o README com a nova ordem', () => {
     const line = readme.split('\n').find((l) => l.startsWith('| Layers button')) ?? '';
-    expect(line).toContain('Since spec 0139');
-    expect(line).toContain('the first percentage, in blue (#4dabff), is the share of cryptos in sobrecompra (the orange square of the modal)');
-    expect(line).toContain('the second, in orange (#ff9f1c), is the share of cryptos in sobrevenda (the blue square of the modal)');
+    expect(line).toContain('Since spec 0140');
+    expect(line).toContain('The first count, in blue (#4dabff), is the number of cryptos in sobrecompra (the orange square of the modal)');
+    expect(line).toContain('the second, in orange (#ff9f1c), is the number of cryptos in sobrevenda (the blue square of the modal)');
   });
 });

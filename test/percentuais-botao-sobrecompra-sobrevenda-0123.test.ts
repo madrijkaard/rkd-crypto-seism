@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { zoneChartShare, zoneChartShareTooltip } from '../app/shared/zone-chart-share';
+import { zoneChartCountTexts, zoneChartShare, zoneChartShareTooltip } from '../app/shared/zone-chart-share';
 import { zoneChartPoints, zoneChartRegion } from '../app/shared/zone-chart';
-import { formatSignalSharePct } from '../app/shared/market-signal-share';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
 // Spec 0123: percentuais azul e laranja no botão da tela "Criptos em Sobrecompra ou Sobrevenda".
@@ -33,7 +32,7 @@ const example = (): MonitorRow[] => [
 
 const shown = (rows: MonitorRow[]): string => {
   const s = zoneChartShare(rows);
-  return formatSignalSharePct(s.orangePct) + ' / ' + formatSignalSharePct(s.bluePct);
+  return zoneChartCountTexts(s).join(' / ');
 };
 
 const rule = (selector: string): string => {
@@ -50,18 +49,15 @@ const fn = (name: string): string => {
 };
 
 describe('spec 0123: cálculo', () => {
-  it('divide o azul e o laranja pelo total de criptos válidas analisadas (spec 0124)', () => {
+  it('conta as criptos de cada quadrado e o total de criptos válidas analisadas', () => {
     const rows = example();
     const s = zoneChartShare(rows);
     expect(s).toEqual({
       total: 63,
       blueCount: 4,
-      bluePct: (4 / 63) * 100,
       orangeCount: 5,
-      orangePct: (5 / 63) * 100,
     });
-    expect(shown(rows)).toBe('8% / 6%');
-    expect(shown(rows)).toBe(formatSignalSharePct(5 / 63 * 100) + ' / ' + formatSignalSharePct(4 / 63 * 100));
+    expect(shown(rows)).toBe('5 / 4');
   });
 
   it('ignora linhas inválidas e conta no total as criptos válidas sem último extremo', () => {
@@ -76,7 +72,7 @@ describe('spec 0123: cálculo', () => {
     ];
     expect(zoneChartShare([...example(), ...invalid])).toEqual(zoneChartShare(example()));
     expect(zoneChartShare([row({ zone: 1, sinceExtremePct: 0 })])).toEqual({
-      total: 1, blueCount: 0, bluePct: 0, orangeCount: 0, orangePct: 0,
+      total: 1, blueCount: 0, orangeCount: 0,
     });
   });
 
@@ -91,7 +87,7 @@ describe('spec 0123: cálculo', () => {
     ];
     const s = zoneChartShare(rows);
     expect([s.blueCount, s.orangeCount, s.total]).toEqual([1, 1, 6]);
-    expect(shown(rows)).toBe('17% / 17%');
+    expect(shown(rows)).toBe('1 / 1');
   });
 
   it('os numeradores são os mesmos pontos que os quadrados desenham', () => {
@@ -102,16 +98,16 @@ describe('spec 0123: cálculo', () => {
     expect(s.orangeCount).toBe(points.filter((p) => zoneChartRegion(p) === 'orange').length);
   });
 
-  it('arredonda para inteiro', () => {
+  it('mostra contagens inteiras', () => {
     const rows = [
       row(blue()),
       ...many(7, { lastExtreme: 'top' }),
       ...many(2, orange()),
       row({ lastExtreme: 'bottom' }),
     ];
-    expect(shown(rows)).toBe('18% / 9%');
-    expect(shown([row(blue()), row(orange())])).toBe('50% / 50%');
-    expect(shown([row(blue()), ...many(3, {}), row(orange()), ...many(3, {})])).toBe('13% / 13%');
+    expect(shown(rows)).toBe('2 / 1');
+    expect(shown([row(blue()), row(orange())])).toBe('1 / 1');
+    expect(shown([row(blue()), ...many(3, {}), row(orange()), ...many(3, {})])).toBe('1 / 1');
   });
 
   it('não altera a lista original', () => {
@@ -123,30 +119,29 @@ describe('spec 0123: cálculo', () => {
   });
 });
 
-describe('spec 0123: denominador zero, carregamento e dica', () => {
-  it('usa o total analisado mesmo quando não há criptos de um dos extremos', () => {
+describe('spec 0123: carregamento, ausência de dados e dica', () => {
+  it('conta cada quadrado mesmo quando não há criptos de um dos extremos', () => {
     const onlyBottom = [...many(5, orange()), ...many(15, { lastExtreme: 'bottom' })];
-    expect(shown(onlyBottom)).toBe('25% / 0%');
-    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Topo no quadrado azul: 0/20 (0%)');
-    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Fundo no quadrado laranja: 5/20 (25%)');
+    expect(shown(onlyBottom)).toBe('5 / 0');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Sobrevenda: 0 de 20');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyBottom), false)).toContain('Sobrecompra: 5 de 20');
 
     const onlyTop = [...many(4, blue()), ...many(36, { lastExtreme: 'top' })];
-    expect(shown(onlyTop)).toBe('0% / 10%');
-    expect(zoneChartShareTooltip(zoneChartShare(onlyTop), false)).toContain('Fundo no quadrado laranja: 0/40 (0%)');
+    expect(shown(onlyTop)).toBe('0 / 4');
+    expect(zoneChartShareTooltip(zoneChartShare(onlyTop), false)).toContain('Sobrecompra: 0 de 40');
 
-    expect(shown([row(), row()])).toBe('0% / 0%');
+    expect(shown([row(), row()])).toBe('0 / 0');
   });
 
-  it('mostra 0% quando existem criptos válidas e o quadrado está vazio', () => {
+  it('mostra 0 quando existem criptos válidas e o quadrado está vazio', () => {
     const rows = many(40, { lastExtreme: 'top' });
-    expect(zoneChartShareTooltip(zoneChartShare(rows), false)).toContain('Topo no quadrado azul: 0/40 (0%)');
+    expect(zoneChartShareTooltip(zoneChartShare(rows), false)).toContain('Sobrevenda: 0 de 40');
   });
 
   it('mostra traços sem dados e diferencia carregamento de ausência de dados', () => {
     for (const rows of [[], [row({ ...blue(), status: 'loading' })]]) {
       const s = zoneChartShare(rows);
-      expect(s.bluePct).toBeUndefined();
-      expect(s.orangePct).toBeUndefined();
+      expect(s).toEqual({ total: 0, blueCount: 0, orangeCount: 0 });
       expect(shown(rows)).toBe('— / —');
       expect(zoneChartShareTooltip(s, true)).toBe('Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir');
       expect(zoneChartShareTooltip(s, false)).toBe('Criptos em Sobrecompra ou Sobrevenda · Nenhuma cripto disponível · clique para abrir');
@@ -154,15 +149,16 @@ describe('spec 0123: denominador zero, carregamento e dica', () => {
   });
 
   it('durante a carga parcial usa as criptos já válidas', () => {
-    const s = zoneChartShare([row(blue()), row({ lastExtreme: 'top' }), row({ status: 'loading' })]);
-    expect(formatSignalSharePct(s.bluePct)).toBe('50%');
-    expect(zoneChartShareTooltip(s, true)).toContain('Topo no quadrado azul: 1/2 (50%)');
-    expect(zoneChartShareTooltip(s, true)).toContain('Fundo no quadrado laranja: 0/2 (0%)');
+    const rows = [row(blue()), row({ lastExtreme: 'top' }), row({ status: 'loading' })];
+    const s = zoneChartShare(rows);
+    expect(shown(rows)).toBe('0 / 1');
+    expect(zoneChartShareTooltip(s, true)).toContain('Sobrevenda: 1 de 2');
+    expect(zoneChartShareTooltip(s, true)).toContain('Sobrecompra: 0 de 2');
   });
 
-  it('a dica traz o nome da tela, as duas contagens e os percentuais', () => {
+  it('a dica traz o nome da tela, as duas contagens e o total analisado', () => {
     expect(zoneChartShareTooltip(zoneChartShare(example()), false)).toBe(
-      'Criptos em Sobrecompra ou Sobrevenda · Sobrecompra (azul, à esquerda) — Fundo no quadrado laranja: 5/63 (8%) · Sobrevenda (laranja, à direita) — Topo no quadrado azul: 4/63 (6%) · clique para abrir',
+      'Criptos em Sobrecompra ou Sobrevenda · Sobrecompra: 5 de 63 · Sobrevenda: 4 de 63 · clique para abrir',
     );
     expect(fn('renderZoneChartShare')).toContain('setTip(layersBtn, zoneChartShareTooltip(share, snap.loading));');
     const tip = fn('setTip');
@@ -215,16 +211,16 @@ describe('spec 0123: exibição e atualização', () => {
     expect(render).toContain('\n  renderZoneChartShare(snap);');
     const s = fn('renderZoneChartShare');
     expect(s).toContain('const share = zoneChartShare(snap.rows);');
-    expect(s).toContain('setShareText(layersBlueEl, formatSignalSharePct(share.orangePct));');
-    expect(s).toContain('setShareText(layersOrangeEl, formatSignalSharePct(share.bluePct));');
+    expect(s).toContain('const [overbought, oversold] = zoneChartCountTexts(share);');
+    expect(s).toContain('setShareText(layersBlueEl, overbought);');
+    expect(s).toContain('setShareText(layersOrangeEl, oversold);');
     expect(s).not.toMatch(/zoneChartOpen|filterMarketSignals|\bvisible\b|filterQuery|marketCaps/);
     expect(renderer.match(/renderZoneChartShare\(/g)).toHaveLength(2);
   });
 
-  it('o README descreve os novos percentuais', () => {
+  it('o README descreve as contagens', () => {
     const line = readme.split('\n').find((l) => l.startsWith('| Layers button')) ?? '';
-    expect(line).not.toContain('no percentage');
-    expect(line).toContain('Since spec 0123');
-    expect(line).toContain('10% / 25%');
+    expect(line).toContain('Since spec 0140');
+    expect(line).toContain('4 / 1');
   });
 });
