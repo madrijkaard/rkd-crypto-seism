@@ -185,8 +185,8 @@ describe('spec 0105: ícone, botão, modal, estilos e renderer', () => {
     expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');
     // Spec 0107: a previsão do tempo fica na última posição. Spec 0125: à direita do "Criptos em Sobrecompra ou Sobrevenda".
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-panorama');
-    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-taker');
-    expect(ids[ids.indexOf('market-taker') + 1]).toBe('market-weather');
+    expect(ids.indexOf('market-panorama')).toBeGreaterThan(-1);
+    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
   });
 

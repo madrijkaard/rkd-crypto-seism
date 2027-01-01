@@ -94,14 +94,14 @@ describe('spec 0130: remoção de Sobrevendido e Sobrecomprado', () => {
     expect(html).toContain('Spec 0130:');
   });
 
-  it('a barra tem 10 indicadores na ordem, com a Previsão do Tempo por último', () => {
+  it('a barra tem 9 indicadores na ordem, com a Previsão do Tempo por último', () => {
     const levels = between(html, '<div id="status-levels"', '<div class="filter">');
     const ids = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-accumulation',
-      'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
+      'market-expectation', 'market-layers', 'market-panorama', 'market-weather',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(9);
   });
 
   it('remove os módulos e todos os identificadores exclusivos', () => {
@@ -202,12 +202,12 @@ describe('spec 0130: preservação', () => {
     expect(readme).not.toContain('| "Sobrecomprado" and "Sobrevendido" buttons |');
     expect(readme).toContain('the four filter buttons of the status line ("Bull", "Bear", "Support" and "Resistance")');
     expect(readme).toContain('Criptos em Sobrecompra ou Sobrevenda');
-    expect(readme).toContain('10 indicators appear in this order');
-    const start = readme.indexOf('10 indicators appear in this order');
+    expect(readme).toContain('9 indicators appear in this order');
+    const start = readme.indexOf('9 indicators appear in this order');
     const end = readme.indexOf(' The "Zona de Acumulação" button replaced', start);
     expect(end).toBeGreaterThan(start);
     const list = readme.slice(start, end);
-    const order = ['the bull and bear icons', 'the Support and Resistance percentages', 'the "Zona de Acumulação" button', 'the "Acumulação em 2 Zonas mais Ativas" button', 'the layers button', 'the BTCUSDT panorama button', 'the market buy and sell aggression button', 'the market weather'];
+    const order = ['the bull and bear icons', 'the Support and Resistance percentages', 'the "Zona de Acumulação" button', 'the "Acumulação em 2 Zonas mais Ativas" button', 'the layers button', 'the BTCUSDT panorama button', 'the market weather'];
     const positions = order.map((s) => list.indexOf(s));
     for (const p of positions) expect(p).toBeGreaterThan(-1);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);

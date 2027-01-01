@@ -107,24 +107,24 @@ describe('spec 0118: tela removida', () => {
     for (const token of removed) expect(selectorTokens.has(token), token).toBe(false);
   });
 
-  it('o README não documenta mais a tela e informa 10 indicadores', () => {
+  it('o README não documenta mais a tela e informa 9 indicadores', () => {
     expect(readme).not.toContain('| Stack button and accumulation scatter plot |');
-    expect(readme).toContain('10 indicators appear in this order');
+    expect(readme).toContain('9 indicators appear in this order');
     expect(readme).not.toContain('12 indicators appear');
     expect(readme).not.toContain('the stack button (spec 0073)');
   });
 });
 
 describe('spec 0118: barra de status', () => {
-  it('tem exatamente 10 indicadores na nova ordem, com a Previsão do Tempo por último', () => {
+  it('tem exatamente 9 indicadores na nova ordem, com a Previsão do Tempo por último', () => {
     const levels = between(html, '<div id="status-levels" class="status-levels">', '<div class="filter">');
     const buttons = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(buttons).toEqual([
       'market-bull', 'market-bear', 'market-support', 'market-resistance',
       'market-accumulation', 'market-expectation',
-      'market-layers', 'market-panorama', 'market-taker', 'market-weather',
+      'market-layers', 'market-panorama', 'market-weather',
     ]);
-    expect(buttons).toHaveLength(10);
+    expect(buttons).toHaveLength(9);
     expect(buttons[buttons.length - 1]).toBe('market-weather');
   });
 });

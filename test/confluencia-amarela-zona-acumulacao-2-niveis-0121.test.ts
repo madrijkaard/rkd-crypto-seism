@@ -137,8 +137,8 @@ describe('spec 0121: novo nome da tela', () => {
     expect(ids.indexOf('market-expectation')).toBe(ids.indexOf('market-accumulation') + 1);
     expect(ids.indexOf('market-layers')).toBe(ids.indexOf('market-expectation') + 1);
     expect(ids.indexOf('market-panorama')).toBe(ids.indexOf('market-layers') + 1);
-    expect(ids.indexOf('market-taker')).toBe(ids.indexOf('market-panorama') + 1);
-    expect(ids.indexOf('market-weather')).toBe(ids.indexOf('market-taker') + 1);
+    expect(ids.indexOf('market-panorama')).toBeGreaterThan(-1);
+    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-weather');
   });
 
   it('não deixa o nome antigo no código, na interface, no README ou nos comentários', () => {

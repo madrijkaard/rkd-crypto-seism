@@ -53,7 +53,7 @@ describe('spec 0051: o resto continua igual', () => {
     expect(renderer).not.toContain('repeatedZonesOnly');
   });
 
-  it('a ordem dos 10 itens e o percentual da Zona de Acumulação continuam', () => {
+  it('a ordem dos 9 itens e o percentual da Zona de Acumulação continuam', () => {
     const ids = [
       'market-bull',
       'market-bear',
@@ -63,7 +63,6 @@ describe('spec 0051: o resto continua igual', () => {
       'market-expectation',
       'market-layers',
       'market-panorama',
-      'market-taker',
       'market-weather',
     ];
     const all = Array.from(status.matchAll(/id="(market-[a-z]+)"/g)).map((m) => m[1]);

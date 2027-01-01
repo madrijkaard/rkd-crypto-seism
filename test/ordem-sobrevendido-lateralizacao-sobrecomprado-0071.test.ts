@@ -11,7 +11,7 @@ const renderer = read('app', 'renderer', 'renderer.ts');
 const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
 
 describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () => {
-  it('os 10 itens ficam na ordem Touro, Urso, Suporte, Resistência, Acumulação em 3 Zonas, Acumulação em 2 Zonas, camadas, Panorama do BTCUSDT, Agressão de Compra e Venda a Mercado e tempo', () => {
+  it('os 9 itens ficam na ordem Touro, Urso, Suporte, Resistência, Acumulação em 3 Zonas, Acumulação em 2 Zonas, camadas, Panorama do BTCUSDT e tempo', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull',
@@ -22,7 +22,6 @@ describe('spec 0071: ordem Sobrevendido, Lateralização e Sobrecomprado', () =>
       'market-expectation',
       'market-layers',
       'market-panorama',
-      'market-taker',
       'market-weather',
     ]);
   });

@@ -33,10 +33,10 @@ describe('spec 0127: botão', () => {
   it('fica imediatamente à esquerda da Previsão do Tempo, sem percentual', () => {
     const status = html.slice(html.indexOf('<div id="status-levels"'), html.indexOf('<div class="filter">'));
     const ids = [...status.matchAll(/id="(market-[a-z-]+)"/g)].map((m) => m[1]).filter((id) => !id.endsWith('-icon') && !id.endsWith('-pct'));
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(9);
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-panorama');
-    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-taker');
-    expect(ids[ids.indexOf('market-taker') + 1]).toBe('market-weather');
+    expect(ids.indexOf('market-panorama')).toBeGreaterThan(-1);
+    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
     const btn = html.slice(html.indexOf('<button type="button" id="market-panorama"'), html.indexOf('</button>', html.indexOf('id="market-panorama"')));
     expect(btn).toContain('class="signal-share panorama-toggle"');

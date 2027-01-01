@@ -18,7 +18,7 @@ function fakeFetch(status: number, body: unknown, headers: Record<string, string
 describe('mapeamento da resposta da Binance', () => {
   it('converte posições 0,1,2,3,4,6 para o modelo Candle com preços numéricos', () => {
     const c = mapBinanceKline(k1, 1797299100000);
-    expect(c).toEqual({ openTime: 1797298200000, closeTime: 1797299099999, open: 45524.87, high: 45668.11, low: 45500, close: 45606.21, isClosed: true, quoteVolume: 5827813, takerBuyQuoteVolume: 3022492 });
+    expect(c).toEqual({ openTime: 1797298200000, closeTime: 1797299099999, open: 45524.87, high: 45668.11, low: 45500, close: 45606.21, isClosed: true });
   });
 
   it('marca isClosed=false para o candle ainda em formação', () => {

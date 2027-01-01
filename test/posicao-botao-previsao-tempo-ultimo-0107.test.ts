@@ -23,30 +23,28 @@ const ORDER = [
   'market-expectation',
   'market-layers',
   'market-panorama',
-  'market-taker',
   'market-weather',
 ];
 
 describe('spec 0107: botão de previsão do tempo na última posição', () => {
-  it('a linha de status tem os 10 elementos na ordem exata', () => {
+  it('a linha de status tem os 9 elementos na ordem exata', () => {
     expect(levelsStart).toBeGreaterThan(-1);
     expect(ids).toEqual(ORDER);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(9);
   });
 
   it('#market-weather é o último elemento, imediatamente após #market-panorama (spec 0127)', () => {
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-panorama');
-    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-taker');
-    expect(ids[ids.indexOf('market-taker') + 1]).toBe('market-weather');
+    expect(ids.indexOf('market-panorama')).toBeGreaterThan(-1);
+    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
-    expect(ids.indexOf('market-weather')).toBe(ids.indexOf('market-taker') + 1);
     // Não há nenhum outro elemento depois da previsão do tempo dentro de #status-levels.
     const weatherEnd = levels.indexOf('</button>', levels.indexOf('id="market-weather"')) + '</button>'.length;
     expect(levels.slice(weatherEnd).replace(/<!--[\s\S]*?-->/g, '').replace(/<\/div>/g, '').trim()).toBe('');
   });
 
   it('os demais indicadores mantêm a ordem relativa anterior', () => {
-    expect(ids.filter((id) => id !== 'market-weather' && id !== 'market-panorama' && id !== 'market-taker')).toEqual(ORDER.slice(0, 7));
+    expect(ids.filter((id) => id !== 'market-weather' && id !== 'market-panorama')).toEqual(ORDER.slice(0, 7));
     expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');
   });
 

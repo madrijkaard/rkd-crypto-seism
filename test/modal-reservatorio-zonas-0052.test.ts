@@ -145,8 +145,8 @@ describe('tela', () => {
     expect(ids).toContain('market-weather');
     // Spec 0107: a previsão do tempo passou para a última posição. Spec 0125: imediatamente à direita do botão "Criptos em Sobrecompra ou Sobrevenda".
     expect(ids[ids.indexOf('market-layers') + 1]).toBe('market-panorama');
-    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-taker');
-    expect(ids[ids.indexOf('market-taker') + 1]).toBe('market-weather');
+    expect(ids.indexOf('market-panorama')).toBeGreaterThan(-1);
+    expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');
     const btn = html.slice(html.indexOf('id="market-weather"'), html.indexOf('</button>', html.indexOf('id="market-weather"')));
     expect(btn).toContain('id="market-weather-icon"');

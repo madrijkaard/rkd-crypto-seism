@@ -28,7 +28,7 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
     }
   });
 
-  it('a linha de status tem 10 indicadores, com Acumulação em 3 Zonas logo depois de Resistência', () => {
+  it('a linha de status tem 9 indicadores, com Acumulação em 3 Zonas logo depois de Resistência', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull',
@@ -39,10 +39,9 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-expectation',
       'market-layers',
       'market-panorama',
-      'market-taker',
       'market-weather',
     ]);
-    expect(ids).toHaveLength(10);
+    expect(ids).toHaveLength(9);
   });
 
   it('o CSS não tem mais as regras do botão', () => {
