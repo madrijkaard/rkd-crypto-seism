@@ -139,6 +139,8 @@ interface RowView {
   since: HTMLTableCellElement;
   signal: HTMLTableCellElement;
   eye: HTMLTableCellElement;
+  /** Spec 0137: célula da coluna "Probabilidade". */
+  probability: HTMLTableCellElement;
 }
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -211,7 +213,7 @@ const noResultsRow = (() => {
   const tr = document.createElement('tr');
   tr.className = 'no-results';
   const td = document.createElement('td');
-  td.colSpan = 12;
+  td.colSpan = 13;
   td.textContent = 'Nenhuma paridade encontrada';
   tr.appendChild(td);
   return tr;
@@ -233,13 +235,68 @@ function zoneBadge(zone: number): HTMLSpanElement {
   return span;
 }
 
+
+// Spec 0137: coluna "Probabilidade" de cada cripto da tabela principal.
+function updateProbabilityCell(v: RowView, row: MonitorRow, snap: MonitorSnapshot): void {
+  const td = v.probability;
+  if (row.symbol === 'BTCUSDT') {
+    if (td.dataset.probability !== 'reference') {
+      td.dataset.probability = 'reference';
+      td.replaceChildren(document.createTextNode('—'));
+      td.title = 'A probabilidade do BTCUSDT é mostrada no botão da barra de status';
+    }
+    return;
+  }
+  let button = td.querySelector<HTMLButtonElement>('button.row-probability');
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'row-probability';
+    button.dataset.probabilitySymbol = row.symbol;
+    const icon = document.createElement('span');
+    icon.className = 'signal-share-icon';
+    icon.innerHTML = BTC_PANORAMA_ICON;
+    const pct = document.createElement('span');
+    pct.className = 'row-probability-pct';
+    const up = document.createElement('span');
+    up.className = 'panorama-share-up';
+    const sep = document.createElement('span');
+    sep.className = 'panorama-share-separator';
+    sep.textContent = ' / ';
+    const down = document.createElement('span');
+    down.className = 'panorama-share-down';
+    pct.append(up, sep, down);
+    button.append(icon, pct);
+    td.replaceChildren(button);
+    td.title = '';
+  }
+  const panorama = snap.cryptoPanoramas?.[row.symbol];
+  const p = btcPanoramaProbability(panorama);
+  const ready = row.status === 'ok' && p.complete;
+  const upText = ready ? formatBtcPanoramaPct(p.upPct) : '—';
+  const downText = ready ? formatBtcPanoramaPct(p.downPct) : '—';
+  const key = upText + '|' + downText;
+  if (td.dataset.probability !== key) {
+    td.dataset.probability = key;
+    button.querySelector<HTMLSpanElement>('.panorama-share-up')!.textContent = upText;
+    button.querySelector<HTMLSpanElement>('.panorama-share-down')!.textContent = downText;
+  }
+  const tip = row.symbol + '\n' + btcPanoramaProbabilityTooltip(p);
+  if (button.title !== tip) {
+    button.title = tip;
+    button.setAttribute('aria-label', row.symbol + ': ' + tip.split('\n').slice(1).join(' · '));
+  }
+  button.setAttribute('aria-haspopup', 'dialog');
+}
+
 function createView(symbol: string): RowView {
   const tr = document.createElement('tr');
   tr.dataset.symbol = symbol;
   // Spec 0042: a primeira célula é a numeração "#", à esquerda de "Par". Spec 0093: 12 células, com "Variação Zona".
-  const cells = Array.from({ length: 12 }, () => document.createElement('td'));
+  const cells = Array.from({ length: 13 }, () => document.createElement('td'));
   cells.forEach((td) => tr.appendChild(td));
-  const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye] = cells;
+  const [idx, sym, change, btc, zone, zoneVar, most, least, extreme, since, signal, eye, probability] = cells;
+  probability.className = 'probability-cell';
   zoneVar.className = 'num extreme-var';
   const zoneVarBox = document.createElement('div');
   zoneVarBox.className = 'extreme-reservoir';
@@ -274,7 +331,7 @@ function createView(symbol: string): RowView {
   since.className = 'num';
   signal.className = 'center signal';
   eye.className = 'center';
-  return { tr, index: idx, symbol: sym, pairLabel, change, btc, zone, most, least, extreme, zoneVar, zoneVarBox, zoneVarWater, zoneVarPct, zoneVarShownFlash: 'none', zoneVarShownKey: undefined, since, signal, eye };
+  return { tr, index: idx, symbol: sym, pairLabel, change, btc, zone, most, least, extreme, zoneVar, zoneVarBox, zoneVarWater, zoneVarPct, zoneVarShownFlash: 'none', zoneVarShownKey: undefined, since, signal, eye, probability };
 }
 
 // Spec 0134: logo circular imediatamente à esquerda do código, somente na tabela principal.
@@ -751,6 +808,7 @@ function renderUnsafe(): void {
       renderPairLogo(v, row.symbol);
     }
     updateView(v, row);
+    updateProbabilityCell(v, row, snap);
   }
   // Tempo do mercado (todas as paridades, independente dos filtros).
   renderWeather(snap.rows);
@@ -1895,6 +1953,9 @@ const panoramaCloseBtn = $<HTMLButtonElement>('#btc-panorama-close');
 const panoramaMetaEl = $<HTMLSpanElement>('#btc-panorama-meta');
 const panoramaBody = $<HTMLDivElement>('#btc-panorama-body');
 let btcPanoramaOpen = false;
+/** Spec 0137: cripto exibida no modal. */
+let panoramaSymbol = 'BTCUSDT';
+let panoramaOpener: HTMLElement | undefined;
 let panoramaBuilt = false;
 let panoramaIpcError = false;
 const panoramaStatusEls = new Map<string, HTMLElement>();
@@ -1950,7 +2011,7 @@ function buildBtcPanorama(): void {
   const grid = document.createElement('div');
   grid.className = 'btc-panorama-grid';
   grid.setAttribute('role', 'table');
-  grid.setAttribute('aria-label', 'Probabilidade de Alta ou Baixa: BTCUSDT por zona e tempo gráfico');
+  grid.setAttribute('aria-label', 'Probabilidade de Alta ou Baixa: ' + panoramaSymbol + ' por zona e tempo gráfico');
   for (let zone = 8; zone >= 1; zone--) {
     const rowLabel = document.createElement('div');
     rowLabel.className = 'btc-panorama-rowlabel reservoir-label';
@@ -2048,25 +2109,33 @@ function renderBtcPanoramaColumn(column: BtcPanoramaColumn | undefined, timefram
 function renderBtcPanorama(): void {
   if (!btcPanoramaOpen) return;
   buildBtcPanorama();
-  const panorama = snapshot?.btcPanorama;
-  const meta = btcPanoramaMeta(panorama?.updatedAt);
+  const grid = panoramaBody.querySelector('.btc-panorama-grid');
+  const label = 'Probabilidade de Alta ou Baixa: ' + panoramaSymbol + ' por zona e tempo gráfico';
+  if (grid && grid.getAttribute('aria-label') !== label) grid.setAttribute('aria-label', label);
+  const panorama = panoramaSymbol === 'BTCUSDT' ? snapshot?.btcPanorama : snapshot?.cryptoPanoramas?.[panoramaSymbol];
+  const meta = btcPanoramaMeta(panorama?.updatedAt, panoramaSymbol);
   if (panoramaMetaEl.textContent !== meta) panoramaMetaEl.textContent = meta;
   if (panoramaErrorEl) {
     panoramaErrorEl.hidden = !panoramaIpcError;
-    panoramaErrorEl.textContent = panoramaIpcError ? BTC_PANORAMA_IPC_ERROR : '';
+    panoramaErrorEl.textContent = panoramaIpcError ? 'Não foi possível carregar o panorama de ' + panoramaSymbol : '';
   }
   for (const col of BTC_PANORAMA_COLUMNS) {
     renderBtcPanoramaColumn(panorama?.columns.find((c) => c.timeframe === col.timeframe), col.timeframe);
   }
 }
 
-function openBtcPanorama(): void {
+function openBtcPanorama(symbol = 'BTCUSDT', opener?: HTMLElement): void {
+  panoramaSymbol = symbol;
+  panoramaOpener = opener;
   btcPanoramaOpen = true;
   panoramaIpcError = false;
   panoramaBackdrop.hidden = false;
   buildBtcPanorama();
   renderBtcPanorama();
   panoramaCloseBtn.focus();
+  if (symbol !== 'BTCUSDT') {
+    void window.seism.setCryptoPanoramaOpen(symbol).catch((err) => console.error('Falha ao priorizar o panorama de ' + symbol + ':', err));
+  }
   void window.seism
     .setBtcPanoramaOpen(true)
     .then((panorama) => {
@@ -2090,11 +2159,18 @@ function closeBtcPanorama(): void {
   if (!btcPanoramaOpen) return;
   btcPanoramaOpen = false;
   panoramaBackdrop.hidden = true;
-  panoramaBtn.focus();
+  const opener = panoramaOpener;
+  panoramaOpener = undefined;
+  if (opener && opener.isConnected) opener.focus();
+  else panoramaBtn.focus();
+  if (panoramaSymbol !== 'BTCUSDT') {
+    void window.seism.setCryptoPanoramaOpen(null).catch((err) => console.error('Falha ao encerrar a prioridade do panorama:', err));
+  }
+  panoramaSymbol = 'BTCUSDT';
   void window.seism.setBtcPanoramaOpen(false).catch((err) => console.error('Falha ao fechar o panorama do BTCUSDT:', err));
 }
 
-panoramaBtn.addEventListener('click', () => openBtcPanorama());
+panoramaBtn.addEventListener('click', () => openBtcPanorama('BTCUSDT', panoramaBtn));
 panoramaCloseBtn.addEventListener('click', () => closeBtcPanorama());
 panoramaBackdrop.addEventListener('click', (ev) => {
   if (ev.target === panoramaBackdrop) closeBtcPanorama();
@@ -2104,4 +2180,13 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     closeBtcPanorama();
   }
+});
+
+document.getElementById('rows')!.addEventListener('click', (ev) => {
+  const target = ev.target as HTMLElement | null;
+  const button = target?.closest<HTMLButtonElement>('button.row-probability');
+  const symbol = button?.dataset.probabilitySymbol;
+  if (!button || !symbol) return;
+  ev.stopPropagation();
+  openBtcPanorama(symbol, button);
 });

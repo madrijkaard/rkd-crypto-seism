@@ -91,6 +91,9 @@ tr.no-results td { color: var(--muted); text-align: center; padding: 16px 14px; 
 tr.no-results:hover { background: transparent; }
 .table-wrap { flex: 1; overflow: auto; }
 table { width: 100%; border-collapse: collapse; }
+/* Spec 0137: largura igual para as colunas de dados, de "Par" até "Probabilidade". */
+table { table-layout: fixed; min-width: 1500px; }
+col.col-index-width { width: 44px; }
 thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-weight: 500; text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border); user-select: none; white-space: nowrap; }
 th.sortable { cursor: pointer; }
 th.sortable:hover { color: var(--text); }
@@ -464,3 +467,12 @@ td.extreme-var { overflow: visible; }
 .accumulation-count-top { color: #4dabff; }
 .accumulation-count-separator { color: #ffffff; }
 .accumulation-count-bottom { color: #ff9f1c; }
+
+/* Spec 0137: botão de probabilidade de cada linha da tabela principal. */
+td.probability-cell { text-align: center; }
+.row-probability { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+.row-probability:hover { background: rgba(77, 171, 255, 0.12); }
+.row-probability:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.row-probability .signal-share-icon { width: 22px; height: 22px; }
+.row-probability .signal-share-icon svg { display: block; width: 22px; height: 22px; }
+.row-probability-pct { font-variant-numeric: tabular-nums; }

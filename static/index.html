@@ -64,6 +64,11 @@
   </div>
   <main class="table-wrap">
     <table>
+      <!-- Spec 0137: colunas de "Par" até "Probabilidade" com a mesma largura. -->
+      <colgroup>
+        <col class="col-index-width" />
+        <col span="12" />
+      </colgroup>
       <thead>
         <tr>
           <!-- Spec 0042: numeração das linhas exibidas, à esquerda de "Par". -->
@@ -80,6 +85,8 @@
           <th data-key="sinceExtreme" class="sortable num">Acumulação <span class="sort-ind"></span></th>
           <th data-key="signal" class="sortable center" title="Urso: zona abaixo das 3 Mais Ativas e entre as 2 Menos Ativas (venda). Touro: zona acima das 3 Mais Ativas e entre as 2 Menos Ativas (compra).">Sinal <span class="sort-ind"></span></th>
           <th class="center">Detalhe</th>
+          <!-- Spec 0137: probabilidade de alta ou baixa de cada cripto; não é ordenável. -->
+          <th class="center" title="Probabilidade de alta (azul) e de baixa (laranja) da cripto nos tempos gráficos 15min, 30min, 1h e 4h">Probabilidade</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>

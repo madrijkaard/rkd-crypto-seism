@@ -149,6 +149,6 @@ export function btcPanoramaColumnMessage(column: BtcPanoramaColumn): BtcPanorama
 }
 
 /** Cabeçalho do modal: "BTCUSDT · último ciclo HH:MM:SS", ou só "BTCUSDT". */
-export function btcPanoramaMeta(updatedAt?: number): string {
-  return updatedAt ? BTC_PANORAMA_SYMBOL + ' · último ciclo ' + new Date(updatedAt).toLocaleTimeString() : BTC_PANORAMA_SYMBOL;
+export function btcPanoramaMeta(updatedAt?: number, symbol: string = BTC_PANORAMA_SYMBOL): string {
+  return updatedAt ? symbol + ' · último ciclo ' + new Date(updatedAt).toLocaleTimeString() : symbol;
 }

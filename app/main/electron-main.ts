@@ -164,6 +164,10 @@ app.whenReady().then(async () => {
     return m.setBtcPanoramaOpen(open);
   });
 
+  // Spec 0137: a cripto com o modal aberto pela tabela é atualizada a cada ciclo.
+  ipcMain.handle(IPC.setCryptoPanorama, (_e, symbol: unknown) => {
+    m.setCryptoPanoramaOpen(typeof symbol === 'string' ? symbol : undefined);
+  });
   ipcMain.handle(IPC.setTimeframe, (_e, timeframe: unknown) => {
     if (typeof timeframe !== 'string' || !config.timeframes.includes(timeframe)) return false;
     if (timeframe !== m.getTimeframe()) void m.setTimeframe(timeframe);
@@ -177,11 +181,15 @@ app.whenReady().then(async () => {
   // Spec 0127: ao recarregar ou fechar a janela, o panorama volta a ser considerado fechado.
   win.webContents.on('did-start-loading', () => {
     m.setBtcPanoramaOpen(false);
+    m.setCryptoPanoramaOpen(undefined);
   });
   wirePush(m);
   if (process.env.SEISM_CAPTURE_DIR) wireCapture(m, path.resolve(process.env.SEISM_CAPTURE_DIR));
   // Spec 0132: após a carga inicial, busca continuamente os outros tempos gráficos, com o modal aberto ou fechado.
-  void m.start().then(() => m.startBtcPanorama());
+  void m.start().then(() => {
+    m.startBtcPanorama();
+    m.startCryptoPanorama();
+  });
 });
 
 app.on('window-all-closed', () => {

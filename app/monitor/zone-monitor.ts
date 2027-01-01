@@ -10,6 +10,7 @@ import { zoneBodyActivity } from '../shared/zone-activity';
 import { BTC_REFERENCE_SYMBOL, btcPairFor, changePct, isBtcReference, resolveBtcChange, splitUsdSymbol } from '../shared/btc-relative';
 import { runPool } from './pool';
 import { BtcPanoramaMonitor } from './btc-panorama-monitor';
+import { CryptoPanoramaMonitor } from './crypto-panorama-monitor';
 import type { BtcPanoramaSnapshot } from '../shared/btc-panorama';
 import { defaultSleep, RateGate, Sleep } from './rate-gate';
 
@@ -75,6 +76,8 @@ export class ZoneMonitor {
   private readonly listeners = new Set<() => void>();
   /** Spec 0127: panorama do BTCUSDT nos quatro tempos gráficos. */
   private readonly panorama: BtcPanoramaMonitor;
+  /** Spec 0137: panorama de cada cripto da tabela, exceto o BTCUSDT. */
+  private readonly cryptoPanorama: CryptoPanoramaMonitor;
 
   constructor(deps: ZoneMonitorDeps) {
     this.config = deps.config;
@@ -103,6 +106,35 @@ export class ZoneMonitor {
       lastCycleAt: () => this.lastCycleAt,
       mainLoading: () => this.loading,
     });
+    this.cryptoPanorama = new CryptoPanoramaMonitor({
+      config: this.config,
+      source: this.source,
+      logger: this.logger,
+      now: this.now,
+      request: (fn, signal) => this.request(fn, signal),
+      emit: () => this.emit(),
+      pausedUntil: () => this.gate.pausedUntil(),
+      timeframe: () => this.timeframe,
+      row: (symbol) => {
+        const st = this.states.get(symbol);
+        return st ? this.toRow(st) : undefined;
+      },
+      window: (symbol) => this.states.get(symbol)?.window?.list(),
+      tradable: () => this.tradable,
+      lastCycleAt: () => this.lastCycleAt,
+      mainLoading: () => this.loading,
+    });
+  }
+
+  /** Spec 0137: inicia a busca dos tempos gráficos das demais criptos, somente no aplicativo Electron. */
+  startCryptoPanorama(): void {
+    if (this.stopped) return;
+    this.cryptoPanorama.start();
+  }
+
+  /** Spec 0137: informa a cripto cujo modal está aberto na tabela, ou undefined. */
+  setCryptoPanoramaOpen(symbol: string | undefined): void {
+    this.cryptoPanorama.setOpenSymbol(symbol);
   }
 
   /** Spec 0132: inicia a busca contínua do panorama do BTCUSDT, somente no aplicativo Electron. */
@@ -152,6 +184,7 @@ export class ZoneMonitor {
     this.clearTimer();
     this.controller?.abort();
     this.panorama.stop();
+    this.cryptoPanorama.stop();
     this.logger.info('Monitor de zonas encerrado: temporizador parado e requisições canceladas.');
   }
 
@@ -171,6 +204,7 @@ export class ZoneMonitor {
     if (this.lastCycleAt !== undefined) snap.lastCycleAt = this.lastCycleAt;
     if (pausedUntil) snap.pausedUntil = pausedUntil;
     snap.btcPanorama = this.panorama.snapshot();
+    snap.cryptoPanoramas = this.cryptoPanorama.snapshot();
     return snap;
   }
 

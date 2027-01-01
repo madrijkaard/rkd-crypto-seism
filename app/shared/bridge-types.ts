@@ -13,6 +13,8 @@ export interface SeismApi {
   getCryptoLogos(): Promise<CryptoLogos>;
   /** Spec 0127: informa se o modal do panorama do BTCUSDT está aberto; devolve o estado atual do panorama. */
   setBtcPanoramaOpen(open: boolean): Promise<BtcPanoramaSnapshot>;
+  /** Spec 0137: informa a cripto cujo modal foi aberto pela tabela, ou null ao fechar. */
+  setCryptoPanoramaOpen(symbol: string | null): Promise<void>;
   onSnapshot(listener: (snapshot: MonitorSnapshot) => void): () => void;
 }
 
@@ -23,4 +25,5 @@ export const IPC = {
   getMarketCaps: 'marketcap:get',
   getCryptoLogos: 'cryptologos:get',
   setBtcPanorama: 'monitor:set-btc-panorama',
+  setCryptoPanorama: 'monitor:set-crypto-panorama',
 } as const;

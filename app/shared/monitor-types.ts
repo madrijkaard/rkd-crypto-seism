@@ -65,4 +65,6 @@ export interface MonitorSnapshot {
   pausedUntil?: number;
   /** Spec 0127: estado do panorama do BTCUSDT por tempo gráfico. */
   btcPanorama?: BtcPanoramaSnapshot;
+  /** Spec 0137: panorama de cada cripto da tabela, exceto o BTCUSDT. */
+  cryptoPanoramas?: Record<string, BtcPanoramaSnapshot>;
 }
