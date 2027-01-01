@@ -30,7 +30,7 @@ describe('spec 0069: percentual ao lado do ícone de Lateralização (removido p
   });
 
   it('mantém a ordem dos itens restantes da linha de status', () => {
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
@@ -58,8 +58,8 @@ describe('spec 0069: atualização no renderer', () => {
   });
 
   it('o filtro e o clique da Lateralização foram removidos (spec 0092)', () => {
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).not.toContain('filterLateralTwice');
     expect(renderer).not.toContain('repeatedZonesOnly');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
   });
 });

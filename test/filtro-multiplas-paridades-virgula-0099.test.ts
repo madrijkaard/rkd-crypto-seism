@@ -121,14 +121,13 @@ describe('spec 0099: integração na tela principal', () => {
 
   it('renderer considera o filtro de texto ativo somente com ao menos um termo válido', () => {
     expect(renderer).toContain("import { filterRows, parseFilterTerms } from '../shared/table-filter.js';");
-    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;");
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || supportOnly || resistanceOnly || bullOnly || bearOnly;");
     expect(renderer).not.toContain("normalizeFilter(filterQuery) !== ''");
   });
 
   it('os demais filtros continuam em interseção a partir do filtro de texto', () => {
     expect(renderer).toContain('const textFiltered = filterRows(ordered, filterQuery);');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
-    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
   });
 
   it('placeholder do campo indica múltiplas paridades separadas por vírgula', () => {

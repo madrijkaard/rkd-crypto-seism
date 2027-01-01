@@ -32,10 +32,10 @@ describe('spec 0082: botão de camadas', () => {
     expect(html).toContain('<button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span><span id="market-layers-pct" class="signal-share-pct layers-share"><span class="layers-share-blue">—</span><span class="layers-share-separator"> / </span><span class="layers-share-orange">—</span></span></button>');
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
-      'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
+      'market-bull', 'market-bear', 'market-support', 'market-resistance',
+      'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
     ]);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(10);
     const btn = html.slice(html.indexOf('id="market-layers"'), html.indexOf('</button>', html.indexOf('id="market-layers"')));
     expect(btn).toContain('id="market-layers-pct"');
     expect(btn).toContain('<span class="layers-share-blue">—</span>');

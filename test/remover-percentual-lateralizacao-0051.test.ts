@@ -31,9 +31,9 @@ describe('spec 0051: botão de Lateralização (removido pela spec 0092)', () =>
     expect(fs.existsSync(path.join(root, 'app', 'shared', 'lateral-share.ts'))).toBe(false);
   });
 
-  it('CSS: regras do botão removidas e botões de direção mantidos', () => {
+  it('CSS: regras do botão removidas e filtros de Suporte e Resistência mantidos', () => {
     expect(css).not.toContain('.lateral-toggle');
-    expect(css).toMatch(/\.direction-toggle\s*\{[^}]*padding:\s*2px 4px/);
+    expect(css).toMatch(/\.sr-toggle\s*\{[^}]*padding:\s*2px 4px/);
   });
 });
 
@@ -53,14 +53,12 @@ describe('spec 0051: o resto continua igual', () => {
     expect(renderer).not.toContain('repeatedZonesOnly');
   });
 
-  it('a ordem dos 11 itens e o percentual da Zona de Acumulação continuam', () => {
+  it('a ordem dos 10 itens e o percentual da Zona de Acumulação continuam', () => {
     const ids = [
       'market-bull',
       'market-bear',
       'market-support',
       'market-resistance',
-      'market-oversold',
-      'market-overbought',
       'market-accumulation',
       'market-expectation',
       'market-layers',

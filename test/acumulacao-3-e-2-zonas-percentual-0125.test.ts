@@ -99,8 +99,8 @@ describe('spec 0125: ordem da barra de status', () => {
     const levels = html.slice(start, html.indexOf('</div>', start));
     const ids = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
-      'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
+      'market-bull', 'market-bear', 'market-support', 'market-resistance',
+      'market-accumulation', 'market-expectation', 'market-layers', 'market-panorama', 'market-taker', 'market-weather',
     ]);
   });
 });

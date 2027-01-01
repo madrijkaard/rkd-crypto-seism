@@ -21,10 +21,13 @@ describe('spec 0043: ícone de Lateralização (removido pela spec 0092)', () =>
 });
 
 describe('spec 0043: botão na linha de status (removido pela spec 0092)', () => {
-  it('o botão não está mais na linha de status, e Sobrevendido e Sobrecomprado ficam lado a lado', () => {
+  it('o botão não está mais na linha de status, e Acumulação em 3 Zonas fica logo depois de Resistência', () => {
     expect(html).not.toContain('market-lateral');
     expect(html).not.toContain('lateral-toggle');
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const statusIds = [...status.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+    expect(statusIds.indexOf('market-resistance')).toBeGreaterThan(-1);
+    expect(statusIds.indexOf('market-accumulation')).toBe(statusIds.indexOf('market-resistance') + 1);
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (const p of pos) expect(p).toBeGreaterThan(-1);
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);

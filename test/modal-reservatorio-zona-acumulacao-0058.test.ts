@@ -238,19 +238,22 @@ describe('spec 0058: botão "Zona de Acumulação" e modal na tela', () => {
     expect(renderer).toContain("accumulationBtn.addEventListener('click', () => openAccumulationReservoir());");
     expect(renderer).not.toContain('adjacentZonesOnly');
     expect(renderer).not.toContain('filterAdjacentTopZones');
-    // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
-    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    // Spec 0072 e 0130: Suporte e Resistência filtram depois do filtro de texto.
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
   });
 
-  it('os outros três filtros continuam na tabela', () => {
+  it('os outros filtros continuam na tabela', () => {
     expect(renderer).toContain('const textFiltered = filterRows(ordered, filterQuery);');
     // Spec 0092: o filtro da Lateralização foi removido junto com o botão.
     expect(renderer).not.toContain('filterLateralTwice');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
     expect(renderer).not.toContain('lateralBtn');
-    expect(renderer).toContain("overboughtBtn.addEventListener('click'");
-    expect(renderer).toContain("oversoldBtn.addEventListener('click'");
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
+    expect(renderer).toContain("supportBox.addEventListener('click'");
+    expect(renderer).toContain("resistanceBox.addEventListener('click'");
+    expect(renderer).toContain("bullBox.addEventListener('click'");
+    expect(renderer).toContain("bearBox.addEventListener('click'");
   });
 
   it('o modal existe, começa escondido, com título, informação e botão de fechar', () => {

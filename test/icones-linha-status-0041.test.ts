@@ -14,9 +14,9 @@ const toolbar = html.slice(html.indexOf('<header class="toolbar">'), html.indexO
 const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
 
 // Spec 0043: Lateralização entrou entre Resistência e a previsão do tempo.
-// Spec 0044: Sobrecomprado e Sobrevendido entraram entre a Lateralização e a previsão do tempo.
+// Spec 0044: Sobrecomprado e Sobrevendido entraram entre a Lateralização e a previsão do tempo; foram removidos pela spec 0130.
 // Spec 0048: Zona de Acumulação (mola) entrou à esquerda da previsão do tempo, e a Lateralização foi para a esquerda dela.
-const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
+const IDS = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-accumulation', 'market-weather'];
 
 describe('spec 0041: os 5 ícones na linha de status', () => {
   it('coloca os 5 ícones em #status-levels, dentro de .status, depois de #status-label', () => {

@@ -1,12 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeSequentialDirection,
-  findSequentialZoneRuns,
-  limitSequentialRuns,
   rowHighlightClass,
   zoneHighlights,
 } from '../app/shared/zone-highlights.js';
-import { collapseConsecutive, filterSequentialZones, hasSequentialZones } from '../app/shared/repeated-zones.js';
+import { filterSequentialZones, hasSequentialZones } from '../app/shared/repeated-zones.js';
 import type { MonitorRow } from '../app/shared/monitor-types.js';
 
 const ok = (p: number[] | undefined, symbol = 'AAAUSDT'): MonitorRow => ({ symbol, status: 'ok', zone: p?.[p.length - 1], path: p });
@@ -64,14 +62,6 @@ describe('spec 0037: aura de "Sobrecompra/Sobrevenda" conta as zonas implícitas
     expect(seq([1, 1, 5, 5, 6])).toEqual([0, 1, 2, 3, 4]);
   });
 
-  it('limitSequentialRuns corta no primeiro índice que cobre 5 zonas contando as implícitas', () => {
-    const p = [7, 6, 4, 3, 2];
-    expect(limitSequentialRuns(findSequentialZoneRuns(p), collapseConsecutive(p))).toEqual([[0, 3]]);
-    const q = [1, 5, 6];
-    expect(limitSequentialRuns(findSequentialZoneRuns(q), collapseConsecutive(q))).toEqual([[0, 1]]);
-    const r = [1, 2, 3, 4];
-    expect(limitSequentialRuns(findSequentialZoneRuns(r), collapseConsecutive(r))).toEqual([]);
-  });
 });
 
 describe('spec 0037: várias sequências separadas no mesmo caminho', () => {

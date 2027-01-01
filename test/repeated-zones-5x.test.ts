@@ -80,7 +80,8 @@ describe('spec 0032: textos e classes na tela', () => {
     expect(html).not.toContain('repeated-zones-filter');
     const status = html.slice(html.indexOf('<div class="status">'), html.indexOf('<div class="filter">'));
     expect(status).not.toContain('market-lateral');
-    expect(status.indexOf('id="market-overbought"')).toBeGreaterThan(status.indexOf('id="market-oversold"'));
+    expect(status.indexOf('id="market-resistance"')).toBeGreaterThan(-1);
+    expect(status.indexOf('id="market-accumulation"')).toBeGreaterThan(status.indexOf('id="market-resistance"'));
   });
 
   it('"Zonas Repetidas 4x" não aparece mais no HTML, no renderer nem no CSS', () => {

@@ -20,7 +20,7 @@ describe('spec 0129: botão', () => {
     const start = html.indexOf('<div id="status-levels"');
     const levels = html.slice(start, html.indexOf('</div>', start));
     const ids = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(10);
     expect(ids[ids.indexOf('market-panorama') + 1]).toBe('market-taker');
     expect(ids[ids.indexOf('market-taker') + 1]).toBe('market-weather');
     expect(ids[ids.length - 1]).toBe('market-weather');

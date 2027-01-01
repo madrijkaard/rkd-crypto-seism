@@ -61,7 +61,7 @@ describe('spec 0042: numeração das linhas exibidas', () => {
   });
 
   it('roda depois de montar visible e a cada desenho, fora do bloco que só roda quando a ordem muda', () => {
-    const visibleAt = renderer.indexOf('const visible = sequentialFiltered;');
+    const visibleAt = renderer.indexOf('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
     const reorderAt = renderer.indexOf("if (order.join('|') !== currentOrder.join('|')) {");
     expect(start).toBeGreaterThan(visibleAt);
     expect(start).toBeGreaterThan(reorderAt);

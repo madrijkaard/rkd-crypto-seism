@@ -19,8 +19,6 @@ const ORDER = [
   'market-bear',
   'market-support',
   'market-resistance',
-  'market-oversold',
-  'market-overbought',
   'market-accumulation',
   'market-expectation',
   'market-layers',
@@ -30,10 +28,10 @@ const ORDER = [
 ];
 
 describe('spec 0107: botão de previsão do tempo na última posição', () => {
-  it('a linha de status tem os 11 elementos na ordem exata', () => {
+  it('a linha de status tem os 10 elementos na ordem exata', () => {
     expect(levelsStart).toBeGreaterThan(-1);
     expect(ids).toEqual(ORDER);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(10);
   });
 
   it('#market-weather é o último elemento, imediatamente após #market-panorama (spec 0127)', () => {
@@ -48,7 +46,7 @@ describe('spec 0107: botão de previsão do tempo na última posição', () => {
   });
 
   it('os demais indicadores mantêm a ordem relativa anterior', () => {
-    expect(ids.filter((id) => id !== 'market-weather' && id !== 'market-panorama' && id !== 'market-taker')).toEqual(ORDER.slice(0, 9));
+    expect(ids.filter((id) => id !== 'market-weather' && id !== 'market-panorama' && id !== 'market-taker')).toEqual(ORDER.slice(0, 7));
     expect(ids[ids.indexOf('market-accumulation') + 1]).toBe('market-expectation');
   });
 

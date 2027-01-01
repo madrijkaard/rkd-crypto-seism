@@ -116,15 +116,15 @@ describe('spec 0118: tela removida', () => {
 });
 
 describe('spec 0118: barra de status', () => {
-  it('tem exatamente 11 indicadores na nova ordem, com a Previsão do Tempo por último', () => {
+  it('tem exatamente 10 indicadores na nova ordem, com a Previsão do Tempo por último', () => {
     const levels = between(html, '<div id="status-levels" class="status-levels">', '<div class="filter">');
     const buttons = [...levels.matchAll(/<button\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
     expect(buttons).toEqual([
-      'market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold',
-      'market-overbought', 'market-accumulation', 'market-expectation',
+      'market-bull', 'market-bear', 'market-support', 'market-resistance',
+      'market-accumulation', 'market-expectation',
       'market-layers', 'market-panorama', 'market-taker', 'market-weather',
     ]);
-    expect(buttons).toHaveLength(12);
+    expect(buttons).toHaveLength(10);
     expect(buttons[buttons.length - 1]).toBe('market-weather');
   });
 });

@@ -28,15 +28,13 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
     }
   });
 
-  it('a linha de status tem 11 indicadores, com Sobrecomprado logo depois de Sobrevendido', () => {
+  it('a linha de status tem 10 indicadores, com Acumulação em 3 Zonas logo depois de Resistência', () => {
     const ids = [...status.matchAll(/id="(market-[a-z]+)"/g)].map((m) => m[1]);
     expect(ids).toEqual([
       'market-bull',
       'market-bear',
       'market-support',
       'market-resistance',
-      'market-oversold',
-      'market-overbought',
       'market-accumulation',
       'market-expectation',
       'market-layers',
@@ -44,7 +42,7 @@ describe('spec 0092: botão de Lateralização removido da linha de status', () 
       'market-taker',
       'market-weather',
     ]);
-    expect(ids).toHaveLength(12);
+    expect(ids).toHaveLength(10);
   });
 
   it('o CSS não tem mais as regras do botão', () => {
@@ -75,9 +73,8 @@ describe('spec 0092: filtragem de Lateralização removida da tabela principal',
 
   it('os filtros restantes continuam encadeados a partir do filtro de texto', () => {
     expect(renderer).toContain('const textFiltered = filterRows(ordered, filterQuery);');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
-    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
-    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;");
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || supportOnly || resistanceOnly || bullOnly || bearOnly;");
   });
 });
 

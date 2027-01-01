@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
   activeSequentialDirection,
-  findSequentialZoneRuns,
-  limitSequentialRuns,
   rowHighlightClass,
   zoneHighlights,
 } from '../app/shared/zone-highlights.js';
@@ -77,10 +75,6 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
     expect(seq([...p])).toEqual([...expected]);
   });
 
-  it('a aura não recomeça dentro da mesma sequência contínua', () => {
-    expect(limitSequentialRuns(findSequentialZoneRuns([1, 2, 3, 4, 5, 6, 7, 8]), collapseConsecutive([1, 2, 3, 4, 5, 6, 7, 8]))).toEqual([[0, 4]]);
-  });
-
   it('repetições consecutivas dentro das 5 primeiras zonas recebem a aura; a 6ª juntada também (spec 0065)', () => {
     // juntada: 1,2,3,4,5,6 → posições 0-1, 2, 3-4, 5, 6-7, 8; a 6ª juntada (posição 8) continua a sequência
     const p = [1, 1, 2, 3, 3, 4, 5, 5, 6];
@@ -101,18 +95,13 @@ describe('spec 0036: aura branca de exatamente 5 zonas em "Sobrecompra/Sobrevend
     expect(seq(p)).toEqual([...range(0, 4), ...range(5, 9)]);
   });
 
-  it('em caminhos pseudoaleatórios, a aura de sequência existe sse o caminho passa no filtro e cada sequência marcada para ao cobrir 5 zonas', () => {
+  it('em caminhos pseudoaleatórios, a aura de sequência existe sse o caminho passa no filtro', () => {
     let seed = 23;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
     for (let n = 0; n < 600; n++) {
       const len = Math.floor(rnd() * 24);
       const p = Array.from({ length: len }, () => 1 + Math.floor(rnd() * 8));
       expect(seq(p).length > 0, p.join(',')).toBe(hasSequentialZones(p));
-      const c = collapseConsecutive(p);
-      for (const [s, e] of limitSequentialRuns(findSequentialZoneRuns(p), c)) {
-        expect(Math.abs(c[e] - c[s])).toBeGreaterThanOrEqual(4);
-        if (e - 1 > s) expect(Math.abs(c[e - 1] - c[s])).toBeLessThan(4);
-      }
       // sincronização: direção ativa sse o último selo tem aura de sequência
       const active = activeSequentialDirection(ok(p)) !== null;
       expect(active, 'sync ' + p.join(',')).toBe(p.length > 0 && seq(p).includes(p.length - 1));

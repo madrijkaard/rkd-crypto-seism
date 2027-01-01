@@ -59,7 +59,7 @@ describe('spec 0072: botões clicáveis de Suporte e Resistência', () => {
   });
 
   it('mantêm as posições 3 e 4 na linha de status', () => {
-    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-oversold', 'market-overbought', 'market-accumulation', 'market-weather'];
+    const ids = ['market-bull', 'market-bear', 'market-support', 'market-resistance', 'market-accumulation', 'market-weather'];
     const pos = ids.map((id) => status.indexOf('id="' + id + '"'));
     for (let i = 1; i < pos.length; i++) expect(pos[i]).toBeGreaterThan(pos[i - 1]);
   });
@@ -137,9 +137,9 @@ describe('spec 0072: renderer', () => {
   });
 
   it('aplica o filtro depois dos demais e inclui os novos estados em filterActive', () => {
-    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
-    expect(renderer).toContain('|| overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;');
+    expect(renderer).toContain('|| supportOnly || resistanceOnly || bullOnly || bearOnly;');
   });
 
   it('as dicas ganham a ação de clique quando há dados', () => {

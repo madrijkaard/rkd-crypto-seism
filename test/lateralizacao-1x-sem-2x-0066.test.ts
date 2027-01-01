@@ -106,8 +106,8 @@ describe('spec 0066: filtro de Lateralização a partir de 1 ocorrência', () =>
   });
 
   it('o renderer não combina mais a Lateralização com os demais filtros (spec 0092)', () => {
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).not.toContain('repeatedZonesOnly');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
   });
 });
 

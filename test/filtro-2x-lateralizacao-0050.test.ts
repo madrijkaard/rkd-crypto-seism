@@ -121,9 +121,9 @@ describe('spec 0050: nada fora do botão de Lateralização muda', () => {
   });
 
   it('renderer não usa mais a etapa da Lateralização (spec 0092)', () => {
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).not.toContain('filterLateralTwice');
     expect(renderer).not.toContain('filterRepeatedZones(');
-    expect(renderer).toContain('const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);');
   });
 });
 

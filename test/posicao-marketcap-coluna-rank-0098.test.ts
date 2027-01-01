@@ -3,25 +3,22 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { marketCapRankMap, sortByMarketCap } from '../app/shared/market-cap-sort';
 import { filterRows } from '../app/shared/table-filter';
-import { filterSequentialOccurrences } from '../app/shared/sequential-occurrences';
 import { filterSupportResistance, isSupportCandidate, isResistanceCandidate } from '../app/shared/support-resistance-share';
 import { sortRows } from '../app/shared/table-sort';
 import type { MonitorRow } from '../app/shared/monitor-types';
 
 // Spec 0098: a coluna "#" mantém a posição original por marketcap de cada paridade,
-// mesmo com filtros (Suporte, Resistência, Sobrecomprado, Sobrevendido, busca) ou ordenação por outra coluna.
+// mesmo com filtros (Suporte, Resistência, busca) ou ordenação por outra coluna.
 
 const root = path.resolve(__dirname, '..');
 const renderer = fs.readFileSync(path.join(root, 'app', 'renderer', 'renderer.ts'), 'utf8');
 
-type Kind = 'support' | 'resistance' | 'overbought' | 'oversold' | 'none';
+type Kind = 'support' | 'resistance' | 'none';
 
 const row = (symbol: string, kind: Kind, over: Partial<MonitorRow> = {}): MonitorRow => {
   const base: MonitorRow = { symbol, status: 'ok', zone: 5, mostActiveZones: [3, 4, 6], leastActiveZones: [1, 8], path: [4, 5], dailyChangePct: 0, ...over };
   if (kind === 'support') return { ...base, zone: 8, mostActiveZones: [7, 3, 2], leastActiveZones: [1, 4] };
   if (kind === 'resistance') return { ...base, zone: 1, mostActiveZones: [7, 3, 2], leastActiveZones: [8, 1] };
-  if (kind === 'overbought') return { ...base, path: [1, 2, 3, 4, 5] };
-  if (kind === 'oversold') return { ...base, path: [8, 7, 6, 5, 4] };
   return base;
 };
 
@@ -29,14 +26,14 @@ const row = (symbol: string, kind: Kind, over: Partial<MonitorRow> = {}): Monito
 const rows: MonitorRow[] = [
   row('AAAUSDT', 'none', { dailyChangePct: 5 }),
   row('SOLUSDT', 'support', { dailyChangePct: -3 }),
-  row('BTCUSDT', 'overbought', { dailyChangePct: 1 }),
+  row('BTCUSDT', 'none', { dailyChangePct: 1 }),
   row('KITEUSDT', 'support', { dailyChangePct: 8 }),
-  row('ZZZUSDT', 'oversold', { dailyChangePct: -7 }),
+  row('ZZZUSDT', 'none', { dailyChangePct: -7 }),
   row('ETHUSDT', 'resistance', { dailyChangePct: 2 }),
   row('BCHUSDT', 'resistance', { dailyChangePct: -1 }),
-  row('XRPUSDT', 'overbought', { dailyChangePct: 4 }),
+  row('XRPUSDT', 'none', { dailyChangePct: 4 }),
   row('BBBUSDT', 'none', { dailyChangePct: 0 }),
-  row('ADAUSDT', 'oversold', { dailyChangePct: 6 }),
+  row('ADAUSDT', 'none', { dailyChangePct: 6 }),
   row('DOGEUSDT', 'support', { dailyChangePct: -5 }),
   row('LTCUSDT', 'resistance', { dailyChangePct: 3 }),
 ];
@@ -49,16 +46,15 @@ const expectedOrder = ['BTCUSDT', 'ETHUSDT', 'SOLUSDT', 'XRPUSDT', 'BCHUSDT', 'A
 
 const syms = (list: readonly MonitorRow[]) => list.map((r) => r.symbol);
 
-/** Mesmo pipeline do renderer: ordena, filtra por texto, Sobrecomprado/Sobrevendido e Suporte/Resistência. */
+/** Mesmo pipeline do renderer: ordena, filtra por texto e Suporte/Resistência. */
 function visibleRows(
   all: readonly MonitorRow[],
   marketCaps: Record<string, number>,
-  opts: { query?: string; overbought?: boolean; oversold?: boolean; support?: boolean; resistance?: boolean; sortKey?: Parameters<typeof sortRows>[1]; sortDir?: Parameters<typeof sortRows>[2] } = {},
+  opts: { query?: string; support?: boolean; resistance?: boolean; sortKey?: Parameters<typeof sortRows>[1]; sortDir?: Parameters<typeof sortRows>[2] } = {},
 ): MonitorRow[] {
   const ordered = opts.sortKey ? sortRows(all, opts.sortKey, opts.sortDir ?? 'asc') : sortByMarketCap(all, marketCaps);
   const textFiltered = filterRows(ordered, opts.query ?? '');
-  const sequentialFiltered = filterSequentialOccurrences(textFiltered, !!opts.overbought, !!opts.oversold);
-  return filterSupportResistance(sequentialFiltered, !!opts.support, !!opts.resistance);
+  return filterSupportResistance(textFiltered, !!opts.support, !!opts.resistance);
 }
 
 /** Texto da coluna "#" como o renderer passa a calcular (spec 0098). */
@@ -103,7 +99,7 @@ describe('spec 0098: marketCapRankMap', () => {
 describe('spec 0098: posição original preservada nos filtros', () => {
   const ranks = marketCapRankMap(rows, caps);
 
-  it('os dados de teste cobrem Suporte, Resistência, Sobrecomprado e Sobrevendido', () => {
+  it('os dados de teste cobrem Suporte e Resistência', () => {
     expect(isSupportCandidate(rows.find((r) => r.symbol === 'SOLUSDT')!)).toBe(true);
     expect(isResistanceCandidate(rows.find((r) => r.symbol === 'ETHUSDT')!)).toBe(true);
   });
@@ -125,26 +121,10 @@ describe('spec 0098: posição original preservada nos filtros', () => {
     expect(rankTexts(rows, caps, visible)).toEqual(['2', '5', '8']);
   });
 
-  it('filtro de Sobrecomprado', () => {
-    const visible = visibleRows(rows, caps, { overbought: true });
-    expect(syms(visible)).toEqual(['BTCUSDT', 'XRPUSDT']);
-    expect(rankTexts(rows, caps, visible)).toEqual(['1', '4']);
-  });
-
-  it('filtro de Sobrevendido', () => {
-    const visible = visibleRows(rows, caps, { oversold: true });
-    expect(syms(visible)).toEqual(['ADAUSDT', 'ZZZUSDT']);
-    expect(rankTexts(rows, caps, visible)).toEqual(['6', '11']);
-  });
-
-  it('filtros combinados (Suporte + Resistência, Sobrecomprado + Sobrevendido, Suporte + busca)', () => {
+  it('filtros combinados (Suporte + Resistência, Suporte + busca)', () => {
     const sr = visibleRows(rows, caps, { support: true, resistance: true });
     expect(rankTexts(rows, caps, sr)).toEqual(syms(sr).map((s) => String(ranks.get(s))));
     expect(rankTexts(rows, caps, sr)).not.toEqual(sr.map((_, i) => String(i + 1)));
-
-    const oo = visibleRows(rows, caps, { overbought: true, oversold: true });
-    expect(syms(oo)).toEqual(['BTCUSDT', 'XRPUSDT', 'ADAUSDT', 'ZZZUSDT']);
-    expect(rankTexts(rows, caps, oo)).toEqual(['1', '4', '6', '11']);
 
     const sq = visibleRows(rows, caps, { support: true, query: 'sol' });
     expect(syms(sq)).toEqual(['SOLUSDT']);

@@ -36,7 +36,7 @@ describe('troca das imagens', () => {
     expect(renderer).toContain('accumulationReservoirEntries');
   });
   it('HTML mantém a Zona de Acumulação antes da previsão do tempo e o percentual', () => {
-    expect(html.indexOf('id="market-overbought"')).toBeLessThan(html.indexOf('id="market-accumulation"'));
+    expect(html.indexOf('id="market-resistance"')).toBeLessThan(html.indexOf('id="market-accumulation"'));
     expect(html.indexOf('id="market-accumulation"')).toBeLessThan(html.indexOf('id="market-weather"'));
     expect(html).not.toContain('id="market-lateral-2x"');
     expect(html).toContain('id="market-accumulation-pct"');

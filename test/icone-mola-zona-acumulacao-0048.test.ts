@@ -54,14 +54,12 @@ describe('spec 0048: botão de mola na linha de status', () => {
     expect(html.match(/id="market-accumulation"/g)).toHaveLength(1);
   });
 
-  it('fica na ordem: Touro, Urso, Suporte, Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação, tempo (spec 0071)', () => {
+  it('fica na ordem: Touro, Urso, Suporte, Resistência, Zona de Acumulação, tempo (spec 0130)', () => {
     const ids = [
       'market-bull',
       'market-bear',
       'market-support',
       'market-resistance',
-      'market-oversold',
-      'market-overbought',
       'market-accumulation',
       'market-expectation',
       'market-layers',
@@ -109,11 +107,10 @@ describe('spec 0048: função da Zona de Acumulação intacta', () => {
   const rows = [ok('ADJ', [5, 3, 4]), ok('GAP', [5, 3, 2]), ok('TOP', [8, 6, 7])];
 
   it('não filtra mais a tabela pela Zona de Acumulação; os outros filtros continuam', () => {
-    // Spec 0072: Suporte e Resistência filtram depois dos botões de direção.
-    expect(renderer).toContain('const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);');
+    // Spec 0072 e 0130: Suporte e Resistência filtram depois do filtro de texto.
+    expect(renderer).toContain('const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);');
     expect(renderer).toContain('const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);');
-    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;");
-    expect(renderer).toContain('filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly)');
+    expect(renderer).toContain("const filterActive = parseFilterTerms(filterQuery).length > 0 || supportOnly || resistanceOnly || bullOnly || bearOnly;");
   });
 
   it('a regra das 3 mais ativas vizinhas continua igual', () => {

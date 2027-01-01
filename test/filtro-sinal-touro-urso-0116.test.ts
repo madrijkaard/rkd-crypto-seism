@@ -12,7 +12,6 @@ import {
 } from '../app/shared/market-signal-share';
 import { marketSignal } from '../app/shared/market-signal';
 import { filterRows, parseFilterTerms } from '../app/shared/table-filter';
-import { filterSequentialOccurrences } from '../app/shared/sequential-occurrences';
 import { filterSupportResistance } from '../app/shared/support-resistance-share';
 import { sortRows } from '../app/shared/table-sort';
 import { marketCapRankMap, sortByMarketCap } from '../app/shared/market-cap-sort';
@@ -99,7 +98,7 @@ function harness(initial?: MonitorRow[]) {
     fn('setShareText'),
     fn('setTip'),
     fn('renderSignalShare'),
-    between(renderer, 'function syncSignalFilterButtons(', '// Spec 0044: ícone clicável de Sobrecomprado'),
+    between(renderer, 'function syncSignalFilterButtons(', '// Troca de tempo gráfico.'),
     'function render() { count++; }',
     'this.api = {',
     '  clickBull: function () { bullBox.click(); },',
@@ -170,23 +169,6 @@ describe('spec 0116: combinação, ordenação e ranking', () => {
     expect(syms(filterMarketSignals(text(' BTC, eth ,'), false, true))).toEqual(['ETHUSDT']);
     expect(syms(filterMarketSignals(text(' BTC, eth ,'), true, true))).toEqual(['BTCUSDT', 'ETHUSDT']);
     expect(filterMarketSignals(text('sol'), false, true)).toEqual([]);
-  });
-
-  it('faz interseção com Sobrecomprado e Sobrevendido', () => {
-    const rows = [
-      { ...btc, path: [1, 2, 3, 4, 5] },
-      { ...eth, path: [5, 4, 3, 2, 1] },
-      sol,
-      { ...btcx, path: [1, 2, 3, 4, 5] },
-    ];
-    const combine = (over: boolean, under: boolean, b: boolean, s: boolean) =>
-      syms(filterMarketSignals(filterSequentialOccurrences(rows, over, under), b, s));
-    expect(combine(true, false, true, false)).toEqual(['BTCUSDT']);
-    expect(combine(true, false, false, true)).toEqual([]);
-    expect(combine(false, true, false, true)).toEqual(['ETHUSDT']);
-    expect(combine(false, true, true, false)).toEqual([]);
-    expect(combine(true, true, true, true)).toEqual(['BTCUSDT', 'ETHUSDT']);
-    expect(combine(false, false, true, false)).toEqual(['BTCUSDT', 'SOLUSDT']);
   });
 
   it('faz interseção com Suporte e Resistência, que fica vazia', () => {
@@ -321,7 +303,7 @@ describe('spec 0116: botões, CSS e dicas', () => {
   });
 });
 
-type FilterState = Partial<Record<'bullOnly' | 'bearOnly' | 'supportOnly' | 'resistanceOnly' | 'overboughtOnly' | 'oversoldOnly', boolean>>;
+type FilterState = Partial<Record<'bullOnly' | 'bearOnly' | 'supportOnly' | 'resistanceOnly', boolean>>;
 const noResultsRow = { symbol: 'NO_RESULTS' };
 
 function show(rows: MonitorRow[], state: FilterState = {}, query = ''): string[] {
@@ -332,9 +314,9 @@ function show(rows: MonitorRow[], state: FilterState = {}, query = ''): string[]
     snap: { rows },
     sortKey: undefined, sortDir: 'asc', zoneVariationState: {}, zoneVariationFillMap: () => ({}),
     sortRows, sortByMarketCap, marketCaps: {},
-    filterRows, parseFilterTerms, filterSequentialOccurrences, filterSupportResistance, filterMarketSignals,
+    filterRows, parseFilterTerms, filterSupportResistance, filterMarketSignals,
     filterQuery: query,
-    overboughtOnly: false, oversoldOnly: false, supportOnly: false, resistanceOnly: false,
+    supportOnly: false, resistanceOnly: false,
     bullOnly: false, bearOnly: false,
     ...state,
     currentOrder: [] as string[],
@@ -370,8 +352,7 @@ describe('spec 0116: atualização da tabela e duração', () => {
     const chain = [
       'const ordered = ',
       'const textFiltered = filterRows(ordered, filterQuery);',
-      'const sequentialFiltered = filterSequentialOccurrences(textFiltered, overboughtOnly, oversoldOnly);',
-      'const srFiltered = filterSupportResistance(sequentialFiltered, supportOnly, resistanceOnly);',
+      'const srFiltered = filterSupportResistance(textFiltered, supportOnly, resistanceOnly);',
       'const visible = filterMarketSignals(srFiltered, bullOnly, bearOnly);',
     ].map((s) => r.indexOf(s));
     for (const p of chain) expect(p).toBeGreaterThan(-1);
@@ -392,7 +373,7 @@ describe('spec 0116: atualização da tabela e duração', () => {
     for (const line of renderer.split('\n').filter((l) => /localStorage|sessionStorage/.test(l))) {
       expect(line).not.toMatch(/bullOnly|bearOnly|bullBox|bearBox/);
     }
-    const controls = between(renderer, 'function syncSignalFilterButtons(', '// Spec 0044: ícone clicável de Sobrecomprado');
+    const controls = between(renderer, 'function syncSignalFilterButtons(', '// Troca de tempo gráfico.');
     expect(controls).not.toMatch(/localStorage|sessionStorage|persist|save/i);
   });
 });
@@ -408,7 +389,7 @@ describe('spec 0116: tabela sem resultados', () => {
     expect(show(ALL, { bullOnly: true, supportOnly: true })).toEqual(['NO_RESULTS']);
     expect(show(ALL, { bullOnly: true }, 'sol')).toEqual(['SOLUSDT']);
     expect(show([], {})).toEqual([]);
-    expect(renderer).toContain('const filterActive = parseFilterTerms(filterQuery).length > 0 || overboughtOnly || oversoldOnly || supportOnly || resistanceOnly || bullOnly || bearOnly;');
+    expect(renderer).toContain('const filterActive = parseFilterTerms(filterQuery).length > 0 || supportOnly || resistanceOnly || bullOnly || bearOnly;');
     expect(renderer).toContain('const noResults = visible.length === 0 && filterActive;');
     const message = between(renderer, 'const noResultsRow = ', '})();');
     expect(message).toContain("tr.className = 'no-results';");
@@ -427,7 +408,7 @@ describe('spec 0116: demais elementos', () => {
     expect(r).toContain('renderSignalShare(snap.rows);');
     expect(r).toContain('renderWeather(snap.rows);');
     expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap.rows, Date.now())');
-    const controls = between(renderer, 'function syncSignalFilterButtons(', '// Spec 0044: ícone clicável de Sobrecomprado');
+    const controls = between(renderer, 'function syncSignalFilterButtons(', '// Troca de tempo gráfico.');
     expect(controls).not.toMatch(/Alarm|Modal|Open\s*=/);
     expect(fn('updateView')).toContain('setSignal(v.signal, marketSignal(row))');
   });
