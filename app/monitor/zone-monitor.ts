@@ -6,6 +6,7 @@ import { CandleWindow } from '../candles/candle-window';
 import type { Logger } from '../logging/logger';
 import { analyzeZones, sinceExtremePercent, ZoneAnalysis } from '../zones/zones';
 import type { MonitorRow, MonitorSnapshot, RowStatus } from '../shared/monitor-types';
+import { summarizeTakerFlow, type TakerFlow } from '../shared/taker-flow.js';
 import { zoneBodyActivity } from '../shared/zone-activity';
 import { BTC_REFERENCE_SYMBOL, btcPairFor, changePct, isBtcReference, resolveBtcChange, splitUsdSymbol } from '../shared/btc-relative';
 import { runPool } from './pool';
@@ -29,6 +30,8 @@ interface SymbolState {
   message?: string;
   window?: CandleWindow;
   analysis?: ZoneAnalysis;
+  /** Spec 0129: resumo do candle em formação. */
+  takerFlow?: TakerFlow;
 }
 
 /** Pausa padrão quando a exchange responde 429/418 sem Retry-After. */
@@ -463,6 +466,8 @@ export class ZoneMonitor {
 
   private recompute(st: SymbolState): void {
     st.analysis = st.window ? analyzeZones(st.window.list(), this.config.candleCount) : undefined;
+    // Spec 0129: somente o último candle, o que está em formação.
+    st.takerFlow = st.window ? summarizeTakerFlow(st.window.current()) : undefined;
   }
 
   private toRow(st: SymbolState): MonitorRow {
@@ -487,6 +492,7 @@ export class ZoneMonitor {
       row.leastActiveZones = act.leastActive;
     }
     row.windowSize = st.window?.size;
+    if (st.takerFlow) row.takerFlow = { ...st.takerFlow };
     const d = this.daily.get(st.symbol);
     if (d && d.open > 0) row.dailyChangePct = ((a.currentClose - d.open) / d.open) * 100;
     return row;

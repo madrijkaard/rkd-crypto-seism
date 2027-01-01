@@ -11,6 +11,10 @@ export interface Candle {
   close: number;
   /** true se o candle já fechou; false se ainda está em formação. */
   isClosed: boolean;
+  /** Spec 0129: volume no ativo de cotação (índice 7 do kline da Binance), se válido. */
+  quoteVolume?: number;
+  /** Spec 0129: volume de compra a mercado no ativo de cotação (índice 10 do kline da Binance), se válido. */
+  takerBuyQuoteVolume?: number;
 }
 
 const MINUTE = 60_000;

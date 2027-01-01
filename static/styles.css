@@ -459,3 +459,33 @@ td.extreme-var { overflow: visible; }
 .accumulation-count-top { color: #4dabff; }
 .accumulation-count-separator { color: #ffffff; }
 .accumulation-count-bottom { color: #ff9f1c; }
+
+/* Spec 0129: botão e modal de agressão de compra e venda a mercado. */
+.taker-flow-toggle { background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 4px; margin: -2px -4px; font: inherit; cursor: pointer; }
+.taker-flow-toggle:hover { background: rgba(77, 171, 255, 0.12); }
+.taker-flow-toggle:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.taker-flow-toggle svg, .taker-flow-head-icon svg { display: block; }
+.taker-flow-head-icon { display: flex; align-items: center; }
+#taker-flow-modal { width: min(1200px, 92vw); height: auto; max-height: 88vh; }
+#taker-flow-meta { color: var(--muted); font-size: 12px; }
+#taker-flow-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#taker-flow-close:hover { background: var(--border); }
+#taker-flow-body { flex: 1; padding: 14px 18px 18px; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.taker-flow-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; color: var(--text); font-size: 12px; }
+.taker-flow-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.taker-flow-legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.taker-flow-legend-dot--buy { background: #26a69a; }
+.taker-flow-legend-dot--sell { background: #ef5350; }
+.taker-flow-legend-note { color: var(--muted); }
+.taker-flow-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.taker-flow-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.taker-flow-card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.taker-flow-pie { width: 168px; max-width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+.taker-flow-values { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; min-height: 18px; }
+.taker-flow-buy { color: #26a69a; }
+.taker-flow-sell { color: #ef5350; }
+.taker-flow-separator { color: #d1d4dc; }
+.taker-flow-message { color: var(--muted); }
+.taker-flow-aux { min-height: 16px; font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) { .taker-flow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .taker-flow-grid { grid-template-columns: minmax(0, 1fr); } }

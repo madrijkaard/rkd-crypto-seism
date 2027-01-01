@@ -54,6 +54,8 @@
       <button type="button" id="market-layers" class="signal-share layers-toggle" title="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-label="Criptos em Sobrecompra ou Sobrevenda · Calculando… · clique para abrir" aria-haspopup="dialog" aria-controls="zone-chart-modal"><span id="market-layers-icon" class="signal-share-icon"></span><span id="market-layers-pct" class="signal-share-pct layers-share"><span class="layers-share-blue">—</span><span class="layers-share-separator"> / </span><span class="layers-share-orange">—</span></span></button>
       <!-- Spec 0127: abre o modal "Panorama do BTCUSDT por Tempo Gráfico"; fica à esquerda da Previsão do Tempo, que continua por último. -->
       <button type="button" id="market-panorama" class="signal-share panorama-toggle" title="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir" aria-label="Panorama do BTCUSDT por Tempo Gráfico · clique para abrir" aria-haspopup="dialog" aria-controls="btc-panorama-modal"><span id="market-panorama-icon" class="signal-share-icon"></span></button>
+      <!-- Spec 0129: abre o modal "Agressão de Compra e Venda a Mercado"; fica à esquerda da Previsão do Tempo, que continua por último. -->
+      <button type="button" id="market-taker" class="signal-share taker-flow-toggle" title="Agressão de Compra e Venda a Mercado · clique para abrir" aria-label="Agressão de Compra e Venda a Mercado · clique para abrir" aria-haspopup="dialog" aria-controls="taker-flow-modal"><span id="market-taker-icon" class="signal-share-icon"></span></button>
       <!-- Spec 0107: botão de previsão do tempo movido para a última posição da linha de status. Spec 0125: à direita do botão "Criptos em Sobrecompra ou Sobrevenda". -->
       <button type="button" id="market-weather" class="weather weather-toggle" title="Calculando…" aria-label="Calculando…" aria-haspopup="dialog" aria-controls="reservoir-modal"><span id="market-weather-icon">—</span><span id="market-weather-pct"></span></button>
     </div>
@@ -145,6 +147,18 @@
         <button type="button" id="btc-panorama-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="btc-panorama-body" class="reservoir-body"></div>
+    </div>
+  </div>
+  <!-- Spec 0129: modal com as pizzas de compra e venda a mercado do candle em formação. -->
+  <div id="taker-flow-backdrop" class="reservoir-backdrop" hidden>
+    <div id="taker-flow-modal" class="reservoir-modal" role="dialog" aria-modal="true" aria-labelledby="taker-flow-title">
+      <div class="reservoir-head">
+        <span id="taker-flow-head-icon" class="taker-flow-head-icon"></span>
+        <h2 id="taker-flow-title">Agressão de Compra e Venda a Mercado</h2>
+        <span id="taker-flow-meta" class="reservoir-meta"></span>
+        <button type="button" id="taker-flow-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="taker-flow-body" class="reservoir-body"></div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>

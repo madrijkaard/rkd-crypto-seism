@@ -98,6 +98,9 @@ import {
 import type { MonitorRow, MonitorSnapshot } from '../shared/monitor-types.js';
 // Spec 0127: panorama do BTCUSDT por tempo gráfico.
 import { BTC_PANORAMA_ICON } from '../shared/btc-panorama-icon.js';
+// Spec 0129: agressão de compra e venda a mercado.
+import { TAKER_FLOW_ICON } from '../shared/taker-flow-icon.js';
+import { buildTakerFlowView, TAKER_PAIRS, TAKER_GROUPS, type TakerPie } from '../shared/taker-flow.js';
 import {
   BTC_PANORAMA_COLUMNS,
   BTC_PANORAMA_IPC_ERROR,
@@ -192,6 +195,8 @@ let snapshot: MonitorSnapshot | undefined;
 let sortKey: SortKey | undefined;
 /** Marketcap por paridade (buscado uma vez pelo processo main); {} até chegar ou se a busca falhou. */
 let marketCaps: MarketCaps = {};
+/** Spec 0129: true depois que a busca única de marketcap terminou, com sucesso ou falha. */
+let marketCapsLoaded = false;
 let sortDir: SortDir = 'asc';
 let hoveredSymbol: string | undefined;
 let hoveredAnchor: HTMLElement | undefined;
@@ -733,6 +738,8 @@ function renderUnsafe(): void {
   if (expectationReservoirOpen) renderExpectationReservoir();
   // Spec 0127: com o modal aberto, o panorama do BTCUSDT acompanha cada atualização.
   if (btcPanoramaOpen) renderBtcPanorama();
+  // Spec 0129: com o modal aberto, as pizzas de agressão acompanham cada atualização.
+  if (takerFlowOpen) renderTakerFlow();
   renderSignalShare(snap.rows);
   // Suporte e Resistência na linha de status (todas as paridades, independente dos filtros).
   renderSupportResistance(snap.rows);
@@ -957,6 +964,8 @@ void window.seism
   .getMarketCaps()
   .then((caps) => {
     marketCaps = caps ?? {};
+    marketCapsLoaded = true;
+    if (takerFlowOpen) renderTakerFlow();
     // Spec 0055: com o modal aberto, o top 10 do reservatório acompanha o marketcap.
     if (reservoirOpen) renderReservoir(false);
     // Spec 0058: com o modal aberto, Acumulação em 3 Zonas mais Ativas também é redesenhada quando o marketcap chega.
@@ -967,7 +976,11 @@ void window.seism
   if (expectationReservoirOpen) renderExpectationReservoir();
     render();
   })
-  .catch((err) => console.error('Falha ao obter o marketcap:', err));
+  .catch((err) => {
+    console.error('Falha ao obter o marketcap:', err);
+    marketCapsLoaded = true;
+    if (takerFlowOpen) renderTakerFlow();
+  });
 void window.seism.getSnapshot().then((snap) => {
   if (!snapshot) {
     snapshot = snap;
@@ -2072,5 +2085,137 @@ document.addEventListener('keydown', (ev) => {
   if (btcPanoramaOpen && ev.key === 'Escape') {
     ev.preventDefault();
     closeBtcPanorama();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Spec 0129: agressão de compra e venda a mercado no candle em formação.
+
+const takerBtn = $<HTMLButtonElement>('#market-taker');
+const takerIcon = $<HTMLSpanElement>('#market-taker-icon');
+const takerHeadIcon = $<HTMLSpanElement>('#taker-flow-head-icon');
+const takerBackdrop = $<HTMLDivElement>('#taker-flow-backdrop');
+const takerCloseBtn = $<HTMLButtonElement>('#taker-flow-close');
+const takerMetaEl = $<HTMLSpanElement>('#taker-flow-meta');
+const takerBody = $<HTMLDivElement>('#taker-flow-body');
+
+let takerFlowOpen = false;
+let takerBuilt = false;
+const takerCards = new Map<string, { card: HTMLElement; signature: string }>();
+
+takerIcon.innerHTML = TAKER_FLOW_ICON;
+takerHeadIcon.innerHTML = TAKER_FLOW_ICON;
+
+function takerPoint(cx: number, cy: number, r: number, fraction: number): [number, number] {
+  const angle = fraction * Math.PI * 2;
+  return [cx + r * Math.sin(angle), cy - r * Math.cos(angle)];
+}
+
+function takerSlicePath(fractionStart: number, fractionEnd: number): string {
+  const [x1, y1] = takerPoint(84, 84, 80, fractionStart);
+  const [x2, y2] = takerPoint(84, 84, 80, fractionEnd);
+  const large = fractionEnd - fractionStart > 0.5 ? 1 : 0;
+  return 'M 84 84 L ' + x1.toFixed(3) + ' ' + y1.toFixed(3) + ' A 80 80 0 ' + large + ' 1 ' + x2.toFixed(3) + ' ' + y2.toFixed(3) + ' Z';
+}
+
+function takerPieSvg(pie: TakerPie): string {
+  const open = '<svg class="taker-flow-pie" viewBox="0 0 168 168" role="img" aria-label="' + escapeAttr(pie.cardTip) + '">';
+  if (pie.state !== 'ready') {
+    return open + '<circle cx="84" cy="84" r="80" fill="#2a2e39"><title>' + escapeText(pie.cardTip) + '</title></circle></svg>';
+  }
+  if (pie.buy >= pie.total) {
+    return open + '<circle cx="84" cy="84" r="80" fill="#26a69a"><title>' + escapeText(pie.buyTip) + '</title></circle></svg>';
+  }
+  if (pie.buy <= 0) {
+    return open + '<circle cx="84" cy="84" r="80" fill="#ef5350"><title>' + escapeText(pie.sellTip) + '</title></circle></svg>';
+  }
+  const buyFraction = pie.buy / pie.total;
+  return open +
+    '<path d="' + takerSlicePath(0, buyFraction) + '" fill="#26a69a"><title>' + escapeText(pie.buyTip) + '</title></path>' +
+    '<path d="' + takerSlicePath(buyFraction, 1) + '" fill="#ef5350"><title>' + escapeText(pie.sellTip) + '</title></path>' +
+    '</svg>';
+}
+
+function escapeText(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeAttr(s: string): string {
+  return escapeText(s).replace(/"/g, '&quot;');
+}
+
+function takerValuesHtml(pie: TakerPie): string {
+  if (pie.state === 'ready') {
+    return '<span class="taker-flow-buy">' + pie.buyPct + '% compra</span><span class="taker-flow-separator"> · </span><span class="taker-flow-sell">' + pie.sellPct + '% venda</span>';
+  }
+  return '<span class="taker-flow-message">' + escapeText(pie.message) + '</span>';
+}
+
+function buildTakerFlow(): void {
+  if (takerBuilt) return;
+  takerBuilt = true;
+  const legend = document.createElement('div');
+  legend.className = 'taker-flow-legend';
+  legend.innerHTML =
+    '<span class="taker-flow-legend-item"><span class="taker-flow-legend-dot taker-flow-legend-dot--buy"></span>Compra a mercado</span>' +
+    '<span class="taker-flow-legend-item"><span class="taker-flow-legend-dot taker-flow-legend-dot--sell"></span>Venda a mercado</span>' +
+    '<span class="taker-flow-legend-note">Volumes em USDT desde a abertura do candle atual · grupos entre as criptos monitoradas</span>';
+  const grid = document.createElement('div');
+  grid.className = 'taker-flow-grid';
+  const keys = [...TAKER_PAIRS, ...TAKER_GROUPS.map((n) => 'top' + n)];
+  for (const key of keys) {
+    const card = document.createElement('div');
+    card.className = 'taker-flow-card';
+    card.dataset.key = key;
+    grid.appendChild(card);
+    takerCards.set(key, { card, signature: '' });
+  }
+  takerBody.append(legend, grid);
+}
+
+function renderTakerFlow(): void {
+  if (!takerFlowOpen) return;
+  buildTakerFlow();
+  const view = buildTakerFlowView(snapshot, marketCaps, marketCapsLoaded);
+  if (takerMetaEl.textContent !== view.meta) takerMetaEl.textContent = view.meta;
+  for (const pie of view.pies) {
+    const entry = takerCards.get(pie.key);
+    if (!entry) continue;
+    const signature = JSON.stringify(pie);
+    if (entry.signature === signature) continue;
+    entry.signature = signature;
+    entry.card.title = pie.cardTip;
+    entry.card.innerHTML =
+      '<div class="taker-flow-card-title">' + escapeText(pie.title) + '</div>' +
+      takerPieSvg(pie) +
+      '<div class="taker-flow-values">' + takerValuesHtml(pie) + '</div>' +
+      '<div class="taker-flow-aux">' + escapeText(pie.partial) + '</div>';
+  }
+}
+
+function openTakerFlow(): void {
+  takerFlowOpen = true;
+  takerBackdrop.hidden = false;
+  buildTakerFlow();
+  renderTakerFlow();
+  takerCloseBtn.focus();
+}
+
+function closeTakerFlow(): void {
+  if (!takerFlowOpen) return;
+  takerFlowOpen = false;
+  takerBackdrop.hidden = true;
+  takerBtn.focus();
+}
+
+takerBtn.addEventListener('click', () => openTakerFlow());
+takerCloseBtn.addEventListener('click', () => closeTakerFlow());
+takerBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === takerBackdrop) closeTakerFlow();
+});
+document.addEventListener('keydown', (ev) => {
+  if (takerFlowOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeTakerFlow();
   }
 });
