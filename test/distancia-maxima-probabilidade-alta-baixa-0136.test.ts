@@ -62,7 +62,7 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
     ["Baixa, branco do lado do azul mais baixo", [5, [5, 6, 7], [1, 8]], 0, 20, 'down'],
     ["Baixa, par de 2 azuis imediatamente abaixo", [3, [4, 5, 8], [1, 7]], 0, 15, 'down'],
     ["Baixa, par de 2 azuis, branco afastado", [2, [4, 5, 8], [1, 7]], 0, 0, 'distant'],
-    ["Conflito, branco no meio dos 3 azuis", [4, [3, 4, 5], [2, 7]], 0, 0, 'conflict'],
+    ["Batalha, branco no meio dos 3 azuis", [4, [3, 4, 5], [2, 7]], 0, 0, 'battle'],
   ])('%s', (_name, layout, up, down, reason) => {
     expect(btcPanoramaColumnProbability(col(layout))).toMatchObject({ up, down, reason });
   });
@@ -78,7 +78,7 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
     expect(p.columns.map((c) => [c.label, c.up, c.down, c.reason])).toEqual([
       ['15min', 10, 0, 'up'],
       ['30min', 20, 0, 'up'],
-      ['1h', 0, 0, 'conflict'],
+      ['1h', 0, 0, 'battle'],
       ['4h', 20, 0, 'up'],
     ]);
     expect(shown(state)).toBe('50% / 0%');
@@ -132,7 +132,7 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
 
   it('verifica todas as combinações em relação às regras anteriores', () => {
     const zs = [1, 2, 3, 4, 5, 6, 7, 8];
-    let total = 0, removedUp = 0, removedDown = 0, scored = 0, conflicts = 0;
+    let total = 0, removedUp = 0, removedDown = 0, scored = 0, conflicts = 0, battles = 0;
     for (const a of zs) for (const b of zs) for (const c of zs) {
       if (!(a < b && b < c)) continue;
       const blue = new Set([a, b, c]);
@@ -149,8 +149,12 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
           const oldDown = (pairs.some((k) => w < k) && orange.some((o) => o <= w))
             || (blue.has(w) && blue.has(w + 1) && orange.some((o) => o < w));
           const oldConflict = oldUp && oldDown;
-          expect(p.reason === 'conflict').toBe(oldConflict);
-          if (oldConflict) conflicts++;
+          // Spec 0147: o branco no azul do meio de três azuis consecutivos não pontua.
+          const battle = b === a + 1 && c === b + 1 && w === b;
+          expect(p.reason === 'battle').toBe(battle);
+          if (battle) battles++;
+          expect(p.reason === 'conflict').toBe(oldConflict && !battle);
+          if (p.reason === 'conflict') conflicts++;
           const three = b === a + 1 && c === b + 1;
           const oldUpScore = oldUp && !oldConflict ? (three && (w === c || w === c + 1) ? 20 : 15) : 0;
           const oldDownScore = oldDown && !oldConflict ? (three && (w === a || w === a - 1) ? 20 : 15) : 0;
@@ -159,19 +163,19 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
           const nearDown = (blue.has(w + 1) && blue.has(w + 2)) || (blue.has(w) && blue.has(w + 1));
           const newUpScore = oldUpScore === 15 && [a, b, c].some((z) => z > w) ? 10 : oldUpScore;
           const newDownScore = oldDownScore === 15 && [a, b, c].some((z) => z < w) ? 10 : oldDownScore;
-          expect([p.up, p.down]).toEqual([nearUp ? newUpScore : 0, nearDown ? newDownScore : 0]);
+          expect([p.up, p.down]).toEqual(battle ? [0, 0] : [nearUp ? newUpScore : 0, nearDown ? newDownScore : 0]);
           if (oldUpScore && !p.up) removedUp++;
           if (oldDownScore && !p.down) removedDown++;
           if (p.up || p.down) scored++;
-          if (pairs.length && !oldConflict && !p.up && !p.down) {
+          if (pairs.length && !oldConflict && !battle && !p.up && !p.down) {
             expect(p.reason).toBe(nearUp || nearDown ? 'divergence' : 'distant');
           }
           expect(score(mirror(l))).toEqual([p.down, p.up]);
         }
       }
     }
-    expect({ total, removedUp, removedDown, scored, conflicts }).toEqual({
-      total: 4480, removedUp: 455, removedDown: 455, scored: 1000, conflicts: 20,
+    expect({ total, removedUp, removedDown, scored, conflicts, battles }).toEqual({
+      total: 4480, removedUp: 475, removedDown: 475, scored: 960, conflicts: 0, battles: 60,
     });
   });
 });

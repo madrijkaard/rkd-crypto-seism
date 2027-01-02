@@ -60,19 +60,20 @@ describe('spec 0144: +10% com círculo azul à frente', () => {
     });
   });
 
-  it('considera o azul distante e o azul consecutivo à frente', () => {
+  it('considera o azul distante e não pontua o cenário de batalha', () => {
     expect(calc([3, [2, 3, 8], [1, 6]])).toMatchObject({ up: 10, down: 0, reason: 'up', blueAhead: true });
     expect(calc(mirror([3, [2, 3, 8], [1, 6]]))).toMatchObject({ up: 0, down: 10, reason: 'down', blueAhead: true });
     expect(calc([4, [2, 3, 5], [8, 1]])).toMatchObject({ up: 10, down: 0, reason: 'up' });
-    expect(calc([4, [3, 4, 5], [7, 8]])).toEqual({ up: 10, down: 0, rules: [3], reason: 'up', blueAhead: true });
-    expect(calc([4, [3, 4, 5], [1, 2]])).toEqual({ up: 0, down: 10, rules: [5], reason: 'down', blueAhead: true });
+    // Spec 0147: o branco no azul do meio de três azuis consecutivos é um cenário de batalha.
+    expect(calc([4, [3, 4, 5], [7, 8]])).toEqual({ up: 0, down: 0, rules: [], reason: 'battle' });
+    expect(calc([4, [3, 4, 5], [1, 2]])).toEqual({ up: 0, down: 0, rules: [], reason: 'battle' });
   });
 
   it('preserva +20% e os casos sem pontuação', () => {
     expect(calc([5, [3, 4, 5], [8, 1]])).toEqual({ up: 20, down: 0, rules: [2, 3], reason: 'up' });
     expect(calc([3, [3, 4, 5], [8, 1]])).toEqual({ up: 0, down: 20, rules: [4, 5], reason: 'down' });
     const zero: [Layout, string][] = [
-      [[4, [3, 4, 5], [2, 7]], 'conflict'],
+      [[4, [3, 4, 5], [2, 7]], 'battle'],
       [[6, [2, 3, 8], [5, 1]], 'distant'],
       [[5, [3, 4, 8], [1, 2]], 'divergence'],
       [[2, [1, 4, 7], [3, 8]], 'inconclusive'],

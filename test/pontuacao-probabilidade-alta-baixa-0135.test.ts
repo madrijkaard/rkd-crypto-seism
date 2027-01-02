@@ -142,18 +142,18 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
     expect(score(mirror(free))).toEqual([0, 15]);
   });
 
-  it('não pontua com o branco afastado do grupo e dá +10% no meio dos 3 azuis', () => {
+  it('não pontua com o branco afastado do grupo nem no meio dos 3 azuis (spec 0147)', () => {
     expect(score([7, [3, 4, 5], [8, 1]])).toEqual([0, 0]);
     expect(score([2, [4, 5, 6], [1, 8]])).toEqual([0, 0]);
-    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([10, 0]);
-    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 10]);
+    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([0, 0]);
+    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 0]);
     expect(score([8, [3, 4, 5], [8, 1]])).toEqual([0, 0]);
   });
 
-  it('mantém o conflito sem pontuação', () => {
+  it('mantém o cenário de batalha sem pontuação (spec 0147)', () => {
     const conflict: Layout = [4, [3, 4, 5], [2, 7]];
     expect(btcPanoramaColumnProbability(col(conflict))).toEqual({
-      up: 0, down: 0, rules: [3, 5], reason: 'conflict',
+      up: 0, down: 0, rules: [], reason: 'battle',
     });
     expect(shown(snap([conflict, twenty, mirror(twenty), fifteen]))).toBe('30% / 20%');
   });

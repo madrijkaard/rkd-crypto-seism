@@ -140,17 +140,17 @@ describe('spec 0132: cálculo das probabilidades', () => {
     expect(btcPanoramaColumnProbability(col(mirror(same)))).toMatchObject({ up: 0, down: 10, rules: [4], blueAhead: true });
   });
 
-  it('não pontua conflito quando alta e baixa são atendidas ao mesmo tempo', () => {
+  it('não pontua o cenário de batalha com laranjas acima e abaixo (spec 0147)', () => {
     const conflict: Layout = [4, [3, 4, 5], [2, 7]];
-    expect(btcPanoramaColumnProbability(col(conflict))).toEqual({ up: 0, down: 0, rules: [3, 5], reason: 'conflict' });
+    expect(btcPanoramaColumnProbability(col(conflict))).toEqual({ up: 0, down: 0, rules: [], reason: 'battle' });
     const s = snap([conflict, image[0], image[0], image[0]]);
     expect(shown(s)).toBe('30% / 0%');
-    expect(btcPanoramaProbabilityTooltip(btcPanoramaProbability(s))).toContain('15min: sem pontuação (conflito entre alta e baixa)');
+    expect(btcPanoramaProbabilityTooltip(btcPanoramaProbability(s))).toContain('15min: sem pontuação (cenário de batalha: preço no azul do meio)');
   });
 
-  it('com o branco no meio de três azuis consecutivos, pontua somente o sentido confirmado', () => {
-    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([10, 0]);
-    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 10]);
+  it('com o branco no meio de três azuis consecutivos, não pontua em nenhum sentido (spec 0147)', () => {
+    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([0, 0]);
+    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 0]);
   });
 
   it('trata o branco em Z8 e Z1', () => {
@@ -204,9 +204,9 @@ describe('spec 0132: cálculo das probabilidades', () => {
     expect(btcPanoramaProbabilityTooltip(p)).toContain('15min: sem pontuação (preço fora das zonas)');
   });
 
-  it('mantém o conflito como único caso possível de alta e baixa simultâneas', () => {
+  it('classifica como batalha somente o branco no meio de três azuis consecutivos', () => {
     const zs = [1, 2, 3, 4, 5, 6, 7, 8];
-    let conflicts = 0;
+    let battles = 0;
     for (const a of zs) for (const b of zs) for (const c of zs) {
       if (!(a < b && b < c)) continue;
       for (const o1 of zs) for (const o2 of zs) {
@@ -214,15 +214,16 @@ describe('spec 0132: cálculo das probabilidades', () => {
         for (const w of zs) {
           const p = btcPanoramaColumnProbability(col([w, [a, b, c], [o1, o2]]));
           expect(p.up + p.down).toBeLessThanOrEqual(20);
-          if (p.reason === 'conflict') {
-            conflicts++;
+          expect(p.reason).not.toBe('conflict');
+          if (p.reason === 'battle') {
+            battles++;
             expect([a, b, c]).toEqual([w - 1, w, w + 1]);
             expect([p.up, p.down]).toEqual([0, 0]);
           }
         }
       }
     }
-    expect(conflicts).toBe(20);
+    expect(battles).toBe(60);
   });
 });
 

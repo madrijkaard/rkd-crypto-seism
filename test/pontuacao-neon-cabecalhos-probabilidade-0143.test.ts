@@ -53,7 +53,7 @@ const noScores: [string, Layout][] = [
   ['inconclusive', [2, [1, 4, 7], [3, 8]]],
   ['divergence', [5, [4, 5, 1], [2, 3]]],
   ['distant', image[0]],
-  ['conflict', image[3]],
+  ['battle', image[3]],
   ['outside', [-1, [4, 5, 3], [6, 1]]],
 ];
 const missing: (BtcPanoramaColumn | undefined)[] = [
@@ -194,7 +194,7 @@ describe('spec 0143: pontuação neon nos cabeçalhos da probabilidade', () => {
   it('reproduz o exemplo do BTCUSDT de 10:34:21', () => {
     const s = imageSnap();
     const p = btcPanoramaProbability(s);
-    expect(p.columns.map((c) => c.reason)).toEqual(['distant', 'down', 'distant', 'conflict']);
+    expect(p.columns.map((c) => c.reason)).toEqual(['distant', 'down', 'distant', 'battle']);
     expect([p.upPct, p.downPct]).toEqual([0, 20]);
     expect(s.columns.map((c) => {
       const v = btcPanoramaColumnScore(c);
