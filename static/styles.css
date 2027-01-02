@@ -434,6 +434,7 @@ td.extreme-var { overflow: visible; }
 #market-panorama-pct { min-width: 0; }
 .panorama-share-up { color: #4dabff; }
 .panorama-share-down { color: #ff9f1c; }
+.panorama-share-indecision { color: #c4c7cf; font-variant-numeric: tabular-nums; }
 .panorama-share-separator { color: #ffffff; }
 #btc-panorama-meta { color: var(--muted); font-size: 12px; }
 #btc-panorama-close { margin-left: auto; width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }

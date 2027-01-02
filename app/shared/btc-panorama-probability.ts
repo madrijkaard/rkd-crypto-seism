@@ -1,4 +1,4 @@
-// Specs 0132, 0135, 0136 e 0144: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
+// Specs 0132, 0135, 0136, 0144 e 0146: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
 import {
   BTC_PANORAMA_COLUMNS,
   BTC_PANORAMA_TITLE,
@@ -30,6 +30,8 @@ export interface BtcPanoramaColumnProbability {
 export interface BtcPanoramaProbability {
   upPct: number | undefined;
   downPct: number | undefined;
+  /** Spec 0146: o que falta para 100%. */
+  indecisionPct: number | undefined;
   columns: (BtcPanoramaColumnProbability & { timeframe: string; label: string; column?: BtcPanoramaColumn })[];
   complete: boolean;
 }
@@ -93,9 +95,12 @@ export function btcPanoramaProbability(snapshot: BtcPanoramaSnapshot | undefined
     return { ...btcPanoramaColumnProbability(column), timeframe: def.timeframe, label: def.label, column };
   });
   const complete = columns.every((c) => c.reason !== 'missing');
+  const upPct = complete ? columns.reduce((sum, c) => sum + c.up, 0) : undefined;
+  const downPct = complete ? columns.reduce((sum, c) => sum + c.down, 0) : undefined;
   return {
-    upPct: complete ? columns.reduce((sum, c) => sum + c.up, 0) : undefined,
-    downPct: complete ? columns.reduce((sum, c) => sum + c.down, 0) : undefined,
+    upPct,
+    downPct,
+    indecisionPct: upPct !== undefined && downPct !== undefined ? 100 - upPct - downPct : undefined,
     columns,
     complete,
   };
@@ -143,7 +148,7 @@ function loadingColumn(column: BtcPanoramaColumn | undefined): boolean {
 export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string {
   let summary: string;
   if (p.complete) {
-    summary = 'Probabilidade de alta: ' + formatBtcPanoramaPct(p.upPct) + ' · Probabilidade de baixa: ' + formatBtcPanoramaPct(p.downPct);
+    summary = 'Probabilidade de alta: ' + formatBtcPanoramaPct(p.upPct) + ' · Indecisão: ' + formatBtcPanoramaPct(p.indecisionPct) + ' · Probabilidade de baixa: ' + formatBtcPanoramaPct(p.downPct);
   } else {
     const missing = p.columns.filter((c) => c.reason === 'missing');
     summary = missing.every((c) => loadingColumn(c.column))
@@ -170,7 +175,7 @@ export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string
     }
     lines.push(c.label + ': ' + text);
   }
-  lines.push('Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.');
+  lines.push('Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Indecisão é o que falta para 100%: 100% − alta − baixa.');
   lines.push('Clique para abrir');
   return lines.join('\n');
 }

@@ -272,9 +272,14 @@ function updateProbabilityCell(v: RowView, row: MonitorRow, snap: MonitorSnapsho
     const sep = document.createElement('span');
     sep.className = 'panorama-share-separator';
     sep.textContent = ' / ';
+    const indecision = document.createElement('span');
+    indecision.className = 'panorama-share-indecision';
+    const sep2 = document.createElement('span');
+    sep2.className = 'panorama-share-separator';
+    sep2.textContent = ' / ';
     const down = document.createElement('span');
     down.className = 'panorama-share-down';
-    pct.append(up, sep, down);
+    pct.append(up, sep, indecision, sep2, down);
     button.append(pct);
     td.replaceChildren(button);
     td.title = '';
@@ -284,10 +289,12 @@ function updateProbabilityCell(v: RowView, row: MonitorRow, snap: MonitorSnapsho
   const ready = row.status === 'ok' && p.complete;
   const upText = ready ? formatBtcPanoramaPct(p.upPct) : '—';
   const downText = ready ? formatBtcPanoramaPct(p.downPct) : '—';
+  const indecisionText = ready ? formatBtcPanoramaPct(p.indecisionPct) : '—';
   const key = upText + '|' + downText;
   if (td.dataset.probability !== key) {
     td.dataset.probability = key;
     button.querySelector<HTMLSpanElement>('.panorama-share-up')!.textContent = upText;
+    button.querySelector<HTMLSpanElement>('.panorama-share-indecision')!.textContent = indecisionText;
     button.querySelector<HTMLSpanElement>('.panorama-share-down')!.textContent = downText;
   }
   const tip = row.symbol + '\n' + btcPanoramaProbabilityTooltip(p);
@@ -1979,11 +1986,13 @@ panoramaIcon.innerHTML = BTC_PANORAMA_ICON;
 // Spec 0132: percentuais do botão, atualizados com o modal aberto ou fechado.
 const panoramaPctEl = $<HTMLSpanElement>('#market-panorama-pct');
 const panoramaUpEl = panoramaPctEl.querySelector<HTMLSpanElement>('.panorama-share-up')!;
+const panoramaIndecisionEl = panoramaPctEl.querySelector<HTMLSpanElement>('.panorama-share-indecision')!;
 const panoramaDownEl = panoramaPctEl.querySelector<HTMLSpanElement>('.panorama-share-down')!;
 
 function renderBtcPanoramaProbability(snap: MonitorSnapshot): void {
   const p = btcPanoramaProbability(snap.btcPanorama);
   setShareText(panoramaUpEl, formatBtcPanoramaPct(p.upPct));
+  setShareText(panoramaIndecisionEl, formatBtcPanoramaPct(p.indecisionPct));
   setShareText(panoramaDownEl, formatBtcPanoramaPct(p.downPct));
   setTip(panoramaBtn, btcPanoramaProbabilityTooltip(p));
 }
