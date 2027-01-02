@@ -143,6 +143,7 @@ export function evaluateAlarmBlock(
     if (!ok) return false;
   }
   if (block.probability.enabled) {
+    // Spec 0145: limites de probabilidade de 10 a 80; sempre maior ou igual.
     if (!meetsThreshold(v.probabilityUp, block.probability.upMin)) return false;
     if (!meetsThreshold(v.probabilityDown, block.probability.downMin)) return false;
   }

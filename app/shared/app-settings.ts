@@ -38,8 +38,12 @@ export interface OverboughtOversoldSetting {
   enabled: boolean;
   criterion: OverboughtVsOversold;
 }
+/** Spec 0145: limites possíveis da Probabilidade de Alta ou Baixa. */
+export const PROBABILITY_THRESHOLDS: readonly number[] = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80];
+
 export interface ProbabilitySetting {
   enabled: boolean;
+  /** Limites de 10 a 80, de 5 em 5. A condição é sempre maior ou igual. */
   upMin: number;
   downMin: number;
 }
@@ -81,7 +85,7 @@ export function defaultAlarmBlock(side: AlarmSide): AlarmBlockSettings {
       : { enabled: true, level5VsLevel1: 'level1>level5', level4VsLevel2: 'level2>level4' },
     accumulation2: { enabled: false, aboveVsBelow: side === 'buy' ? 'above>below' : 'below>above' },
     overboughtOversold: { enabled: false, criterion: side === 'buy' ? 'overbought>oversold' : 'oversold>overbought' },
-    probability: { enabled: false, upMin: 1, downMin: 1 },
+    probability: { enabled: false, upMin: 10, downMin: 10 },
     weather: { enabled: false, min: 1 },
   };
 }
@@ -122,6 +126,12 @@ function normalizeThreshold(raw: unknown, fallback: ThresholdSetting, field: str
   };
 }
 
+/** Spec 0145: arredonda para cima os limites antigos de 1 a 100, até no máximo 80. */
+export function normalizeProbabilityThreshold(value: unknown, field: string, issues: string[]): number {
+  const previous = pick(value, isValidThreshold, 10, field, issues);
+  return PROBABILITY_THRESHOLDS.find((n) => n >= previous) ?? 80;
+}
+
 // Spec 0142: as chaves antigas support e resistance de cada bloco são ignoradas.
 function normalizeBlock(raw: unknown, side: AlarmSide, issues: string[]): AlarmBlockSettings {
   const d = defaultAlarmBlock(side);
@@ -157,8 +167,8 @@ function normalizeBlock(raw: unknown, side: AlarmSide, issues: string[]): AlarmB
     },
     probability: {
       enabled: pick(pr?.enabled, isBoolean, d.probability.enabled, field + '.probability.enabled', issues),
-      upMin: pick(pr?.upMin, isValidThreshold, d.probability.upMin, field + '.probability.upMin', issues),
-      downMin: pick(pr?.downMin, isValidThreshold, d.probability.downMin, field + '.probability.downMin', issues),
+      upMin: normalizeProbabilityThreshold(pr?.upMin, field + '.probability.upMin', issues),
+      downMin: normalizeProbabilityThreshold(pr?.downMin, field + '.probability.downMin', issues),
     },
     weather: normalizeThreshold(raw.weather, d.weather, field + '.weather', issues),
   };

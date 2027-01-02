@@ -1,5 +1,5 @@
 import {
-  THEME_IDS,
+  PROBABILITY_THRESHOLDS, THEME_IDS,
   THEME_LABELS,
   cloneAppSettings,
   defaultAlarmBlock,
@@ -2308,6 +2308,20 @@ function thresholdSelect(value: number, onChange: (v: number) => void): HTMLSele
   return select;
 }
 
+/** Spec 0145: somente os valores possíveis da Probabilidade de Alta ou Baixa. */
+function probabilitySelect(value: number, onChange: (v: number) => void): HTMLSelectElement {
+  const select = document.createElement('select');
+  for (const n of PROBABILITY_THRESHOLDS) {
+    const option = document.createElement('option');
+    option.value = String(n);
+    option.textContent = n + '%';
+    select.append(option);
+  }
+  select.value = String(value);
+  select.addEventListener('change', () => onChange(Number(select.value)));
+  return select;
+}
+
 function pointsSelect(value: number, onChange: (v: number) => void): HTMLSelectElement {
   const select = thresholdSelect(value, onChange);
   for (const option of Array.from(select.options)) option.textContent = option.value;
@@ -2446,8 +2460,8 @@ function blockRows(side: AlarmSide): SettingsRowSpec[] {
       name: 'Probabilidade de Alta ou Baixa',
       enabled: block.probability.enabled,
       fields: (fields) => {
-        fields.append(labeled('Alta ', thresholdSelect(block.probability.upMin, (v) => { block.probability.upMin = v; })));
-        fields.append(labeled('Baixa ', thresholdSelect(block.probability.downMin, (v) => { block.probability.downMin = v; })));
+        fields.append(labeled('Alta ', probabilitySelect(block.probability.upMin, (v) => { block.probability.upMin = v; })));
+        fields.append(labeled('Baixa ', probabilitySelect(block.probability.downMin, (v) => { block.probability.downMin = v; })));
       },
       reset: () => { block.probability = { ...defaults.probability }; },
       setEnabled: (enabled) => { block.probability.enabled = enabled; },
