@@ -6,6 +6,8 @@ import { ConfigError, loadConfig, resolveConfigPath } from '../config/app-config
 import { capabilitiesLookup, createSource, listExchanges } from '../sources/registry';
 import { ZoneMonitor } from '../monitor/zone-monitor';
 import { IPC } from '../shared/bridge-types';
+import { readAppSettings, saveAppSettings } from '../config/app-settings-store';
+import { THEME_BACKGROUNDS, isThemeId, type ThemeId } from '../shared/app-settings';
 import { consoleLogger as log } from '../logging/logger';
 import { loadMarketData } from '../marketcap/coinmarketcap';
 
@@ -37,13 +39,13 @@ let win: BrowserWindow | undefined;
 /** Intervalo mínimo entre envios de snapshot para a tela durante a carga (ms). */
 const PUSH_THROTTLE_MS = 150;
 
-function createWindow(): BrowserWindow {
+function createWindow(startupTheme: ThemeId = 'dark-default'): BrowserWindow {
   const w = new BrowserWindow({
     width: 1280,
     height: 900,
     minWidth: 900,
     minHeight: 500,
-    backgroundColor: '#131722',
+    backgroundColor: THEME_BACKGROUNDS[startupTheme],
     title: 'Crypto Seism',
     ...(fs.existsSync(WINDOW_ICON) ? { icon: WINDOW_ICON } : {}),
     show: true,
@@ -155,6 +157,23 @@ app.whenReady().then(async () => {
   const marketDataPromise = loadMarketData(config.symbols, config.marketCap?.cmcIds, fetch, log);
   const marketCapsPromise = marketDataPromise.then((data) => data.marketCaps);
 
+  // Spec 0141: configurações de tema e alerta sonoro.
+  ipcMain.handle(IPC.getSettings, () => {
+    const loaded = readAppSettings(configPath);
+    for (const issue of loaded.issues) log.warn('Configurações: ' + issue);
+    return loaded.settings;
+  });
+  ipcMain.handle(IPC.saveSettings, (_e, raw: unknown) => {
+    try {
+      const saved = saveAppSettings(configPath, raw);
+      if (win && !win.isDestroyed()) win.setBackgroundColor(THEME_BACKGROUNDS[saved.theme]);
+      return { ok: true, settings: saved };
+    } catch (err) {
+      log.error('Falha ao salvar as configurações: ' + String(err));
+      return { ok: false, error: (err as Error).message };
+    }
+  });
+
   ipcMain.handle(IPC.getSnapshot, () => m.getSnapshot());
   ipcMain.handle(IPC.getMarketCaps, () => marketCapsPromise);
   ipcMain.handle(IPC.getCryptoLogos, async () => (await marketDataPromise).logos);
@@ -174,7 +193,7 @@ app.whenReady().then(async () => {
     return true;
   });
 
-  win = createWindow();
+  win = createWindow(readAppSettings(configPath).settings.theme);
   win.on('closed', () => {
     win = undefined;
   });

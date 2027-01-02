@@ -33,6 +33,10 @@
         <span class="btc-queue-cell" data-pos="14"></span>
       </div>
     </div>
+    <!-- Spec 0141: botão de configurações no extremo direito da linha do tempo gráfico. -->
+    <button type="button" id="settings-open" class="settings-open" title="Configurações" aria-label="Configurações" aria-haspopup="dialog" aria-controls="settings-modal">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
   </header>
   <!-- Spec 0040, 0041, 0043 e 0044; spec 0048: linha de status com o texto à esquerda e, na extrema direita, os ícones na ordem compra (Touro), venda (Urso), Suporte, Resistência, Sobrecomprado, Sobrevendido, Lateralização, Zona de Acumulação e previsão do tempo. Spec 0071: nova ordem ..., Resistência, Sobrevendido, Lateralização, Sobrecomprado, Zona de Acumulação e previsão do tempo. Spec 0092: o botão de Lateralização foi removido; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas e previsão do tempo. Spec 0107: a linha de status tem 12 indicadores, e a previsão do tempo foi movida para a última posição, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, pilha, camadas, Top 50 Marketcap vs BTC, Acumulação em 2 Zonas mais Ativas e previsão do tempo. Spec 0118: a tela aberta pelo botão da pilha foi removida, junto com esse botão; a linha de status tem 11 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Criptos em Sobrecompra ou Sobrevenda), Top 50 Marketcap vs BTC, Acumulação em 2 Zonas mais Ativas e previsão do tempo. Spec 0120: a tela "Top 50 Marketcap vs BTC" foi removida, junto com seu botão; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Zona de Acumulação, camadas (Criptos em Sobrecompra ou Sobrevenda), Acumulação em 2 Zonas mais Ativas e previsão do tempo. Spec 0125: a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Sobrevendido, Sobrecomprado, Acumulação em 3 Zonas mais Ativas, Acumulação em 2 Zonas mais Ativas, camadas (Criptos em Sobrecompra ou Sobrevenda) e previsão do tempo. Spec 0130: os botões Sobrevendido e Sobrecomprado e seus filtros foram removidos; a linha de status tem 10 indicadores, na ordem Touro, Urso, Suporte, Resistência, Acumulação em 3 Zonas, Acumulação em 2 Zonas, camadas (Criptos em Sobrecompra ou Sobrevenda), Panorama do BTCUSDT, Agressão de Compra e Venda a Mercado e previsão do tempo. Spec 0131: a tela "Agressão de Compra e Venda a Mercado" e seu botão foram removidos; a linha de status tem 9 indicadores, na ordem Touro, Urso, Suporte, Resistência, Acumulação em 3 Zonas, Acumulação em 2 Zonas, camadas (Criptos em Sobrecompra ou Sobrevenda), Panorama do BTCUSDT e previsão do tempo. Spec 0132: o botão do Panorama do BTCUSDT passou a mostrar os percentuais de alta (azul) e de baixa (laranja), mantendo os 9 indicadores e a previsão do tempo por último. Spec 0133: a tela aberta por esse botão passou a se chamar "Probabilidade de Alta ou Baixa", mantendo os 9 indicadores e a previsão do tempo por último. -->
   <div class="status"><span id="status-label"></span>
@@ -144,6 +148,21 @@
         <button type="button" id="btc-panorama-close" class="reservoir-close" aria-label="Fechar">×</button>
       </div>
       <div id="btc-panorama-body" class="reservoir-body"></div>
+    </div>
+  </div>
+  <!-- Spec 0141: modal de configurações, com as sessões Tema e Alerta sonoro. -->
+  <div id="settings-backdrop" class="reservoir-backdrop" hidden>
+    <div id="settings-modal" class="reservoir-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="reservoir-head">
+        <h2 id="settings-title">Configurações</h2>
+        <button type="button" id="settings-close" class="reservoir-close" aria-label="Fechar">×</button>
+      </div>
+      <div id="settings-body" class="reservoir-body settings-body"></div>
+      <div class="settings-footer">
+        <span id="settings-error" class="settings-error" role="alert" hidden></span>
+        <button type="button" id="settings-cancel" class="settings-btn">Cancelar</button>
+        <button type="button" id="settings-save" class="settings-btn settings-btn-primary">Salvar</button>
+      </div>
     </div>
   </div>
   <div id="tooltip" class="tooltip" hidden></div>

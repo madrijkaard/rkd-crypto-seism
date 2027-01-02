@@ -1,3 +1,4 @@
+import type { AppSettings } from './app-settings';
 import type { MonitorSnapshot } from './monitor-types';
 import type { MarketCaps } from './market-cap-sort';
 import type { CryptoLogos } from './crypto-logos';
@@ -16,6 +17,16 @@ export interface SeismApi {
   /** Spec 0137: informa a cripto cujo modal foi aberto pela tabela, ou null ao fechar. */
   setCryptoPanoramaOpen(symbol: string | null): Promise<void>;
   onSnapshot(listener: (snapshot: MonitorSnapshot) => void): () => void;
+  /** Spec 0141: tema e alerta sonoro salvos. */
+  getSettings(): Promise<AppSettings>;
+  /** Spec 0141: grava tema e alerta sonoro no arquivo de configuração. */
+  saveSettings(settings: AppSettings): Promise<SaveSettingsResult>;
+}
+
+export interface SaveSettingsResult {
+  ok: boolean;
+  settings?: AppSettings;
+  error?: string;
 }
 
 export const IPC = {
@@ -26,4 +37,6 @@ export const IPC = {
   getCryptoLogos: 'cryptologos:get',
   setBtcPanorama: 'monitor:set-btc-panorama',
   setCryptoPanorama: 'monitor:set-crypto-panorama',
+  getSettings: 'settings:get',
+  saveSettings: 'settings:save',
 } as const;

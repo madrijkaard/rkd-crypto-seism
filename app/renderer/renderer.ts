@@ -1,3 +1,13 @@
+import {
+  THEME_IDS,
+  THEME_LABELS,
+  cloneAppSettings,
+  defaultAlarmBlock,
+  defaultAppSettings,
+  type AlarmSide,
+  type AppSettings,
+  type ThemeId,
+} from '../shared/app-settings.js';
 // Tela de monitoramento de zonas (processo de renderização, sem acesso ao Node).
 import { sortRows, SortDir, SortKey } from '../shared/table-sort.js';
 import { hasMarketCaps, marketCapRankMap, sortByMarketCap, MarketCaps } from '../shared/market-cap-sort.js';
@@ -1002,7 +1012,7 @@ function playMarketSoundAlarm(signal: MarketSoundSignal): void {
 function checkMarketSoundAlarm(snap: MonitorSnapshot): void {
   const { done, total } = snap.progress;
   if (snap.loading || total <= 0 || done < total) return;
-  const signal = marketSoundAlarmGate.check(snap.rows, Date.now());
+  const signal = marketSoundAlarmGate.check(snap, Date.now(), savedSettings.soundAlarm);
   if (signal) playMarketSoundAlarm(signal);
 }
 
@@ -2190,3 +2200,328 @@ document.getElementById('rows')!.addEventListener('click', (ev) => {
   ev.stopPropagation();
   openBtcPanorama(symbol, button);
 });
+
+// ---------------------------------------------------------------------------
+// Spec 0141: modal de configurações, temas e alerta sonoro configurável.
+
+let savedSettings: AppSettings = defaultAppSettings();
+let draftSettings: AppSettings = cloneAppSettings(savedSettings);
+let settingsOpen = false;
+
+const settingsOpenBtn = $<HTMLButtonElement>('#settings-open');
+const settingsBackdrop = $<HTMLDivElement>('#settings-backdrop');
+const settingsCloseBtn = $<HTMLButtonElement>('#settings-close');
+const settingsCancelBtn = $<HTMLButtonElement>('#settings-cancel');
+const settingsSaveBtn = $<HTMLButtonElement>('#settings-save');
+const settingsBody = $<HTMLDivElement>('#settings-body');
+const settingsError = $<HTMLSpanElement>('#settings-error');
+
+const SETTINGS_THEME_SWATCHES: Record<ThemeId, [string, string, string, string]> = {
+  'dark-default': ['#131722', '#1e222d', '#d1d4dc', '#2962ff'],
+  'dark-graphite': ['#121212', '#1e1e1e', '#e0e0e0', '#4dabff'],
+  'dark-deep-blue': ['#0b1220', '#111a2e', '#d6e0f0', '#38bdf8'],
+};
+
+function applyTheme(theme: ThemeId): void {
+  if (theme === 'dark-default') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', theme);
+}
+
+function settingsIcon(svg: string): HTMLSpanElement {
+  const span = document.createElement('span');
+  span.className = 'signal-share-icon';
+  span.innerHTML = svg;
+  return span;
+}
+
+function thresholdSelect(value: number, onChange: (v: number) => void): HTMLSelectElement {
+  const select = document.createElement('select');
+  for (let n = 1; n <= 100; n++) {
+    const option = document.createElement('option');
+    option.value = String(n);
+    option.textContent = n + '%';
+    select.append(option);
+  }
+  select.value = String(value);
+  select.addEventListener('change', () => onChange(Number(select.value)));
+  return select;
+}
+
+function pointsSelect(value: number, onChange: (v: number) => void): HTMLSelectElement {
+  const select = thresholdSelect(value, onChange);
+  for (const option of Array.from(select.options)) option.textContent = option.value;
+  return select;
+}
+
+function radioGroup<T extends string>(
+  name: string,
+  options: [T, string][],
+  value: T,
+  onChange: (v: T) => void,
+): HTMLSpanElement {
+  const group = document.createElement('span');
+  group.className = 'settings-radio-group';
+  for (const [optionValue, label] of options) {
+    const wrap = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = optionValue;
+    input.checked = optionValue === value;
+    input.addEventListener('change', () => { if (input.checked) onChange(optionValue); });
+    wrap.append(input, document.createTextNode(label));
+    group.append(wrap);
+  }
+  return group;
+}
+
+function labeled(text: string, control: HTMLElement): HTMLLabelElement {
+  const label = document.createElement('label');
+  if (text) label.append(document.createTextNode(text));
+  label.append(control);
+  return label;
+}
+
+interface SettingsRowSpec {
+  icons: string[];
+  name: string;
+  enabled: boolean;
+  fields: (fields: HTMLDivElement) => void;
+  reset: () => void;
+  setEnabled: (enabled: boolean) => void;
+}
+
+function settingsRow(spec: SettingsRowSpec): HTMLDivElement {
+  const row = document.createElement('div');
+  row.className = 'settings-row' + (spec.enabled ? '' : ' is-disabled');
+  const icons = document.createElement('span');
+  icons.className = 'settings-icons';
+  for (const svg of spec.icons) icons.append(settingsIcon(svg));
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.checked = spec.enabled;
+  check.setAttribute('aria-label', 'Habilitar ' + spec.name);
+  const name = document.createElement('span');
+  name.className = 'settings-name';
+  name.textContent = spec.name;
+  const fields = document.createElement('div');
+  fields.className = 'settings-fields';
+  spec.fields(fields);
+  const setDisabled = (disabled: boolean): void => {
+    row.classList.toggle('is-disabled', disabled);
+    for (const el of Array.from(fields.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select'))) el.disabled = disabled;
+  };
+  setDisabled(!spec.enabled);
+  check.addEventListener('change', () => {
+    // Desmarcar ou marcar volta os campos desta linha ao padrão.
+    spec.reset();
+    spec.setEnabled(check.checked);
+    renderSettingsForm();
+  });
+  row.append(icons, check, name, fields);
+  return row;
+}
+
+function blockRows(side: AlarmSide): SettingsRowSpec[] {
+  const block = draftSettings.soundAlarm[side];
+  const defaults = defaultAlarmBlock(side);
+  const prefix = side + '-';
+  const threshold = (key: 'bull' | 'bear' | 'support' | 'resistance' | 'weather', icons: string[], name: string): SettingsRowSpec => ({
+    icons,
+    name,
+    enabled: block[key].enabled,
+    fields: (fields) => fields.append(labeled('', thresholdSelect(block[key].min, (v) => { block[key].min = v; }))),
+    reset: () => { block[key] = { ...defaults[key] }; },
+    setEnabled: (enabled) => { block[key].enabled = enabled; },
+  });
+  return [
+    threshold('bull', [SIGNAL_ICONS.bull], 'Touro'),
+    threshold('bear', [SIGNAL_ICONS.bear], 'Urso'),
+    threshold('support', [SUPPORT_RESISTANCE_ICONS.support], 'Suporte'),
+    threshold('resistance', [SUPPORT_RESISTANCE_ICONS.resistance], 'Resistência'),
+    {
+      icons: [ACCUMULATION_ICON],
+      name: 'Acumulação em 3 Zonas mais Ativas',
+      enabled: block.accumulation3.enabled,
+      fields: (fields) => {
+        fields.append(radioGroup(prefix + 'a3-51', [
+          ['level5>level1', 'Nível 5 > Nível 1'],
+          ['level1>level5', 'Nível 1 > Nível 5'],
+        ], block.accumulation3.level5VsLevel1, (v) => { block.accumulation3.level5VsLevel1 = v; }));
+        fields.append(radioGroup(prefix + 'a3-42', [
+          ['level4>level2', 'Nível 4 > Nível 2'],
+          ['level2>level4', 'Nível 2 > Nível 4'],
+        ], block.accumulation3.level4VsLevel2, (v) => { block.accumulation3.level4VsLevel2 = v; }));
+      },
+      reset: () => { block.accumulation3 = { ...defaults.accumulation3 }; },
+      setEnabled: (enabled) => { block.accumulation3.enabled = enabled; },
+    },
+    {
+      icons: [EXPECTATION_RESERVOIR_ICON],
+      name: 'Acumulação em 2 Zonas mais Ativas',
+      enabled: block.accumulation2.enabled,
+      fields: (fields) => {
+        fields.append(radioGroup(prefix + 'a2', [
+          ['above>below', 'Acima > Abaixo'],
+          ['below>above', 'Abaixo > Acima'],
+        ], block.accumulation2.aboveVsBelow, (v) => { block.accumulation2.aboveVsBelow = v; }));
+      },
+      reset: () => { block.accumulation2 = { ...defaults.accumulation2 }; },
+      setEnabled: (enabled) => { block.accumulation2.enabled = enabled; },
+    },
+    {
+      icons: [LAYERS_ICON],
+      name: 'Criptos em Sobrecompra ou Sobrevenda',
+      enabled: block.overboughtOversold.enabled,
+      fields: (fields) => {
+        fields.append(radioGroup(prefix + 'oo', [
+          ['overbought>oversold', 'Sobrecompra > Sobrevenda'],
+          ['oversold>overbought', 'Sobrevenda > Sobrecompra'],
+        ], block.overboughtOversold.criterion, (v) => { block.overboughtOversold.criterion = v; }));
+      },
+      reset: () => { block.overboughtOversold = { ...defaults.overboughtOversold }; },
+      setEnabled: (enabled) => { block.overboughtOversold.enabled = enabled; },
+    },
+    {
+      icons: [BTC_PANORAMA_ICON],
+      name: 'Probabilidade de Alta ou Baixa',
+      enabled: block.probability.enabled,
+      fields: (fields) => {
+        fields.append(labeled('Alta ', thresholdSelect(block.probability.upMin, (v) => { block.probability.upMin = v; })));
+        fields.append(labeled('Baixa ', thresholdSelect(block.probability.downMin, (v) => { block.probability.downMin = v; })));
+      },
+      reset: () => { block.probability = { ...defaults.probability }; },
+      setEnabled: (enabled) => { block.probability.enabled = enabled; },
+    },
+    threshold('weather', [WEATHER_ICONS[1]], 'Condição do Tempo'),
+  ];
+}
+
+function renderSettingsForm(): void {
+  settingsBody.replaceChildren();
+
+  const themeSection = document.createElement('section');
+  themeSection.className = 'settings-section';
+  const themeTitle = document.createElement('h3');
+  themeTitle.textContent = 'Tema';
+  const themes = document.createElement('div');
+  themes.className = 'settings-themes';
+  for (const id of THEME_IDS) {
+    const label = document.createElement('label');
+    label.className = 'settings-theme';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'settings-theme';
+    input.value = id;
+    input.checked = draftSettings.theme === id;
+    input.addEventListener('change', () => {
+      if (!input.checked) return;
+      draftSettings.theme = id;
+      applyTheme(id);
+    });
+    const swatches = document.createElement('span');
+    swatches.className = 'settings-swatches';
+    for (const color of SETTINGS_THEME_SWATCHES[id]) {
+      const sw = document.createElement('span');
+      sw.className = 'settings-swatch';
+      sw.style.background = color;
+      swatches.append(sw);
+    }
+    label.append(input, document.createTextNode(THEME_LABELS[id]), swatches);
+    themes.append(label);
+  }
+  themeSection.append(themeTitle, themes);
+
+  const alarmSection = document.createElement('section');
+  alarmSection.className = 'settings-section';
+  const alarmTitle = document.createElement('h3');
+  alarmTitle.textContent = 'Alerta sonoro';
+  const shared = document.createElement('div');
+  shared.className = 'settings-shared';
+  const sharedTitle = document.createElement('h4');
+  sharedTitle.textContent = 'Diferença Suporte × Resistência';
+  const note = document.createElement('p');
+  note.className = 'settings-note';
+  note.textContent = 'Vale para os dois alarmes: Compra quando Suporte − Resistência ≥ N; Venda quando Resistência − Suporte ≥ N.';
+  const diff = draftSettings.soundAlarm.supportResistanceDiff;
+  shared.append(sharedTitle, note, settingsRow({
+    icons: [SUPPORT_RESISTANCE_ICONS.support, SUPPORT_RESISTANCE_ICONS.resistance],
+    name: 'Diferença mínima (pontos)',
+    enabled: diff.enabled,
+    fields: (fields) => fields.append(labeled('', pointsSelect(diff.min, (v) => { diff.min = v; }))),
+    reset: () => { draftSettings.soundAlarm.supportResistanceDiff = { enabled: true, min: 25 }; },
+    setEnabled: (enabled) => { draftSettings.soundAlarm.supportResistanceDiff.enabled = enabled; },
+  }));
+
+  const grid = document.createElement('div');
+  grid.className = 'settings-alarm-grid';
+  for (const side of ['buy', 'sell'] as AlarmSide[]) {
+    const block = document.createElement('div');
+    block.className = 'settings-block';
+    block.dataset.side = side;
+    const h = document.createElement('h4');
+    h.textContent = side === 'buy' ? 'Compra' : 'Venda';
+    block.append(h);
+    for (const spec of blockRows(side)) block.append(settingsRow(spec));
+    grid.append(block);
+  }
+  alarmSection.append(alarmTitle, shared, grid);
+  settingsBody.append(themeSection, alarmSection);
+}
+
+function openSettings(): void {
+  draftSettings = cloneAppSettings(savedSettings);
+  settingsError.hidden = true;
+  settingsError.textContent = '';
+  renderSettingsForm();
+  settingsOpen = true;
+  settingsBackdrop.hidden = false;
+  settingsCloseBtn.focus();
+}
+
+function closeSettings(revertTheme: boolean): void {
+  if (revertTheme) applyTheme(savedSettings.theme);
+  settingsOpen = false;
+  settingsBackdrop.hidden = true;
+  settingsOpenBtn.focus();
+}
+
+async function saveSettings(): Promise<void> {
+  settingsSaveBtn.disabled = true;
+  try {
+    const result = await window.seism.saveSettings(cloneAppSettings(draftSettings));
+    if (!result.ok || !result.settings) {
+      settingsError.textContent = 'Não foi possível salvar as configurações.' + (result.error ? ' ' + result.error : '');
+      settingsError.hidden = false;
+      return;
+    }
+    savedSettings = cloneAppSettings(result.settings);
+    applyTheme(savedSettings.theme);
+    closeSettings(false);
+  } catch (err) {
+    settingsError.textContent = 'Não foi possível salvar as configurações.';
+    settingsError.hidden = false;
+    console.error('Falha ao salvar as configurações:', err);
+  } finally {
+    settingsSaveBtn.disabled = false;
+  }
+}
+
+settingsOpenBtn.addEventListener('click', () => openSettings());
+settingsCloseBtn.addEventListener('click', () => closeSettings(true));
+settingsCancelBtn.addEventListener('click', () => closeSettings(true));
+settingsSaveBtn.addEventListener('click', () => { void saveSettings(); });
+settingsBackdrop.addEventListener('click', (ev) => {
+  if (ev.target === settingsBackdrop) closeSettings(true);
+});
+document.addEventListener('keydown', (ev) => {
+  if (settingsOpen && ev.key === 'Escape') {
+    ev.preventDefault();
+    closeSettings(true);
+  }
+});
+
+void window.seism.getSettings().then((settings) => {
+  savedSettings = cloneAppSettings(settings);
+  applyTheme(savedSettings.theme);
+}).catch((err) => console.error('Falha ao carregar as configurações:', err));
