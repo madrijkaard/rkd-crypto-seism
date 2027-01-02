@@ -2326,7 +2326,7 @@ function blockRows(side: AlarmSide): SettingsRowSpec[] {
   const block = draftSettings.soundAlarm[side];
   const defaults = defaultAlarmBlock(side);
   const prefix = side + '-';
-  const threshold = (key: 'bull' | 'bear' | 'support' | 'resistance' | 'weather', icons: string[], name: string): SettingsRowSpec => ({
+  const threshold = (key: 'bull' | 'bear' | 'weather', icons: string[], name: string): SettingsRowSpec => ({
     icons,
     name,
     enabled: block[key].enabled,
@@ -2337,8 +2337,6 @@ function blockRows(side: AlarmSide): SettingsRowSpec[] {
   return [
     threshold('bull', [SIGNAL_ICONS.bull], 'Touro'),
     threshold('bear', [SIGNAL_ICONS.bear], 'Urso'),
-    threshold('support', [SUPPORT_RESISTANCE_ICONS.support], 'Suporte'),
-    threshold('resistance', [SUPPORT_RESISTANCE_ICONS.resistance], 'Resistência'),
     {
       icons: [ACCUMULATION_ICON],
       name: 'Acumulação em 3 Zonas mais Ativas',

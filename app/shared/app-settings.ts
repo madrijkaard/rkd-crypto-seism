@@ -46,8 +46,6 @@ export interface ProbabilitySetting {
 export interface AlarmBlockSettings {
   bull: ThresholdSetting;
   bear: ThresholdSetting;
-  support: ThresholdSetting;
-  resistance: ThresholdSetting;
   accumulation3: Accumulation3Setting;
   accumulation2: Accumulation2Setting;
   overboughtOversold: OverboughtOversoldSetting;
@@ -65,11 +63,6 @@ export interface AppSettings {
   soundAlarm: SoundAlarmSettings;
 }
 
-export const ALARM_BLOCK_KEYS = [
-  'bull', 'bear', 'support', 'resistance', 'accumulation3', 'accumulation2', 'overboughtOversold', 'probability', 'weather',
-] as const;
-export type AlarmBlockKey = (typeof ALARM_BLOCK_KEYS)[number];
-
 export function isThemeId(value: unknown): value is ThemeId {
   return typeof value === 'string' && (THEME_IDS as readonly string[]).includes(value);
 }
@@ -83,8 +76,6 @@ export function defaultAlarmBlock(side: AlarmSide): AlarmBlockSettings {
   return {
     bull: { enabled: false, min: 1 },
     bear: { enabled: false, min: 1 },
-    support: { enabled: false, min: 1 },
-    resistance: { enabled: false, min: 1 },
     accumulation3: side === 'buy'
       ? { enabled: true, level5VsLevel1: 'level5>level1', level4VsLevel2: 'level4>level2' }
       : { enabled: true, level5VsLevel1: 'level1>level5', level4VsLevel2: 'level2>level4' },
@@ -131,6 +122,7 @@ function normalizeThreshold(raw: unknown, fallback: ThresholdSetting, field: str
   };
 }
 
+// Spec 0142: as chaves antigas support e resistance de cada bloco são ignoradas.
 function normalizeBlock(raw: unknown, side: AlarmSide, issues: string[]): AlarmBlockSettings {
   const d = defaultAlarmBlock(side);
   if (raw === undefined) return d;
@@ -150,8 +142,6 @@ function normalizeBlock(raw: unknown, side: AlarmSide, issues: string[]): AlarmB
   return {
     bull: normalizeThreshold(raw.bull, d.bull, field + '.bull', issues),
     bear: normalizeThreshold(raw.bear, d.bear, field + '.bear', issues),
-    support: normalizeThreshold(raw.support, d.support, field + '.support', issues),
-    resistance: normalizeThreshold(raw.resistance, d.resistance, field + '.resistance', issues),
     accumulation3: {
       enabled: pick(a3?.enabled, isBoolean, d.accumulation3.enabled, field + '.accumulation3.enabled', issues),
       level5VsLevel1: pick(a3?.level5VsLevel1, oneOf<Level5VsLevel1>(['level5>level1', 'level1>level5']), d.accumulation3.level5VsLevel1, field + '.accumulation3.level5VsLevel1', issues),

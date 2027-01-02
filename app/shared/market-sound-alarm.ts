@@ -109,8 +109,6 @@ export function evaluateAlarmBlock(
     diff.enabled,
     block.bull.enabled,
     block.bear.enabled,
-    block.support.enabled,
-    block.resistance.enabled,
     block.accumulation3.enabled,
     block.accumulation2.enabled,
     block.overboughtOversold.enabled,
@@ -126,8 +124,6 @@ export function evaluateAlarmBlock(
   }
   if (!thresholdOk(block.bull, v.bullPct)) return false;
   if (!thresholdOk(block.bear, v.bearPct)) return false;
-  if (!thresholdOk(block.support, v.supportPct)) return false;
-  if (!thresholdOk(block.resistance, v.resistancePct)) return false;
   if (block.accumulation3.enabled) {
     if (!v.accumulationAvailable) return false;
     const a = block.accumulation3;
