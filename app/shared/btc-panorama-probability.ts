@@ -1,4 +1,4 @@
-// Specs 0132, 0135, 0136, 0144 e 0146: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
+// Specs 0132, 0135, 0136, 0144, 0146 e 0147: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
 import {
   BTC_PANORAMA_COLUMNS,
   BTC_PANORAMA_TITLE,
@@ -14,6 +14,7 @@ export type BtcPanoramaProbabilityReason =
   | 'divergence'
   | 'distant'
   | 'conflict'
+  | 'battle'
   | 'inconclusive'
   | 'outside'
   | 'missing';
@@ -52,6 +53,14 @@ export function btcPanoramaColumnProbability(column: BtcPanoramaColumn | undefin
   }
   if (pairs.length === 0) return { up: 0, down: 0, rules: [], reason: 'inconclusive' };
 
+  // Spec 0147: três azuis em zonas imediatamente vizinhas, independentemente da ordem de atividade.
+  const sorted = [...blue].sort((a, b) => a - b);
+  const three = sorted.length === 3 && sorted[1] === sorted[0] + 1 && sorted[2] === sorted[1] + 1;
+  const low = sorted[0];
+  const high = sorted[2];
+  // Com o branco na zona do azul do meio, é um cenário de batalha: não pontua.
+  if (three && sorted[1] === w) return { up: 0, down: 0, rules: [], reason: 'battle' };
+
   // Spec 0136: o branco precisa estar do lado de um azul do par ou imediatamente na sequência dele.
   const rules: number[] = [];
   if (pairs.some(([, high]) => w === high + 1) && orange.some((o) => o >= w)) rules.push(2);
@@ -65,10 +74,6 @@ export function btcPanoramaColumnProbability(column: BtcPanoramaColumn | undefin
   if (up && down) return { up: 0, down: 0, rules, reason: 'conflict' };
   // Spec 0135: 3 azuis consecutivos com o branco na extremidade ou imediatamente fora dela.
   // +20% substitui +15% na mesma coluna.
-  const sorted = [...blue].sort((a, b) => a - b);
-  const three = sorted.length === 3 && sorted[1] === sorted[0] + 1 && sorted[2] === sorted[1] + 1;
-  const low = sorted[0];
-  const high = sorted[2];
   if (up) {
     const strong = three && (w === high || w === high + 1) && orange.some((o) => o >= w);
     if (strong) return { up: 20, down: 0, rules, reason: 'up' };
@@ -136,6 +141,7 @@ const REASON_TEXT: Record<Exclude<BtcPanoramaProbabilityReason, 'missing'>, stri
   down: 'baixa',
   divergence: 'sem pontuação (divergência: nenhum círculo laranja confirma o sentido)',
   distant: 'sem pontuação (preço afastado das zonas mais ativas vizinhas)',
+  battle: 'sem pontuação (cenário de batalha: preço no azul do meio)',
   conflict: 'sem pontuação (conflito entre alta e baixa)',
   inconclusive: 'sem pontuação (inconclusivo: não há 2 zonas mais ativas vizinhas)',
   outside: 'sem pontuação (preço fora das zonas)',
