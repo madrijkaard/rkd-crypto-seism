@@ -108,12 +108,12 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
     expect(shown(snap(latest))).toBe('70% / 0%');
     expect(btcPanoramaProbabilityTooltip(p)).toBe([
       'Probabilidade de Alta ou Baixa',
-      'Probabilidade de alta: 70% · Probabilidade de baixa: 0%',
+      'Probabilidade de alta: 70% · Indecisão: 30% · Probabilidade de baixa: 0%',
       '15min: alta +10% (azul à frente)',
       '30min: alta +20%',
       '1h: alta +20%',
       '4h: alta +20%',
-      'Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.',
+      'Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Indecisão é o que falta para 100%: 100% − alta − baixa.',
       'Clique para abrir',
     ].join('\n'));
   });

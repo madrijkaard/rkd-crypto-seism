@@ -263,7 +263,7 @@ describe('spec 0137: tabela e modal', () => {
     const html = read('static', 'index.html');
     const head = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));
     expect(head.indexOf('>Detalhe</th>')).toBeLessThan(head.indexOf('Probabilidade</th>'));
-    expect(head).toContain('<th class="center" title="Probabilidade de alta (azul) e de baixa (laranja) da cripto nos tempos gráficos 15min, 30min, 1h e 4h">Probabilidade</th>');
+    expect(head).toContain('<th class="center" title="Probabilidade de alta (azul), indecisão (cinza) e probabilidade de baixa (laranja) da cripto nos tempos gráficos 15min, 30min, 1h e 4h">Probabilidade</th>');
     expect(head).not.toMatch(/data-key="probability"/);
     // Spec 0138: a tabela voltou ao layout automático, sem o colgroup da spec 0137.
     expect(html).not.toContain('<col class="col-index-width" />');

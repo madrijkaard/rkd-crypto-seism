@@ -83,12 +83,12 @@ describe('spec 0132: cálculo das probabilidades', () => {
   it('mostra na dica o resultado da imagem', () => {
     expect(btcPanoramaProbabilityTooltip(btcPanoramaProbability(snap(image)))).toBe([
       'Probabilidade de Alta ou Baixa',
-      'Probabilidade de alta: 50% · Probabilidade de baixa: 0%',
+      'Probabilidade de alta: 50% · Indecisão: 50% · Probabilidade de baixa: 0%',
       '15min: alta +10% (azul à frente)',
       '30min: alta +20%',
       '1h: sem pontuação (divergência: nenhum círculo laranja confirma o sentido)',
       '4h: alta +20%',
-      'Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.',
+      'Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Indecisão é o que falta para 100%: 100% − alta − baixa.',
       'Clique para abrir',
     ].join('\n'));
   });
@@ -285,7 +285,7 @@ describe('spec 0132: botão e busca contínua', () => {
     const start = html.indexOf('<button type="button" id="market-panorama"');
     const btn = html.slice(start, html.indexOf('</button>', start));
     expect(btn).toContain('<span id="market-panorama-icon" class="signal-share-icon"></span><span id="market-panorama-pct" class="signal-share-pct panorama-share">');
-    expect(btn).toContain('<span class="panorama-share-up">—</span><span class="panorama-share-separator"> / </span><span class="panorama-share-down">—</span>');
+    expect(btn).toContain('<span class="panorama-share-up">—</span><span class="panorama-share-separator"> / </span><span class="panorama-share-indecision">—</span><span class="panorama-share-separator"> / </span><span class="panorama-share-down">—</span>');
     expect(css).toContain('.panorama-share-up { color: #4dabff; }');
     expect(css).toContain('.panorama-share-down { color: #ff9f1c; }');
     expect(css).toContain('.panorama-share-separator { color: #ffffff; }');
