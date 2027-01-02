@@ -1,4 +1,4 @@
-// Specs 0132, 0135 e 0136: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
+// Specs 0132, 0135, 0136 e 0144: probabilidades independentes de alta e de baixa do panorama do BTCUSDT.
 import {
   BTC_PANORAMA_COLUMNS,
   BTC_PANORAMA_TITLE,
@@ -23,6 +23,8 @@ export interface BtcPanoramaColumnProbability {
   down: number;
   rules: number[];
   reason: BtcPanoramaProbabilityReason;
+  /** Spec 0144: a coluna vale +10% porque há um círculo azul à frente. */
+  blueAhead?: true;
 }
 
 export interface BtcPanoramaProbability {
@@ -67,11 +69,17 @@ export function btcPanoramaColumnProbability(column: BtcPanoramaColumn | undefin
   const high = sorted[2];
   if (up) {
     const strong = three && (w === high || w === high + 1) && orange.some((o) => o >= w);
-    return { up: strong ? 20 : 15, down: 0, rules, reason: 'up' };
+    if (strong) return { up: 20, down: 0, rules, reason: 'up' };
+    // Spec 0144: um azul acima do preço atual reduz a alta para +10%.
+    if ([...blue].some((z) => z > w)) return { up: 10, down: 0, rules, reason: 'up', blueAhead: true };
+    return { up: 15, down: 0, rules, reason: 'up' };
   }
   if (down) {
     const strong = three && (w === low || w === low - 1) && orange.some((o) => o <= w);
-    return { up: 0, down: strong ? 20 : 15, rules, reason: 'down' };
+    if (strong) return { up: 0, down: 20, rules, reason: 'down' };
+    // Spec 0144: um azul abaixo do preço atual reduz a baixa para +10%.
+    if ([...blue].some((z) => z < w)) return { up: 0, down: 10, rules, reason: 'down', blueAhead: true };
+    return { up: 0, down: 15, rules, reason: 'down' };
   }
   const nearUp = pairs.some(([, high]) => w === high + 1) || (blue.has(w) && blue.has(w - 1));
   const nearDown = pairs.some(([low]) => w === low - 1) || (blue.has(w) && blue.has(w + 1));
@@ -108,7 +116,7 @@ export function btcPanoramaColumnScore(column: BtcPanoramaColumn | undefined, fa
   if (p.reason === 'up' || p.reason === 'down') {
     const text = '+' + (p.reason === 'up' ? p.up : p.down) + '%';
     const sense = p.reason === 'up' ? 'alta' : 'baixa';
-    return { text, direction: p.reason, noScore: false, description: label + ': probabilidade de ' + sense + ' ' + text + stale };
+    return { text, direction: p.reason, noScore: false, description: label + ': probabilidade de ' + sense + ' ' + text + (p.blueAhead ? ' (azul à frente)' : '') + stale };
   }
   const noScore = p.reason !== 'missing';
   return { text: '', direction: undefined, noScore, description: noScore ? label + ': não pontuou' : '' };
@@ -147,8 +155,8 @@ export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string
   for (const c of p.columns) {
     let text: string;
     if (c.reason !== 'missing') {
-      if (c.reason === 'up') text = 'alta +' + c.up + '%';
-      else if (c.reason === 'down') text = 'baixa +' + c.down + '%';
+      if (c.reason === 'up') text = 'alta +' + c.up + '%' + (c.blueAhead ? ' (azul à frente)' : '');
+      else if (c.reason === 'down') text = 'baixa +' + c.down + '%' + (c.blueAhead ? ' (azul à frente)' : '');
       else text = REASON_TEXT[c.reason];
       text += c.column?.stale ? ' · desatualizado' : '';
     } else if (c.column?.status === 'unavailable') {
@@ -162,7 +170,7 @@ export function btcPanoramaProbabilityTooltip(p: BtcPanoramaProbability): string
     }
     lines.push(c.label + ': ' + text);
   }
-  lines.push('Cada tempo gráfico vale +15%, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.');
+  lines.push('Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.');
   lines.push('Clique para abrir');
   return lines.join('\n');
 }
