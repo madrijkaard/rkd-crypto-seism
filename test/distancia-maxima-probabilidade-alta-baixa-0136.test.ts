@@ -54,8 +54,8 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
     ["Alta, branco uma zona mais longe (pergunta do usuário)", [6, [2, 3, 4], [1, 8]], 0, 0, 'distant'],
     ["Alta, branco imediatamente acima dos 3 azuis", [5, [2, 3, 4], [1, 8]], 20, 0, 'up'],
     ["Alta, branco do lado do azul mais alto", [4, [2, 3, 4], [1, 8]], 20, 0, 'up'],
-    ["Alta, par de 2 azuis e terceiro azul separado", [4, [2, 3, 7], [1, 8]], 15, 0, 'up'],
-    ["Alta, do lado do azul mais alto de um par", [3, [2, 3, 7], [4, 8]], 15, 0, 'up'],
+    ["Alta, par de 2 azuis e terceiro azul separado", [4, [2, 3, 7], [1, 8]], 10, 0, 'up'],
+    ["Alta, do lado do azul mais alto de um par", [3, [2, 3, 7], [4, 8]], 10, 0, 'up'],
     ["Alta, do lado de um azul isolado, longe do par", [7, [2, 3, 7], [1, 8]], 0, 0, 'distant'],
     ["Baixa, branco uma zona mais longe", [2, [5, 6, 7], [1, 8]], 0, 0, 'distant'],
     ["Baixa, branco imediatamente abaixo dos 3 azuis", [4, [5, 6, 7], [1, 8]], 0, 20, 'down'],
@@ -67,7 +67,7 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
     expect(btcPanoramaColumnProbability(col(layout))).toMatchObject({ up, down, reason });
   });
 
-  it('reproduz o último estado real da spec 0135: 55% / 0%', () => {
+  it('reproduz o último estado real da spec 0135: 50% / 0%, desde a spec 0144', () => {
     const state = snap([
       [4, [7, 3, 2], [5, 6]],
       [4, [2, 3, 4], [5, 6]],
@@ -76,12 +76,12 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
     ]);
     const p = btcPanoramaProbability(state);
     expect(p.columns.map((c) => [c.label, c.up, c.down, c.reason])).toEqual([
-      ['15min', 15, 0, 'up'],
+      ['15min', 10, 0, 'up'],
       ['30min', 20, 0, 'up'],
       ['1h', 0, 0, 'conflict'],
       ['4h', 20, 0, 'up'],
     ]);
-    expect(shown(state)).toBe('55% / 0%');
+    expect(shown(state)).toBe('50% / 0%');
   });
 
   it('mantém divergência quando a posição é válida e nenhum laranja confirma', () => {
@@ -157,7 +157,9 @@ describe('spec 0136: limite de distância na Probabilidade de Alta ou Baixa', ()
 
           const nearUp = (blue.has(w - 1) && blue.has(w - 2)) || (blue.has(w) && blue.has(w - 1));
           const nearDown = (blue.has(w + 1) && blue.has(w + 2)) || (blue.has(w) && blue.has(w + 1));
-          expect([p.up, p.down]).toEqual([nearUp ? oldUpScore : 0, nearDown ? oldDownScore : 0]);
+          const newUpScore = oldUpScore === 15 && [a, b, c].some((z) => z > w) ? 10 : oldUpScore;
+          const newDownScore = oldDownScore === 15 && [a, b, c].some((z) => z < w) ? 10 : oldDownScore;
+          expect([p.up, p.down]).toEqual([nearUp ? newUpScore : 0, nearDown ? newDownScore : 0]);
           if (oldUpScore && !p.up) removedUp++;
           if (oldDownScore && !p.down) removedDown++;
           if (p.up || p.down) scored++;

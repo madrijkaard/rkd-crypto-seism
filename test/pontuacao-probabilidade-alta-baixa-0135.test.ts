@@ -97,53 +97,56 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
     );
   });
 
-  it('reproduz a captura mais recente: 75% de alta e 0% de baixa', () => {
+  it('reproduz a captura mais recente: 70% de alta e 0% de baixa, desde a spec 0144', () => {
     const p = btcPanoramaProbability(snap(latest));
     expect(p.columns.map((c) => [c.label, c.up, c.down, c.reason])).toEqual([
-      ['15min', 15, 0, 'up'],
+      ['15min', 10, 0, 'up'],
       ['30min', 20, 0, 'up'],
       ['1h', 20, 0, 'up'],
       ['4h', 20, 0, 'up'],
     ]);
-    expect(shown(snap(latest))).toBe('75% / 0%');
+    expect(shown(snap(latest))).toBe('70% / 0%');
     expect(btcPanoramaProbabilityTooltip(p)).toBe([
       'Probabilidade de Alta ou Baixa',
-      'Probabilidade de alta: 75% · Probabilidade de baixa: 0%',
-      '15min: alta +15%',
+      'Probabilidade de alta: 70% · Probabilidade de baixa: 0%',
+      '15min: alta +10% (azul à frente)',
       '30min: alta +20%',
       '1h: alta +20%',
       '4h: alta +20%',
-      'Cada tempo gráfico vale +15%, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.',
+      'Cada tempo gráfico vale +15%, ou +10% quando há um círculo azul à frente no sentido indicado, ou +20% com 3 zonas mais ativas vizinhas e o preço atual na extremidade ou imediatamente fora delas. Máximo: 80%. Alta e baixa são somadas separadamente e não precisam totalizar 100%.',
       'Clique para abrir',
     ].join('\n'));
   });
 
-  it('mostra +15% e +20% de baixa na dica, inclusive com dados desatualizados', () => {
+  it('mostra +10% e +20% de baixa na dica, inclusive com dados desatualizados', () => {
     const s = snap([mirror(fifteen), mirror(twenty), mirror(twenty), mirror(fifteen)]);
     s.columns[1] = { ...s.columns[1], stale: true };
     const text = btcPanoramaProbabilityTooltip(btcPanoramaProbability(s));
-    expect(text).toContain('15min: baixa +15%');
+    expect(text).toContain('15min: baixa +10% (azul à frente)');
     expect(text).toContain('30min: baixa +20% · desatualizado');
     expect(text).not.toContain('+25%');
   });
 
-  it('dá +15% com somente dois azuis vizinhos', () => {
+  it('dá +10% com somente dois azuis vizinhos e um azul à frente', () => {
     const cases: Layout[] = [
       fifteen,
       [4, [3, 2, 8], [4, 7]],
       [3, [3, 2, 8], [5, 7]],
     ];
     for (const l of cases) {
-      expect(score(l)).toEqual([15, 0]);
-      expect(score(mirror(l))).toEqual([0, 15]);
+      expect(score(l)).toEqual([10, 0]);
+      expect(score(mirror(l))).toEqual([0, 10]);
     }
+    const free: Layout = [4, [4, 3, 1], [8, 7]];
+    expect(score(free)).toEqual([15, 0]);
+    expect(score(mirror(free))).toEqual([0, 15]);
   });
 
-  it('não pontua com o branco afastado do grupo e dá +15% no meio dos 3 azuis', () => {
+  it('não pontua com o branco afastado do grupo e dá +10% no meio dos 3 azuis', () => {
     expect(score([7, [3, 4, 5], [8, 1]])).toEqual([0, 0]);
     expect(score([2, [4, 5, 6], [1, 8]])).toEqual([0, 0]);
-    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([15, 0]);
-    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 15]);
+    expect(score([4, [3, 4, 5], [7, 8]])).toEqual([10, 0]);
+    expect(score([4, [3, 4, 5], [1, 2]])).toEqual([0, 10]);
     expect(score([8, [3, 4, 5], [8, 1]])).toEqual([0, 0]);
   });
 
@@ -152,7 +155,7 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
     expect(btcPanoramaColumnProbability(col(conflict))).toEqual({
       up: 0, down: 0, rules: [3, 5], reason: 'conflict',
     });
-    expect(shown(snap([conflict, twenty, mirror(twenty), fifteen]))).toBe('35% / 20%');
+    expect(shown(snap([conflict, twenty, mirror(twenty), fifteen]))).toBe('30% / 20%');
   });
 
   it('não cria conflito com o branco nas extremidades e laranjas dos dois lados', () => {
@@ -160,15 +163,18 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
     expect(score([3, [3, 4, 5], [8, 1]])).toEqual([0, 20]);
   });
 
-  it('soma quatro colunas de +20% até 80% e quatro de +15% até 60%', () => {
+  it('soma quatro colunas de +20% até 80%, quatro de +15% até 60% e quatro de +10% até 40%', () => {
     expect(shown(snap([twenty, twenty, twenty, twenty]))).toBe('80% / 0%');
     expect(shown(snap([twenty, twenty, twenty, twenty].map(mirror)))).toBe('0% / 80%');
-    expect(shown(snap([fifteen, fifteen, fifteen, fifteen]))).toBe('60% / 0%');
-    expect(shown(snap([fifteen, fifteen, fifteen, fifteen].map(mirror)))).toBe('0% / 60%');
+    expect(shown(snap([fifteen, fifteen, fifteen, fifteen]))).toBe('40% / 0%');
+    expect(shown(snap([fifteen, fifteen, fifteen, fifteen].map(mirror)))).toBe('0% / 40%');
+    const free: Layout = [4, [4, 3, 1], [8, 7]];
+    expect(shown(snap([free, free, free, free]))).toBe('60% / 0%');
+    expect(shown(snap([free, free, free, free].map(mirror)))).toBe('0% / 60%');
   });
 
   it('soma alta e baixa independentemente', () => {
-    expect(shown(snap([twenty, fifteen, mirror(twenty), mirror(fifteen)]))).toBe('35% / 35%');
+    expect(shown(snap([twenty, fifteen, mirror(twenty), mirror(fifteen)]))).toBe('30% / 30%');
   });
 
   it('mantém traços durante o carregamento e zero nas situações sem pontuação', () => {
@@ -189,8 +195,8 @@ describe('spec 0135: nova pontuação da Probabilidade de Alta ou Baixa', () => 
         for (const w of zs) {
           const l: Layout = [w, [a, b, c], [o1, o2]];
           const p = btcPanoramaColumnProbability(col(l));
-          expect([0, 15, 20]).toContain(p.up);
-          expect([0, 15, 20]).toContain(p.down);
+          expect([0, 10, 15, 20]).toContain(p.up);
+          expect([0, 10, 15, 20]).toContain(p.down);
           expect(p.up * p.down).toBe(0);
           expect(score(mirror(l))).toEqual([p.down, p.up]);
           const three = b === a + 1 && c === b + 1;
