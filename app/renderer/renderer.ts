@@ -115,6 +115,7 @@ import { zoneChartCountTexts, zoneChartShare, zoneChartShareTooltip } from '../s
 // Spec 0132: probabilidades de alta e de baixa no botão do panorama do BTCUSDT.
 import {
   btcPanoramaProbability,
+  btcPanoramaColumnScore,
   btcPanoramaProbabilityTooltip,
   formatBtcPanoramaPct,
 } from '../shared/btc-panorama-probability.js';
@@ -1969,6 +1970,8 @@ let panoramaOpener: HTMLElement | undefined;
 let panoramaBuilt = false;
 let panoramaIpcError = false;
 const panoramaStatusEls = new Map<string, HTMLElement>();
+/** Spec 0143: cabeçalhos e pontuações de cada tempo gráfico. */
+const panoramaHeadEls = new Map<string, { head: HTMLElement; score: HTMLElement; description: HTMLElement }>();
 const panoramaCellEls = new Map<string, { left: HTMLElement; right: HTMLElement }>();
 let panoramaErrorEl: HTMLDivElement | undefined;
 
@@ -2008,11 +2011,21 @@ function buildBtcPanorama(): void {
     const label = document.createElement('div');
     label.className = 'btc-panorama-column-label';
     label.textContent = col.label;
+    const score = document.createElement('span');
+    score.className = 'btc-panorama-column-score';
+    score.hidden = true;
+    score.setAttribute('aria-hidden', 'true');
+    const heading = document.createElement('div');
+    heading.className = 'btc-panorama-column-heading';
+    heading.append(label, score);
+    const description = document.createElement('span');
+    description.className = 'btc-panorama-score-description';
     const status = document.createElement('div');
     status.className = 'btc-panorama-column-status';
-    head.append(label, status);
+    head.append(heading, description, status);
     columns.append(head);
     panoramaStatusEls.set(col.timeframe, status);
+    panoramaHeadEls.set(col.timeframe, { head, score, description });
   }
 
   const tank = document.createElement('div');
@@ -2064,6 +2077,30 @@ function buildBtcPanorama(): void {
     legend.append(item);
   }
   panoramaBody.append(error, columns, tank, legend);
+
+  // Spec 0143: o cabeçalho e a área dos círculos são irmãos; a camada se estende até a base da grade.
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(() => updatePanoramaOverlays());
+    observer.observe(panoramaBody);
+    observer.observe(columns);
+    observer.observe(tank);
+    observer.observe(grid);
+  }
+}
+
+function updatePanoramaOverlays(): void {
+  if (!btcPanoramaOpen) return;
+  const grid = panoramaBody.querySelector<HTMLElement>('.btc-panorama-grid');
+  if (!grid) return;
+  const bottom = grid.getBoundingClientRect().bottom;
+  for (const { head } of panoramaHeadEls.values()) {
+    const rect = head.getBoundingClientRect();
+    if (rect.height === 0) continue;
+    const value = Math.max(0, bottom - rect.bottom) + 'px';
+    if (head.style.getPropertyValue('--btc-panorama-overlay-extension') !== value) {
+      head.style.setProperty('--btc-panorama-overlay-extension', value);
+    }
+  }
 }
 
 function setPanoramaCircle(slot: HTMLElement, kind: 'most' | 'least' | 'price' | undefined, tip: string): void {
@@ -2089,6 +2126,29 @@ function setPanoramaCircle(slot: HTMLElement, kind: 'most' | 'least' | 'price' |
 }
 
 function renderBtcPanoramaColumn(column: BtcPanoramaColumn | undefined, timeframe: string): void {
+  const header = panoramaHeadEls.get(timeframe);
+  if (header) {
+    const def = BTC_PANORAMA_COLUMNS.find((c) => c.timeframe === timeframe);
+    const score = btcPanoramaColumnScore(column, def?.label ?? timeframe);
+    const el = header.score;
+    const cls = 'btc-panorama-column-score' + (score.direction ? ' btc-panorama-column-score--' + score.direction : '');
+    if (el.textContent !== score.text) el.textContent = score.text;
+    if (el.className !== cls) el.className = cls;
+    const hidden = score.text === '';
+    if (el.hidden !== hidden) el.hidden = hidden;
+    const tip = hidden ? '' : score.description;
+    for (const attr of ['title', 'aria-label']) {
+      if (tip) {
+        if (el.getAttribute(attr) !== tip) el.setAttribute(attr, tip);
+      } else if (el.hasAttribute(attr)) {
+        el.removeAttribute(attr);
+      }
+    }
+    if (header.description.textContent !== score.description) header.description.textContent = score.description;
+    if (header.head.classList.contains('btc-panorama-column--no-score') !== score.noScore) {
+      header.head.classList.toggle('btc-panorama-column--no-score', score.noScore);
+    }
+  }
   const statusEl = panoramaStatusEls.get(timeframe);
   if (statusEl) {
     const msg = column ? btcPanoramaColumnMessage(column) : { text: 'Carregando…', tip: '' };
@@ -2132,6 +2192,7 @@ function renderBtcPanorama(): void {
   for (const col of BTC_PANORAMA_COLUMNS) {
     renderBtcPanoramaColumn(panorama?.columns.find((c) => c.timeframe === col.timeframe), col.timeframe);
   }
+  updatePanoramaOverlays();
 }
 
 function openBtcPanorama(symbol = 'BTCUSDT', opener?: HTMLElement): void {

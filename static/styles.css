@@ -457,6 +457,21 @@ td.extreme-var { overflow: visible; }
 .btc-panorama-circle--most { background: #4dabff; }
 .btc-panorama-circle--least { background: #ff9f1c; }
 .btc-panorama-circle--price { background: #ffffff; }
+/* Spec 0143: pontuação neon nos cabeçalhos e camada cinza nas colunas com dados que não pontuam. */
+.btc-panorama-columns { position: relative; z-index: 3; }
+.btc-panorama-column { position: relative; container-type: inline-size; border-radius: 0; }
+.btc-panorama-column-heading { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.btc-panorama-column-heading > .btc-panorama-column-label { grid-column: 2; }
+.btc-panorama-column-score { grid-column: 3; justify-self: start; margin-left: 8px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btc-panorama-column-score[hidden] { display: none; }
+.btc-panorama-column-score--up { color: #4dabff; text-shadow: 0 0 4px rgba(77, 171, 255, .85), 0 0 10px rgba(77, 171, 255, .55); }
+.btc-panorama-column-score--down { color: #ff9f1c; text-shadow: 0 0 4px rgba(255, 159, 28, .85), 0 0 10px rgba(255, 159, 28, .55); }
+@container (max-width: 159.99px) {
+  .btc-panorama-column-heading { display: flex; justify-content: center; gap: 4px; }
+  .btc-panorama-column-score { margin-left: 0; font-size: 12px; }
+}
+.btc-panorama-column--no-score::after { content: ""; position: absolute; inset: 0; bottom: calc(-1 * var(--btc-panorama-overlay-extension, 0px)); background: rgba(40, 43, 50, .55); border-radius: inherit; pointer-events: none; z-index: 3; }
+.btc-panorama-score-description { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; clip-path: inset(50%); }
 .btc-panorama-legend { flex: none; display: flex; justify-content: center; gap: 22px; color: var(--text); font-size: 12px; }
 .btc-panorama-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .btc-panorama-legend i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }

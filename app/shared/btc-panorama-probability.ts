@@ -93,6 +93,27 @@ export function btcPanoramaProbability(snapshot: BtcPanoramaSnapshot | undefined
   };
 }
 
+export interface BtcPanoramaColumnScore {
+  text: string;
+  direction: 'up' | 'down' | undefined;
+  noScore: boolean;
+  description: string;
+}
+
+/** Spec 0143: apresentação da pontuação de uma coluna, usando o cálculo existente. */
+export function btcPanoramaColumnScore(column: BtcPanoramaColumn | undefined, fallbackLabel = ''): BtcPanoramaColumnScore {
+  const p = btcPanoramaColumnProbability(column?.status === 'unavailable' ? undefined : column);
+  const label = column?.label ?? fallbackLabel;
+  const stale = column?.stale ? ' · desatualizado' : '';
+  if (p.reason === 'up' || p.reason === 'down') {
+    const text = '+' + (p.reason === 'up' ? p.up : p.down) + '%';
+    const sense = p.reason === 'up' ? 'alta' : 'baixa';
+    return { text, direction: p.reason, noScore: false, description: label + ': probabilidade de ' + sense + ' ' + text + stale };
+  }
+  const noScore = p.reason !== 'missing';
+  return { text: '', direction: undefined, noScore, description: noScore ? label + ': não pontuou' : '' };
+}
+
 export function formatBtcPanoramaPct(value: number | undefined): string {
   return value === undefined ? '—' : value + '%';
 }
