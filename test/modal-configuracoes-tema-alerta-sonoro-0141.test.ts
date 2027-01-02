@@ -177,10 +177,10 @@ describe('spec 0141: avaliação das regras', () => {
 
   it('avalia as duas probabilidades e não vale quando um valor está indisponível', () => {
     const s = none();
-    s.buy.probability = { enabled: true, upMin: 35, downMin: 1 };
+    s.buy.probability = { enabled: true, upMin: 35, downMin: 10 };
     expect(evaluateAlarmBlock('buy', s, baseValues())).toBe(false);
-    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), probabilityDown: 1 })).toBe(true);
-    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), probabilityDown: 1, probabilityUp: undefined })).toBe(false);
+    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), probabilityDown: 10 })).toBe(true);
+    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), probabilityDown: 10, probabilityUp: undefined })).toBe(false);
   });
 
   it('dá prioridade à compra quando os dois blocos valem', () => {
