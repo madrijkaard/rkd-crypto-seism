@@ -12,7 +12,6 @@ import {
   ALARM_REPEAT_COUNT,
   ALARM_REPEAT_INTERVAL_MS,
   ALARM_SOUND_PATHS,
-  ALARM_SUPPORT_RESISTANCE_DIFF_MIN,
   createMarketSoundAlarmGate,
   evaluateMarketSoundAlarm,
   scheduleSoundAlarmBurst,
@@ -107,7 +106,6 @@ describe('spec 0097: fixtures', () => {
   });
 
   it('constantes', () => {
-    expect(ALARM_SUPPORT_RESISTANCE_DIFF_MIN).toBe(25);
     expect(ALARM_COOLDOWN_MS).toBe(600_000);
     expect(ALARM_REPEAT_COUNT).toBe(5);
     expect(ALARM_REPEAT_INTERVAL_MS).toBe(3_000);
@@ -124,42 +122,42 @@ describe('spec 0097: avaliação bullish', () => {
     expect(m.bull).toBeGreaterThan(0);
     expect(m.l5).toBeGreaterThan(m.l1);
     expect(m.l4).toBeGreaterThan(m.l2);
-    expect(evaluateMarketSoundAlarm(rows)).toBe('bullish');
+    expect(evaluateMarketSoundAlarm({ rows })).toBe('bullish');
   });
 
   it('dispara bullish com diferença maior que 25', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, support: 50 }))).toBe('bullish');
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, support: 50 })})).toBe('bullish');
   });
 
   it('não dispara com diferença de 24', () => {
     const rows = build({ ...BULLISH, support: 35 });
     expect(metrics(rows).support - metrics(rows).resistance).toBe(24);
-    expect(evaluateMarketSoundAlarm(rows)).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows })).toBeUndefined();
   });
 
-  it('não dispara com compra igual à venda', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, bull: 4 }))).toBeUndefined();
+  it('spec 0141: a comparação relativa entre compra e venda deixou de fazer parte do padrão', () => {
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, bull: 4 })})).toBe('bullish');
   });
 
-  it('não dispara com compra igual a zero', () => {
+  it('spec 0141: compra igual a zero não impede o padrão, que não exige Touro', () => {
     const rows = build({ ...BULLISH, bull: 0, bear: 0 });
     expect(metrics(rows).bull).toBe(0);
-    expect(evaluateMarketSoundAlarm(rows)).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows })).toBe('bullish');
   });
 
   it('não dispara com nível 5 <= nível 1', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, support: 50, l5: 2 }))).toBeUndefined();
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, support: 50, l5: 1 }))).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, support: 50, l5: 2 })})).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, support: 50, l5: 1 })})).toBeUndefined();
   });
 
   it('não dispara com nível 4 <= nível 2', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, l4: 3 }))).toBeUndefined();
-    expect(evaluateMarketSoundAlarm(build({ ...BULLISH, l4: 2 }))).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, l4: 3 })})).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BULLISH, l4: 2 })})).toBeUndefined();
   });
 
   it('não dispara com linhas vazias', () => {
-    expect(evaluateMarketSoundAlarm([])).toBeUndefined();
-    expect(evaluateMarketSoundAlarm([row({ status: 'loading' })])).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: [] })).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: [row({ status: 'loading' })] })).toBeUndefined();
   });
 });
 
@@ -172,37 +170,37 @@ describe('spec 0097: avaliação bearish', () => {
     expect(m.bear).toBeGreaterThan(0);
     expect(m.l1).toBeGreaterThan(m.l5);
     expect(m.l2).toBeGreaterThan(m.l4);
-    expect(evaluateMarketSoundAlarm(rows)).toBe('bearish');
+    expect(evaluateMarketSoundAlarm({ rows })).toBe('bearish');
   });
 
   it('dispara bearish com diferença maior que 25', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, resistance: 50 }))).toBe('bearish');
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, resistance: 50 })})).toBe('bearish');
   });
 
   it('não dispara com diferença de 24', () => {
     const rows = build({ ...BEARISH, resistance: 35 });
     expect(metrics(rows).resistance - metrics(rows).support).toBe(24);
-    expect(evaluateMarketSoundAlarm(rows)).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows })).toBeUndefined();
   });
 
-  it('não dispara com venda igual à compra', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, bear: 4 }))).toBeUndefined();
+  it('spec 0141: a comparação relativa entre venda e compra deixou de fazer parte do padrão', () => {
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, bear: 4 })})).toBe('bearish');
   });
 
-  it('não dispara com venda igual a zero', () => {
+  it('spec 0141: venda igual a zero não impede o padrão, que não exige Urso', () => {
     const rows = build({ ...BEARISH, bear: 0, bull: 0 });
     expect(metrics(rows).bear).toBe(0);
-    expect(evaluateMarketSoundAlarm(rows)).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows })).toBe('bearish');
   });
 
   it('não dispara com nível 1 <= nível 5', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, resistance: 50, l1: 2 }))).toBeUndefined();
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, resistance: 50, l1: 1 }))).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, resistance: 50, l1: 2 })})).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, resistance: 50, l1: 1 })})).toBeUndefined();
   });
 
   it('não dispara com nível 2 <= nível 4', () => {
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, l2: 3 }))).toBeUndefined();
-    expect(evaluateMarketSoundAlarm(build({ ...BEARISH, l2: 2 }))).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, l2: 3 })})).toBeUndefined();
+    expect(evaluateMarketSoundAlarm({ rows: build({ ...BEARISH, l2: 2 })})).toBeUndefined();
   });
 });
 
@@ -214,35 +212,35 @@ describe('spec 0097: pausa de 10 minutos', () => {
   it('após bullish, não verifica nem dispara antes de 600.000 ms e retoma exatamente em 600.000 ms', () => {
     const gate = createMarketSoundAlarmGate();
     const t0 = 1_000_000;
-    expect(gate.check(bullRows, t0)).toBe('bullish');
-    expect(gate.check(bullRows, t0 + 1)).toBeUndefined();
-    expect(gate.check(bearRows, t0 + 300_000)).toBeUndefined();
-    expect(gate.check(bullRows, t0 + 599_999)).toBeUndefined();
+    expect(gate.check({ rows: bullRows }, t0)).toBe('bullish');
+    expect(gate.check({ rows: bullRows }, t0 + 1)).toBeUndefined();
+    expect(gate.check({ rows: bearRows }, t0 + 300_000)).toBeUndefined();
+    expect(gate.check({ rows: bullRows }, t0 + 599_999)).toBeUndefined();
     expect(gate.getState().lastTriggeredAt).toBe(t0);
-    expect(gate.check(bullRows, t0 + 600_000)).toBe('bullish');
+    expect(gate.check({ rows: bullRows }, t0 + 600_000)).toBe('bullish');
     // Rearma nova pausa de 10 minutos.
-    expect(gate.check(bullRows, t0 + 600_000 + 599_999)).toBeUndefined();
-    expect(gate.check(bullRows, t0 + 600_000 + 600_000)).toBe('bullish');
+    expect(gate.check({ rows: bullRows }, t0 + 600_000 + 599_999)).toBeUndefined();
+    expect(gate.check({ rows: bullRows }, t0 + 600_000 + 600_000)).toBe('bullish');
   });
 
   it('após bearish, a pausa também bloqueia bullish; depois da pausa dispara o que estiver verdadeiro', () => {
     const gate = createMarketSoundAlarmGate();
     const t0 = 5_000;
-    expect(gate.check(bearRows, t0)).toBe('bearish');
-    expect(gate.check(bullRows, t0 + 599_999)).toBeUndefined();
-    expect(gate.check(bearRows, t0 + 599_999)).toBeUndefined();
-    expect(gate.check(bullRows, t0 + 600_000)).toBe('bullish');
+    expect(gate.check({ rows: bearRows }, t0)).toBe('bearish');
+    expect(gate.check({ rows: bullRows }, t0 + 599_999)).toBeUndefined();
+    expect(gate.check({ rows: bearRows }, t0 + 599_999)).toBeUndefined();
+    expect(gate.check({ rows: bullRows }, t0 + 600_000)).toBe('bullish');
   });
 
   it('sem disparo, não inicia pausa e continua verificando', () => {
     const gate = createMarketSoundAlarmGate();
-    expect(gate.check(neutral, 0)).toBeUndefined();
+    expect(gate.check({ rows: neutral }, 0)).toBeUndefined();
     expect(gate.getState().lastTriggeredAt).toBeNull();
-    expect(gate.check(bearRows, 1_000)).toBe('bearish');
+    expect(gate.check({ rows: bearRows }, 1_000)).toBe('bearish');
     // Condição falsa após a pausa não rearma; o próximo verdadeiro dispara.
-    expect(gate.check(neutral, 1_000 + 600_000)).toBeUndefined();
+    expect(gate.check({ rows: neutral }, 1_000 + 600_000)).toBeUndefined();
     expect(gate.getState().lastTriggeredAt).toBe(1_000);
-    expect(gate.check(bearRows, 1_000 + 600_001)).toBe('bearish');
+    expect(gate.check({ rows: bearRows }, 1_000 + 600_001)).toBe('bearish');
   });
 });
 

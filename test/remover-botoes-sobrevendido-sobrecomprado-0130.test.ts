@@ -195,7 +195,7 @@ describe('spec 0130: preservação', () => {
     expect(html).toContain('id="zone-chart-modal"');
     expect(fn('renderUnsafe')).toContain('renderZoneChartShare(snap)');
     expect(zoneChartShare([])).toEqual({ total: 0, blueCount: 0, orangeCount: 0});
-    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap.rows, Date.now())');
+    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap, Date.now(), savedSettings.soundAlarm)');
   });
 
   it('atualiza o README sem remover a documentação das funcionalidades preservadas', () => {

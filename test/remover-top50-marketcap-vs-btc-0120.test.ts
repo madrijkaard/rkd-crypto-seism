@@ -132,7 +132,7 @@ describe('spec 0120: preservação', () => {
     expect(fs.existsSync(path.join(root, 'app/shared/btc-relative.ts'))).toBe(true);
     expect(marketSignal({ symbol: 'AUSDT', status: 'ok', zone: 8, mostActiveZones: [3, 4, 5], leastActiveZones: [7, 8] })).toBe('bull');
     expect(renderer).toContain('marketSignal(');
-    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap.rows, Date.now())');
+    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap, Date.now(), savedSettings.soundAlarm)');
     expect(fs.existsSync(path.join(root, 'app/shared/table-filter.ts'))).toBe(true);
     expect(renderer).toContain('bullOnly');
   });

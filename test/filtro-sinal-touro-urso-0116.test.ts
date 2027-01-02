@@ -407,7 +407,7 @@ describe('spec 0116: demais elementos', () => {
     const r = fn('renderUnsafe');
     expect(r).toContain('renderSignalShare(snap.rows);');
     expect(r).toContain('renderWeather(snap.rows);');
-    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap.rows, Date.now())');
+    expect(fn('checkMarketSoundAlarm')).toContain('marketSoundAlarmGate.check(snap, Date.now(), savedSettings.soundAlarm)');
     const controls = between(renderer, 'function syncSignalFilterButtons(', '// Troca de tempo gráfico.');
     expect(controls).not.toMatch(/Alarm|Modal|Open\s*=/);
     expect(fn('updateView')).toContain('setSignal(v.signal, marketSignal(row))');
