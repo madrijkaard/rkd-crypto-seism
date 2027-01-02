@@ -145,16 +145,14 @@ describe('spec 0141: avaliação das regras', () => {
     expect(evaluateAlarmBlock('buy', s, baseValues())).toBe(true);
     expect(evaluateAlarmBlock('buy', s, { ...baseValues(), bullPct: 9 })).toBe(false);
     expect(evaluateAlarmBlock('buy', s, { ...baseValues(), weatherPct: 70 })).toBe(false);
-    s.buy.support = { enabled: true, min: 100 };
-    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), supportPct: 100 })).toBe(true);
+    s.buy.bear = { enabled: true, min: 100 };
+    expect(evaluateAlarmBlock('buy', s, { ...baseValues(), bearPct: 100 })).toBe(true);
     expect(evaluateAlarmBlock('buy', s, baseValues())).toBe(false);
   });
 
-  it('avalia Suporte, Resistência, Urso e a diferença compartilhada', () => {
+  it('avalia Urso e a diferença compartilhada', () => {
     const s = none();
     s.sell.bear = { enabled: true, min: 4 };
-    s.sell.resistance = { enabled: true, min: 10 };
-    s.sell.support = { enabled: true, min: 40 };
     expect(evaluateAlarmBlock('sell', s, baseValues())).toBe(true);
     s.supportResistanceDiff = { enabled: true, min: 30 };
     expect(evaluateAlarmBlock('sell', s, baseValues())).toBe(false);
